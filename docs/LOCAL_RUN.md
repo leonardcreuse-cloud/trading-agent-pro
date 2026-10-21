@@ -86,6 +86,15 @@ The first orders (record of 2026-10-09) were placed in the cloud before the 2026
 
 ## Checks you can run at any time
 
+- `venv\Scripts\python scripts\diagnostic_pc.py` (add `--no-tests` to skip the test suite): read-only state of
+  the PC for the cloud agent, which cannot see it.
+  - Machine (Windows edition, processor, memory, free disk, size of `data\`), installed package versions,
+    git and openssl, git state and the branches on GitHub (backup branch present? latest code pulled?), the
+    last runs and the end of the latest backup log, the scheduled task and the sleep settings.
+  - PT1 and stage 3: mechanics only (hash chains, entry counts, dates, weeks without a record), never a figure
+    (rule R10.3).
+  - Keys: names only; values from `.env` are masked wherever they would appear.
+  - Output: `data\logs\diagnostic_pc_<date>_<time>.txt`. Read it, then paste it into the conversation.
 - `python main.py sources`: probes every data source with the production client.
   - Results: `reports\source_check.json`.
   - On the PC, check the "alternatives reachable here" line: hosts refused in the cloud (World Bank, ECB,

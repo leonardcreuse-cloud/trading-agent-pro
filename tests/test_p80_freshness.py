@@ -24,12 +24,11 @@ def test_statuses(monkeypatch):
     db = Database()
 
     def fetch(source, when, status='OK'):
-        f = db.record_fetch(source, f'{source}-{when}', status=status,
-                            raw='x' if status == 'OK' else None, error=None if status == 'OK' else 'HTTP 500')
-        with db.connect() as conn:                    # date the synthetic download (both instants, in order)
-            conn.execute('UPDATE source_fetches SET requested_at=?, completed_at=? WHERE fetch_id=?',
-                         (when, when, f['fetch_id']))
-        return f
+        # the database clock reads `when`: the download and its observations (retrieved_at) are dated by it, so
+        # the test does not depend on the real clock (it failed once the real time passed 2026-10-15 22:00 UTC)
+        monkeypatch.setattr('src.database.utc_now_iso', lambda: when)
+        return db.record_fetch(source, f'{source}-{when}', status=status,
+                               raw='x' if status == 'OK' else None, error=None if status == 'OK' else 'HTTP 500')
     sec = fetch('SEC EDGAR', '2026-10-15T21:10:00+00:00')
     yf = fetch('yfinance', '2026-10-15T21:20:00+00:00')
     db.upsert_observations(yf, [{'entity': 'SPY', 'metric': 'close_raw', 'as_of_date': '2026-10-15', 'value': 1.0,

@@ -5,12 +5,12 @@ Phase P0.1 - no invented data, explicit unavailability, pipeline runs on a fresh
 import ast
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import yfinance
 
-from tests.conftest import PROJECT_ROOT, FakeResponse, make_price_frame
+from tests.conftest import PROJECT_ROOT, FakeResponse, freeze_clock, make_price_frame
 
 
 # ---------------------------------------------------------------- compilation
@@ -156,6 +156,9 @@ def test_technical_without_prices_is_unavailable():
 
 def test_technical_handles_multiindex_yfinance_frames(monkeypatch):
     from src.price_technical import PriceTechnical
+    # the synthetic closes end on 2026-09-30: the 180-day window is read on 2026-10-01, not on the real date
+    # (with the real clock the test failed from about 2026-12-21)
+    freeze_clock(monkeypatch, datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc))
     monkeypatch.setattr(yfinance, 'download', lambda *a, **k: make_price_frame(130))
     result = PriceTechnical().analyze('CRWD')
     assert result['status'] == 'OK'

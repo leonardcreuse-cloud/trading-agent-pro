@@ -1,5 +1,58 @@
 # Changelog
 
+## Phase 0 of the mission of 2026-10-20, first steps (2026-10-21)
+
+Governing documents: the mission prompt of 2026-10-20 and its phase 0 plan, accepted by the owner on 2026-10-21.
+The founding rules v3 are not validated yet: `docs/REGLES_FONDATRICES.md` is still version 1. These steps depend on
+none of the owner's pending answers. Nothing below changes the signal, PT1, stage 3, their parameters, universes,
+journals or pre-registrations, and nothing changes in the nightly run on the PC: only tests, a dev requirement, a
+read-only script and a check.
+
+- **0.0 PC diagnostic** (`scripts/diagnostic_pc.py`; `docs/LOCAL_RUN.md`, "Checks you can run at any time").
+  - Read-only. git runs only commands from a read-only list (no fetch, pull, commit or push). Nothing is
+    downloaded, and the database, journals and scheduled task are not touched. The only file written is
+    `data/logs/diagnostic_pc_<date>_<time>.txt`.
+  - It reports the machine, the package versions (for the dependency lock), git and openssl, and the git state
+    with the GitHub branches (backup branch present? latest code pulled?). It also reports the last runs, the
+    backup log, the scheduled task, the sleep settings, the keys (names only, `.env` values masked) and the test
+    suite.
+  - PT1 and stage 3: mechanics only (chains, counts, dates, weeks without a record), never a figure (rule R10.3).
+  - On the cloud copy of the repository (2026-10-21), it reports what GitHub holds:
+    - no backup branch;
+    - last PT1 mark on 2026-10-13;
+    - no stage 3 record for the week of 2026-10-16.
+- **Clock-dependent tests** (audit of 2026-10-17, C18; rule R8.6).
+  - `test_p80_freshness::test_statuses` failed after 2026-10-15 22:00 UTC. Its observations kept the real insertion
+    time; the test now freezes the database clock.
+  - Two more were found by running the suite with the project's clock shifted (dev-only experiment, not
+    committed: +90 to +3,650 days):
+    - `test_technical_handles_multiindex_yfinance_frames` would have failed from about 2026-12-21: 180-day window
+      on synthetic closes ending 2026-09-30;
+    - `test_fundamentals_and_insider_are_point_in_time` would have failed from about the end of 2027: SEC fixture
+      dated 2026, 400-day history.
+  - Both are fixed in the tests only, with `freeze_clock` (`tests/conftest.py`). The modules they test
+    (`price_technical`, `walk_forward`) are protected and unchanged.
+  - With these fixes, the full suite passes with the clock shifted by up to 10 years.
+- **`exchange_calendars==4.13.2`** (released 2026-03-10) in `requirements-dev.txt` (audit C29).
+  - It brings `pyluach`, `toolz` and `korean_lunar_calendar`.
+  - The XNYS calendar test of the stage 4 timing rule is no longer skipped.
+- **Protected files** (`src/protected.py`, `docs/FICHIERS_PROTEGES.json`, `tests/test_p90_protected_files.py`).
+  - The suite fails if any of these change:
+    - 43 frozen files: the 16 modules of PT1, stage 3 and the signal, `scheduler_config.json`, rules v1,
+      pre-registrations, the stage 4 proposals, closed results;
+    - 3 watched shared modules: `common`, `database`, `weekly/core`;
+    - the stage 3 record of 2026-10-09;
+    - the first lines of the two PT1 journals and of the stage 3 ledger.
+  - A second test fails if PT1 or stage 3 ever import a module that the manifest does not cover.
+  - Hashes read CRLF as LF, so that they are the same on the Windows PC.
+  - Cross-checked against the published hashes: rules v1 `53997a1c…`, and the three result files listed in
+    `docs/research/ETIQUETTES_R10.md`.
+- Test suite (cloud, Python 3.13.16, pandas 3.0.6, exchange_calendars installed): **646 passed, 0 failed,
+  0 skipped**. At the start of the day: 627 passed, 1 failed, 1 skipped. The new tests: 13, plus the 4 compile
+  checks of the new files.
+- On the PC, after `git pull`: run `venv\Scripts\pip install -r requirements-dev.txt` (for the calendar test),
+  then `venv\Scripts\python scripts\diagnostic_pc.py`.
+
 ## Phase 0 of the consigne of 2026-10-14 (version 3), from 2026-10-15
 
 Governing documents:

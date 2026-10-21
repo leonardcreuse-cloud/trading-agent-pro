@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import yfinance
 
-from tests.conftest import make_price_frame
+from tests.conftest import freeze_clock, make_price_frame
 from tests.test_p03_sec_fundamentals_insider import add_form4, form4_xml, sec  # noqa: F401 - fixture
 
 
@@ -107,7 +107,9 @@ def test_without_sec_only_technical_is_available_so_no_combined_signal(monkeypat
 
 def test_fundamentals_and_insider_are_point_in_time(monkeypatch, sec):  # noqa: F811
     payloads, _ = sec
-    now = datetime.now(timezone.utc)
+    # the SEC fixture is dated 2026 (10-K filed 2026-02-26, 10-Q 2026-08-07) and the history is 400 days back from
+    # now: read on 2026-10-21, not on the real date (with the real clock the test failed from about the end of 2027)
+    now = freeze_clock(monkeypatch, datetime(2026, 10, 21, 12, 0, tzinfo=timezone.utc))
     add_form4(payloads, [('w-1', 20, form4_xml([('P', '2026-09-01', 10, 20.0)]))])
     frame = make_price_frame(500, seed=3)
     frame.index = frame.index + (now.date() - timedelta(days=2) - frame.index[-1].date())

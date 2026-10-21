@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "written": "2026-10-21",
+  "basis": "Mission du 20/10/2026, interdit 2 : ne pas modifier PT1, le Stage 3, le signal heuristique actuel, leurs paramètres, univers, journaux et pré-enregistrements ; règles R10.1 et R15.1. Vérifié par tests/test_p90_protected_files.py (src/protected.py).",
+  "hash_rule": "SHA-256 du fichier, fins de ligne CRLF lues comme LF (identique sous Windows et Linux). append_only : nombre de lignes non vides présentes à l'écriture de l'entrée et SHA-256 de ces lignes jointes par \\n ; elles doivent rester, inchangées, au début du fichier.",
+  "categories": {
+    "frozen": "Code de PT1, du Stage 3 et du signal (avec tous les modules qu'ils importent, sauf les modules partagés), leur configuration, les règles validées, les pré-enregistrements et les résultats clos. Un changement est une déviation d'un test en cours : décision écrite du propriétaire (R15.1), datée dans docs/CHANGELOG.md.",
+    "watched": "Modules partagés que PT1 et le Stage 3 importent aussi. Un changement exige une entrée datée du CHANGELOG et le contrôle de non-régression du Stage 3 réussi.",
+    "immutable": "Relevés du Stage 3 déjà écrits ; les nouveaux relevés s'ajoutent à côté.",
+    "append_only": "Journaux de PT1 et registre du Stage 3 : ajout seulement."
+  },
+  "frozen": {
+    "src/features.py": "aeb903b55a10f82c51de04d8d3740016c88499a83a543ab927ed9be064805c50",
+    "src/indicators.py": "4cc24d05fe117813758e8bfa6e6938d33915f30e9bc9fd08242567ce783e90b1",
+    "src/insider_tracker.py": "00b8fbb45703600f64716b3f45da8e3f8db6e33c3c329a691d083bcfe046ce67",
+    "src/journal.py": "9d895aa81190e26bd8e3aad40596b6a4d9cd4ef9c1cb78addac96550955fc59a",
+    "src/market_data.py": "c85d6030f60b1d83cb19326d5b65129899fa585e0a39307a4956f238376a4006",
+    "src/model.py": "90384a59f96c51d8a7b868402cfbaae5be8babe10760a9aeb33c73b706d5d449",
+    "src/paper.py": "b6ef48c11078c9cd4e7049430c3f4e114c5ee309714c1e7c3b7abc30aed2c7a6",
+    "src/price_technical.py": "108e08315ef512cdf4a76b4bee8290f51139f4563c44694df1246ece07c9ae83",
+    "src/prospective.py": "18c05383cdf6c8043c7ad4a967f1deb1ce6adb731c49bf3b3ced6c912955cce6",
+    "src/risk.py": "80f6ba45550e63eda48f632bc3b03b946a4959857fa2612ed64c6113ef3b805d",
+    "src/scoring_fundamentals.py": "cfcb93763d4de72a67533072047d0c8388614169e787ad0ec98da7f838f72ad2",
+    "src/scoring_signal_fixed.py": "bdcd650fb24c6b538f5f5e38a081eb7f12270782003e2788f58c72e6731e0efd",
+    "src/sec_parser.py": "370f96a66de5e131f2587c7f0326a9eaa35b1a823c9fd083fd6df310fa12dd59",
+    "src/sec_xbrl.py": "cc19cf7178f4d0393e696d6b718c120c202ac41629455337784e773183321a4c",
+    "src/technicals.py": "178ce1f0c8ad996b8575ed1478e86b896792a1f2e982396d41961b0285cd078e",
+    "src/walk_forward.py": "9c5fc33f0ee68d130597ed4910039d3d9105000de657f590c9da7279b3061e5a",
+    "scheduler_config.json": "911a3cd886f3f1999eb94207dffada669bcbee070d55fdc6788121b353c5888f",
+    "docs/REGLES_FONDATRICES.md": "53997a1c15ab268be3ac5c75bbe82452757bdc84eb28a93cf78131e350d21d42",
+    "docs/research/PAPER_STRATEGY_PT1.md": "79f113de53fb1c61834560138b17dcc0835a2fc3dcdebf7f83b956424653e664",
+    "docs/research/STAGE3_PREREGISTRATION.md": "d3ff5c03d497b8518b355f788bb13674ac861a84cda534b5b8c8045cfb15196c",
+    "docs/research/STAGE2_PREREGISTRATION.md": "c4efe0efb2a910d623a612377d99714a0e09a4d4803e6248f891f6adff5dbe0a",
+    "docs/research/STAGE1_RESULTS.md": "e6cdfc30ef7211d409c255ffceb2537b924be0333e8641b952010c862f17eb99",
+    "docs/research/STAGE2_RESULTS.md": "7147a596c248455546e905fe9d0e4d1c1c2c0059609b4978f3d90775b5b586aa",
+    "docs/research/HEURISTIC_EVALUATION.md": "904367715a1f71910462fcd783749e0c8fd62f0d3b225210ef64e5131db0581e",
+    "docs/research/ETIQUETTES_R10.md": "a4263216f5568f1ea81912d9db2ed5e4f3aa719f3db0eedfb332443cf42009d4",
+    "docs/research/reproduction_audit_2026-10-15.json": "2cd7ea2c815596e3b39cbf464e0f202c9d61f1a297c76b32ddb6860d3522ca57",
+    "reports/walk_forward.json": "98e1f88fc6856500e71a1971c85bb1f71efdbda92ed63369bc1eed4995610f0e",
+    "reports/research_stage1.json": "c4ee56bea6ee931b0d8f7c033a7eb4e7f90b44e715dd5cd5e8f6b62cd9f41d81",
+    "reports/research_stage2.json": "478f1f7ef414a2513190be94bc30f6881ca250a330fa02f412854ee0fadecf9d",
+    "docs/research/stage4_proposal/CHANGES_v1_to_v2.md": "76c358950e635c9d9dbb16c44af66330105f034fd8f0a14e3dceb7fee305e9d0",
+    "docs/research/stage4_proposal/CHANGES_v2_to_v3.md": "63ed3fd8cbab6f337a74fe4619ccde07f36ad49ad2dd756bd94f72f0b19e1040",
+    "docs/research/stage4_proposal/CHANGES_v3_to_v4.md": "0266b553504d8324f695cea2295a9402dd58dda3fe4f54b9f826a09f4b47057c",
+    "docs/research/stage4_proposal/STAGE4_PREREGISTRATION_PROPOSAL_v1.md": "d4c42d9918a5df9cc62210436af81a5a4691b4ede33980275abd73dfca43372f",
+    "docs/research/stage4_proposal/STAGE4_PREREGISTRATION_PROPOSAL_v2.md": "65b95d4c58eb3cb92ccc4a5ef5a055b5420281a1ed3b8cfad97f3c040afc644b",
+    "docs/research/stage4_proposal/STAGE4_PREREGISTRATION_PROPOSAL_v3.md": "3033bcf68bb3c50369a9710c4ec5fe083d364dc2d52af16880578fbca46b9d2b",
+    "docs/research/stage4_proposal/STAGE4_PREREGISTRATION_PROPOSAL_v4.md": "a522fb52dd693272c88ccb62598ed32a2b32734dbedeab0db924586e8602a4b9",
+    "docs/research/stage4_proposal/feasibility.json": "3e1b7cd8dafdb5546ff6e6c6d1214d8e03b5d48ded9ba313bb296a570c119f42",
+    "docs/research/stage4_proposal/feasibility.py": "2a1373b73d6e1f40dab79e86f7389b3c5986f02aa67b3bdedbbf3ac2a13c61f6",
+    "docs/research/stage4_proposal/feasibility_v3.json": "ac4a604335d22cd52a7a7f79e4322540a1034bd60e0028d77a64abe7d0781a0a",
+    "docs/research/stage4_proposal/feasibility_v3.py": "f6d62f0225ab448fe6a1fb00f628cf9fa89f57f0fea44ea48b9f7782f6718459",
+    "docs/research/stage4_proposal/power_v4.json": "2b9124b79f0c5721b63972850949e4f4986fb56082d255769815e655adfe2cba",
+    "docs/research/stage4_proposal/power_v4.py": "c7cd732d6ca8c46d7b93fc81f26a9a410cce0f6f5d2d3f685a5968acca49da7e",
+    "docs/research/stage4_proposal/timing_rule.py": "b8b51f0f07f5fa30a2b21613a21adc2a041d35b19342254680d60fd86c5b4f17"
+  },
+  "watched": {
+    "src/common.py": "97d391657a0110ca43311c9789cddab9b83c782d8b5f41d9418862f2fcff919c",
+    "src/database.py": "458c8d58811d727a7d1a608c2926b0c863594fd5f9e2c17fe882c7cbbcc44b46",
+    "src/weekly/core.py": "7582f36c8b8d938f69ae56f07121724cbf358f37112b49fce6e1bc9a76fc4c2f"
+  },
+  "immutable": {
+    "reports/prospective/records/record_2026-10-09.json": "11d018d19c16a7ebcb16a48b4829e70060898b6cf3e35b90c75c4bbcb946c5ec"
+  },
+  "append_only": {
+    "reports/paper/transactions.jsonl": {
+      "lines": 20,
+      "sha256": "accf8547f4c19b7f60a762ff78f570d5524d5aad1f0fe88770a4c575aaf39ec6"
+    },
+    "reports/paper/predictions.jsonl": {
+      "lines": 40,
+      "sha256": "be949e3c31c3970fda25f28b671bf25844c9b32f568f25eb1750b97e9b601096"
+    },
+    "reports/prospective/ledger.jsonl": {
+      "lines": 1,
+      "sha256": "3dbafdc856426e0df641618af4e391ce9647114a203375bb5fe4bbfdd354c96a"
+    }
+  },
+  "changes": [
+    {
+      "date": "2026-10-21",
+      "change": "Création du manifeste, empreintes lues sur le commit b8ffdc6 (tête de la branche le 21/10/2026).",
+      "approval": "Plan de la phase 0 accepté par le propriétaire le 21/10/2026."
+    }
+  ]
+}

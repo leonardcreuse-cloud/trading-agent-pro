@@ -50,8 +50,11 @@ read-only script and a check.
 - Test suite (cloud, Python 3.13.16, pandas 3.0.6, exchange_calendars installed): **646 passed, 0 failed,
   0 skipped**. At the start of the day: 627 passed, 1 failed, 1 skipped. The new tests: 13, plus the 4 compile
   checks of the new files.
-- On the PC, after `git pull`: run `venv\Scripts\pip install -r requirements-dev.txt` (for the calendar test),
-  then `venv\Scripts\python scripts\diagnostic_pc.py`.
+- On the PC, after `git pull`: `venv\Scripts\python scripts\diagnostic_pc.py`.
+  - Do not install `requirements-dev.txt` there yet. exchange_calendars needs numpy ≥ 1.26.4 and
+    tzdata ≥ 2025.2, so pip could upgrade packages that PT1 also uses.
+  - It will be installed with the dependency lock file, built from the PC's own versions. Until then, the
+    calendar test stays skipped on the PC.
 
 ## Phase 0 of the consigne of 2026-10-14 (version 3), from 2026-10-15
 

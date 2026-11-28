@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manuscrit — texte en écriture manuscrite réaliste</title>
+  <meta name="description" content="Convertit un texte numérique en pages manuscrites réalistes : stylo bille, papier Seyès, photo de smartphone. Export PDF / PNG. Fonctionne entièrement dans votre navigateur.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2.1 2.1 0 013 0l.4.4a2.1 2.1 0 010 3L7.6 19.8 3 21z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 6.2l3.3 3.3" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="brand-name">Manuscrit</span>
+      <span class="brand-sub">du texte à la copie écrite à la main</span>
+    </div>
+    <div class="top-actions">
+      <span id="staleHint" class="hint" hidden>Réglages modifiés — régénérez pour télécharger</span>
+      <label class="quality" title="Résolution du rendu final">
+        <span>Qualité</span>
+        <select id="quality" data-k="quality" aria-label="Qualité d’export">
+          <option value="100">Brouillon · 100 dpi</option>
+          <option value="200">Standard · 200 dpi</option>
+          <option value="300">Haute résolution · 300 dpi</option>
+        </select>
+      </label>
+      <button id="btnPdf" class="btn" disabled>PDF</button>
+      <button id="btnPng" class="btn" disabled>PNG <small>(page)</small></button>
+      <button id="btnZip" class="btn" disabled>ZIP <small>(pages)</small></button>
+      <button id="btnGen" class="btn primary">Générer le document</button>
+    </div>
+    <div id="progress" class="progress" hidden><div id="progressBar"></div><span id="progressLabel"></span></div>
+  </header>
+
+  <main class="app">
+    <!-- ============ Texte ============ -->
+    <section class="col col-text" aria-label="Texte source">
+      <div class="card">
+        <div class="card-h">
+          <h2>Texte</h2>
+          <div class="tools">
+            <button class="link" id="btnSample" type="button">Exemple</button>
+            <label class="link" for="fileInput">Importer .txt</label>
+            <input id="fileInput" type="file" accept=".txt,.md,text/plain" hidden>
+            <button class="link" id="btnClear" type="button">Effacer</button>
+          </div>
+        </div>
+        <textarea id="text" spellcheck="false" placeholder="Collez ou saisissez votre texte ici…&#10;&#10;Les paragraphes, titres, listes et numérotations sont conservés."></textarea>
+        <div class="meta">
+          <span id="count">0 mot</span>
+          <span id="integrity" class="badge ok" title="Le texte écrit sur les pages est comparé mot à mot au texte d’origine.">—</span>
+        </div>
+        <div id="fallbackWarn" class="warn" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>Structure du texte</h2>
+        <label class="check"><input type="checkbox" data-k="keepBreaks"> Respecter mes retours à la ligne</label>
+        <label class="check"><input type="checkbox" data-k="detectTitles"> Détecter les titres automatiquement</label>
+        <label class="check"><input type="checkbox" data-k="markdown"> Interpréter le Markdown <small>(# titres, **gras**)</small></label>
+        <label class="check"><input type="checkbox" data-k="underlineTitles"> Souligner les titres</label>
+        <label class="check"><input type="checkbox" data-k="titleCenter"> Centrer les titres</label>
+        <label class="check"><input type="checkbox" data-k="pageNumbers"> Numéroter les pages</label>
+        <div class="field">
+          <div class="field-h"><label for="paragraphMode">Paragraphes</label></div>
+          <select id="paragraphMode" data-k="paragraphMode">
+            <option value="both">Alinéa + ligne sautée</option>
+            <option value="indent">Alinéa seul</option>
+            <option value="skip">Ligne sautée seule</option>
+            <option value="none">Compact (aucun)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-h"><label for="pages">Nombre de pages</label><output id="fitInfo"></output></div>
+          <select id="pages" data-k="pages">
+            <option value="auto">Automatique (selon le texte)</option>
+            <option value="1">Tenir sur 1 page</option>
+            <option value="2">Tenir sur 2 pages</option>
+            <option value="3">Tenir sur 3 pages</option>
+            <option value="4">Tenir sur 4 pages</option>
+            <option value="5">Tenir sur 5 pages</option>
+            <option value="6">Tenir sur 6 pages</option>
+            <option value="8">Tenir sur 8 pages</option>
+            <option value="10">Tenir sur 10 pages</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Aperçu ============ -->
+    <section class="col col-stage" aria-label="Aperçu">
+      <div class="stage-bar">
+        <div class="pager">
+          <button id="prevPage" class="icon" aria-label="Page précédente">‹</button>
+          <span id="pageLabel">Page 1 / 1</span>
+          <button id="nextPage" class="icon" aria-label="Page suivante">›</button>
+        </div>
+        <div class="stage-info"><span id="stageStatus" class="muted">Aperçu</span></div>
+        <label class="check small"><input type="checkbox" id="hdPreview"> Aperçu détaillé</label>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="preview" aria-label="Aperçu de la page"></canvas>
+        <div id="spinner" class="spinner" hidden><i></i></div>
+      </div>
+      <div class="stage-foot"><span id="docStats" class="muted"></span></div>
+    </section>
+
+    <!-- ============ Réglages ============ -->
+    <aside class="col col-set" aria-label="Réglages">
+      <details class="group" open>
+        <summary>Papier</summary>
+        <div class="papers" id="papers">
+          <button type="button" data-paper="blank" class="paper-tile"><i class="sw sw-blank"></i><span>Blanche A4</span></button>
+          <button type="button" data-paper="seyes" class="paper-tile"><i class="sw sw-seyes"></i><span>Grands carreaux</span></button>
+          <button type="button" data-paper="grid" class="paper-tile"><i class="sw sw-grid"></i><span>Petits carreaux</span></button>
+          <button type="button" data-paper="ruled" class="paper-tile"><i class="sw sw-ruled"></i><span>Lignée</span></button>
+          <button type="button" data-paper="exam" class="paper-tile"><i class="sw sw-exam"></i><span>Copie d’examen</span></button>
+          <button type="button" data-paper="aged" class="paper-tile"><i class="sw sw-aged"></i><span>Jaunie / vieillie</span></button>
+        </div>
+        <div id="examFields" class="exam-fields" hidden>
+          <p class="muted small">En-tête de la copie (écrit à la main, facultatif)</p>
+          <div class="grid2">
+            <input type="text" data-h="nom" placeholder="Nom" maxlength="30">
+            <input type="text" data-h="prenom" placeholder="Prénom" maxlength="30">
+            <input type="text" data-h="numero" placeholder="N° étudiant" maxlength="16">
+            <input type="text" data-h="date" placeholder="Date" maxlength="16">
+          </div>
+          <input type="text" data-h="epreuve" placeholder="Épreuve / matière" maxlength="50">
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>Style d’écriture</summary>
+        <div class="styles" id="styles"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>Écriture</summary>
+        <div class="field"><div class="field-h"><label>Taille</label><output data-o="size" data-u="%"></output></div><input type="range" data-k="size" min="70" max="140" step="1"></div>
+        <div class="field"><div class="field-h"><label>Inclinaison</label><output data-o="slant" data-u="°"></output></div><input type="range" data-k="slant" min="-15" max="20" step="1"></div>
+        <div class="field"><div class="field-h"><label>Espacement des mots</label><output data-o="wordSpacing" data-u="%"></output></div><input type="range" data-k="wordSpacing" min="60" max="170" step="1"></div>
+        <div class="field"><div class="field-h"><label>Densité <small>(interlignes serrés)</small></label><output data-o="density" data-u="%"></output></div><input type="range" data-k="density" min="60" max="140" step="1"></div>
+        <div class="field"><div class="field-h"><label>Irrégularité naturelle</label><output data-o="irregularity" data-u="%"></output></div><input type="range" data-k="irregularity" min="0" max="220" step="5"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>Stylo à bille</summary>
+        <div class="inks" id="inks" role="radiogroup" aria-label="Couleur du stylo">
+          <button type="button" data-ink="bleu" class="ink" style="--c:#1f3a9e" role="radio"><i></i>Bleu</button>
+          <button type="button" data-ink="noir" class="ink" style="--c:#1b1b1f" role="radio"><i></i>Noir</button>
+          <button type="button" data-ink="rouge" class="ink" style="--c:#c4202a" role="radio"><i></i>Rouge</button>
+        </div>
+        <div class="field"><div class="field-h"><label>Épaisseur du trait</label><output data-o="penWidth" data-u="%"></output></div><input type="range" data-k="penWidth" min="70" max="150" step="1"></div>
+        <div class="field"><div class="field-h"><label>Intensité de l’encre</label><output data-o="pressure" data-u="%"></output></div><input type="range" data-k="pressure" min="60" max="140" step="1"></div>
+      </details>
+
+      <details class="group" open>
+        <summary>Rendu photographique</summary>
+        <div class="seg" id="modeSeg" role="radiogroup" aria-label="Type de rendu">
+          <button type="button" data-mode="photo" role="radio">Photo smartphone</button>
+          <button type="button" data-mode="scan" role="radio">Scan à plat</button>
+        </div>
+        <div class="field" id="fRealism"><div class="field-h"><label>Réalisme photo <small>(perspective, lumière, bruit)</small></label><output data-o="realism" data-u="%"></output></div><input type="range" data-k="realism" min="0" max="100" step="1"></div>
+        <div class="field" id="fDesk"><div class="field-h"><label for="desk">Surface</label></div>
+          <select id="desk" data-k="desk"><option value="wood">Bureau en bois</option><option value="white">Bureau blanc</option><option value="dark">Bureau sombre</option></select>
+        </div>
+        <div class="field"><div class="field-h"><label>Vieillissement du papier</label><output data-o="age" data-u="%"></output></div><input type="range" data-k="age" min="0" max="100" step="1"></div>
+        <div class="field"><div class="field-h"><label>Plis &amp; traces de manipulation</label><output data-o="manip" data-u="%"></output></div><input type="range" data-k="manip" min="0" max="100" step="1"></div>
+      </details>
+
+      <details class="group">
+        <summary>Reproductibilité</summary>
+        <div class="field"><div class="field-h"><label for="seed">Graine <small>(même graine = même document)</small></label></div>
+          <div class="seedrow"><input type="text" id="seed" data-k="seed" maxlength="24"><button type="button" id="btnSeed" class="btn small" title="Nouvelle graine">Aléatoire</button></div>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <script src="js/prng.js"></script>
+  <script src="js/glyphs.js"></script>
+  <script src="js/styles.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/ink.js"></script>
+  <script src="js/papers.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/paper.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

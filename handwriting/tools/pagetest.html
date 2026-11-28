@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>page test</title>
+<body style="margin:0;background:#444">
+<canvas id="c" style="max-width:100%"></canvas>
+<script src="../js/prng.js"></script><script src="../js/glyphs.js"></script><script src="../js/styles.js"></script>
+<script src="../js/synth.js"></script><script src="../js/ink.js"></script><script src="../js/papers.js"></script>
+<script src="../js/layout.js"></script><script src="../js/paper.js"></script><script src="../js/photo.js"></script><script src="../js/render.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const BASE = q.get('text') || `La Révolution industrielle
+
+La Révolution industrielle débute en Angleterre vers 1760. Elle transforme profondément l’économie, la société et les paysages : usines, chemins de fer et villes tentaculaires apparaissent en moins d’un siècle.
+
+1. Les causes
+- Une agriculture plus productive (« révolution agricole »)
+- Des capitaux disponibles et du charbon en abondance
+
+En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe siècle. Il change durablement le monde du travail !`;
+const TEXT = q.get('long') ? Array.from({length: +q.get('long')}, () => BASE).join('\n\n') : BASE;
+(async () => {
+  const paper = HW.papers.PAPERS[q.get('paper') || 'seyes'];
+  const S = HW.styles.resolve(q.get('style') || 'semi', { irregularity: +(q.get('irr') || 1), size: +(q.get('size') || 1) });
+  const t0 = performance.now();
+  const doc = HW.layout.buildDocument(TEXT, { paper, S, seed: q.get('seed') || 'demo', paragraphMode: q.get('pm') || 'indent', keepBreaks: true, pages: 'auto', pageNumbers: q.get('pn') === '1', header: { nom: 'Dupont', prenom: 'Léa', numero: '21804567', date: '12/11/2026', epreuve: 'Histoire — partiel S1' } });
+  const t1 = performance.now();
+  const cv = await HW.render.renderPage(doc, +(q.get('page') || 0), { pxPerMm: +(q.get('k') || 5), inkColor: q.get('ink') || 'bleu', seed: q.get('seed') || 'demo', age: +(q.get('age') || 0), mode: q.get('mode') || 'photo', strength: +(q.get('strength') || 0.7), desk: q.get('desk') || 'wood', manip: +(q.get('manip') || 0.4), yield: false });
+  const t2 = performance.now();
+  const c = document.getElementById('c'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
+  console.log(JSON.stringify({ layoutMs: Math.round(t1 - t0), renderMs: Math.round(t2 - t1), pages: doc.pages.length, words: doc.stats.words, integrity: doc.integrity.ok, size: [cv.width, cv.height] }));
+  document.title = 'done';
+})().catch(e => { console.error(e.stack); document.title = 'done'; });
+</script>

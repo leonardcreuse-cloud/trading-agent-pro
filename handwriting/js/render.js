@@ -1,0 +1,123 @@
+/* render.js — orchestration du rendu d'une page : papier → encre → composition multiplicative → traces → photo. */
+(function (root) {
+  'use strict';
+  const HW = (root.HW = root.HW || {});
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+  /** Composition : le stylo « teinte » le papier (multiplication), avec grain d'encre (pores du papier). */
+  function composite(paperCtx, inkCtx, W, H, tint, rng) {
+    const pi = paperCtx.getImageData(0, 0, W, H), pd = pi.data;
+    const id = inkCtx.getImageData(0, 0, W, H).data;
+    const t0 = 1 - tint[0], t1 = 1 - tint[1], t2 = 1 - tint[2];
+    let h = (rng.int(2147483647) | 1) >>> 0;
+    for (let i = 0; i < pd.length; i += 4) {
+      const g = id[i];
+      if (g > 253) continue;
+      let s = (255 - g) / 255;
+      h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+      const r = (h & 1023) / 1023;
+      s *= 1 - 0.42 * r * r * r;                    // pores : l'encre accroche mal sur certaines fibres
+      pd[i] *= 1 - s * t0; pd[i + 1] *= 1 - s * t1; pd[i + 2] *= 1 - s * t2;
+    }
+    paperCtx.putImageData(pi, 0, 0);
+  }
+
+  /** Traces de manipulation : plis, frottements, poussières. `amount` ∈ [0,1]. */
+  function traces(ctx, W, H, k, rng, amount) {
+    if (amount <= 0.01) return;
+    ctx.save();
+    // plis (au tiers ou à la moitié, légèrement ondulés)
+    const mode = rng.pick(['thirds', 'half', 'thirds-h', 'none']);
+    const folds = [];
+    if (mode === 'thirds') { folds.push(['v', W / 3], ['v', 2 * W / 3]); }
+    else if (mode === 'half') folds.push(['h', H / 2]);
+    else if (mode === 'thirds-h') folds.push(['h', H / 3], ['h', 2 * H / 3]);
+    for (const [dir, pos0] of folds) {
+      const pos = pos0 + rng.tgauss() * 1.5 * k;
+      const wd = 4.5 * k;
+      const horiz = dir === 'h';
+      const L = horiz ? W : H;
+      ctx.globalCompositeOperation = 'multiply';
+      const g = horiz ? ctx.createLinearGradient(0, pos - wd, 0, pos + wd) : ctx.createLinearGradient(pos - wd, 0, pos + wd, 0);
+      const a = 0.05 * amount + 0.015;
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.42, `rgba(${255 - 40},${255 - 40},${255 - 42},${a * 0.7})`);
+      g.addColorStop(0.5, `rgba(70,66,60,${a * 1.3})`); g.addColorStop(0.58, `rgba(255,255,255,0)`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      if (horiz) ctx.fillRect(0, pos - wd, L, 2 * wd); else ctx.fillRect(pos - wd, 0, 2 * wd, L);
+      // arête claire
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = `rgba(255,255,255,${0.18 * amount + 0.04})`; ctx.lineWidth = 0.35 * k;
+      ctx.beginPath();
+      for (let t = 0; t <= L; t += 25 * k) {
+        const off = rng.tgauss() * 0.12 * k;
+        const x = horiz ? t : pos + 0.6 * k + off, y = horiz ? pos + 0.6 * k + off : t;
+        t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    // frottements (graphite / paume)
+    ctx.globalCompositeOperation = 'multiply';
+    const nb = Math.round(1 + amount * 4);
+    for (let i = 0; i < nb; i++) {
+      const x = rng.range(0.1, 0.95) * W, y = rng.range(0.15, 0.97) * H, r = rng.range(5, 16) * k;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const a = rng.range(0.025, 0.07) * (0.4 + amount);
+      g.addColorStop(0, `rgba(92,92,104,${a})`); g.addColorStop(1, 'rgba(92,92,104,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(x, y, r * rng.range(1, 2.4), r, rng.range(0, 3.14), 0, 6.283); ctx.fill();
+    }
+    // poussières et micro-points
+    ctx.globalCompositeOperation = 'source-over';
+    const nd = Math.round(10 + amount * 50);
+    for (let i = 0; i < nd; i++) {
+      ctx.fillStyle = `rgba(60,55,50,${rng.range(0.1, 0.4)})`;
+      ctx.beginPath(); ctx.arc(rng.range(0, W), rng.range(0, H), rng.range(0.08, 0.3) * k, 0, 6.283); ctx.fill();
+    }
+    // cheveu occasionnel
+    if (rng.chance(0.25 * amount)) {
+      ctx.strokeStyle = 'rgba(50,40,35,0.22)'; ctx.lineWidth = 0.15 * k; ctx.beginPath();
+      const x = rng.range(0.1, 0.9) * W, y = rng.range(0.1, 0.9) * H;
+      ctx.moveTo(x, y); ctx.bezierCurveTo(x + 8 * k, y - 5 * k, x + 16 * k, y + 9 * k, x + 28 * k, y + 1 * k); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  /**
+   * @param doc  document de layout (buildDocument)
+   * @param pageIdx index de page
+   * @param o    { pxPerMm, inkColor, seed, age, mode:'photo'|'scan', strength, desk, manip, penMm, yield }
+   */
+  async function renderPage(doc, pageIdx, o) {
+    const { prng, paper, ink, photo } = HW;
+    const P = doc.paper, k = o.pxPerMm, S = doc.S;
+    const pg = doc.pages[pageIdx];
+    const seed = String(o.seed);
+    const Y = o.yield === false ? null : (o.yield || tick);
+
+    const pcv = paper.renderPaper(P, { pxPerMm: k, seed, pageIdx, age: o.age || 0 });
+    const W = pcv.width, H = pcv.height;
+    const pctx = pcv.getContext('2d', { willReadFrequently: true });
+    if (Y) await Y();
+
+    const icv = paper.makeCanvas(W, H);
+    const ictx = icv.getContext('2d', { willReadFrequently: true });
+    ictx.fillStyle = '#fff'; ictx.fillRect(0, 0, W, H);
+    const env = { pxPerMm: k, S, rng: prng.makeRng(seed + '/ink/' + pageIdx), noise: prng.makeNoise1D(seed + '/ink'), penMm: o.penMm || 0.46 };
+    ink.drawItems(ictx, pg.items.concat(pg.decor), env);
+    if (Y) await Y();
+
+    const tint = (ink.INKS[o.inkColor] || ink.INKS.bleu).tint;
+    composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx));
+    traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0);
+    if (Y) await Y();
+
+    if (o.mode === 'scan') return photo ? await photo.render(pcv, { seed: seed + '/' + pageIdx, strength: 0.12, geometry: false, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y }) : pcv;
+    return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y });
+  }
+
+  HW.render = { renderPage };
+  if (typeof module !== 'undefined' && module.exports) module.exports = HW.render;
+})(typeof window !== 'undefined' ? window : globalThis);

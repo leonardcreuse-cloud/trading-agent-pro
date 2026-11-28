@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><title>glyph sheet</title>
+<body style="margin:0;background:#fff">
+<canvas id="c"></canvas>
+<script src="../js/prng.js"></script><script src="../js/glyphs.js"></script><script src="../js/styles.js"></script>
+<script src="../js/synth.js"></script><script src="../js/ink.js"></script>
+<script>
+// ?mode=skel|words&style=semi
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'skel';
+const styleId = q.get('style') || 'semi';
+const cv = document.getElementById('c');
+
+function skeleton() {
+  const S = HW.styles.resolve(styleId);
+  const G = HW.glyphs.forStyle(S);
+  const chars = (q.get('chars') || 'abcdefghijklmnopqrstuvwxyzéèêàçùî ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 .,;:!?\'"-()/&@%+=«»').replace(/ /g, '');
+  const cell = 120, cols = 14, sc = 52;
+  const rows = Math.ceil(chars.length / cols);
+  cv.width = cols * cell; cv.height = rows * cell + 20;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  Array.from(chars).forEach((ch, i) => {
+    const cx = (i % cols) * cell + 28, base = Math.floor(i / cols) * cell + 78;
+    ctx.strokeStyle = '#dde'; ctx.lineWidth = 1;
+    for (const y of [0, 1, 2]) { ctx.beginPath(); ctx.moveTo(cx - 20, base - y * sc); ctx.lineTo(cx + cell - 20, base - y * sc); ctx.stroke(); }
+    const gi = G.get(ch); if (!gi.g) return;
+    const g = gi.g;
+    const T = (p) => [cx + p[0] * sc, base - p[1] * sc];
+    g.s.forEach((st, si) => {
+      const ctrl = st.p.map((p) => [p[0], p[1], 1]);
+      const d = HW.synth.densify(ctrl, S.smooth);
+      ctx.strokeStyle = st.late ? '#c33' : (st.cont ? '#06c' : '#222'); ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath(); d.forEach((p, i) => { const t = T(p); i ? ctx.lineTo(t[0], t[1]) : ctx.moveTo(t[0], t[1]); }); ctx.stroke();
+      ctx.fillStyle = '#e80'; st.p.forEach((p) => { const t = T(p); ctx.fillRect(t[0] - 1.5, t[1] - 1.5, 3, 3); });
+    });
+    if (g.in) { ctx.fillStyle = '#0a0'; g.in.forEach((p) => { const t = T(p); ctx.fillRect(t[0] - 3, t[1] - 3, 6, 6); }); }
+    if (g.out) { ctx.fillStyle = '#a0a'; g.out.forEach((p) => { const t = T(p); ctx.fillRect(t[0] - 3, t[1] - 3, 6, 6); }); }
+    ctx.strokeStyle = '#9a9'; ctx.beginPath(); ctx.moveTo(cx + g.w * sc, base + 8); ctx.lineTo(cx + g.w * sc, base - 8); ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.font = '11px sans-serif'; ctx.fillText(ch, cx - 22, base + 28);
+  });
+}
+
+function words() {
+  const text = (q.get('text') || 'Bonjour, je m’appelle Léa et j’écris cette copie avec un stylo bille. Le jaguar traverse rapidement la grande forêt tropicale 2024.').split(/\s+/);
+  const ids = (q.get('styles') || styleId).split(',');
+  const W_ = 1500, lineH = 120, xhMm = 4.2, k = 7.87;
+  const per = ids.length;
+  cv.width = W_; cv.height = per * lineH * 3 + 20;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  let y0 = 0;
+  ids.forEach((id) => {
+    const S = HW.styles.resolve(id);
+    const W = HW.synth.createWriter(S, q.get('seed') || 'demo');
+    const rng = HW.prng.makeRng('ink');
+    const noise = HW.prng.makeNoise1D('ink');
+    let x = 20, y = y0 + 80, t = 0; const items = [];
+    text.forEach((tx, wi) => {
+      const w = HW.synth.synthWord(W, tx, wi, t); t += tx.length + 1;
+      const wpx = w.w * xhMm * k * S.sizeUser * S.size;
+      if (x + wpx > W_ - 20) { x = 20; y += lineH; }
+      items.push({ word: w, x: x / k, y: y / k, ang: 0, sc: xhMm * S.size });
+      x += wpx + S.wordGap * xhMm * k * 1.0 * S.size;
+    });
+    const canvasInk = document.createElement('canvas'); canvasInk.width = W_; canvasInk.height = per * lineH * 3 + 20;
+    const ic = canvasInk.getContext('2d'); ic.fillStyle = '#fff'; ic.fillRect(0, 0, canvasInk.width, canvasInk.height);
+    HW.ink.drawItems(ic, items, { pxPerMm: k, S, rng, noise, penMm: 0.45 });
+    // composition bleue multiplicative sur fond papier
+    const im = ic.getImageData(0, 0, canvasInk.width, canvasInk.height);
+    const tint = HW.ink.INKS.bleu.tint;
+    const out = ctx.getImageData(0, 0, cv.width, cv.height);
+    for (let i = 0; i < im.data.length; i += 4) {
+      const s = (255 - im.data[i]) / 255;
+      if (s > 0) { for (let c = 0; c < 3; c++) out.data[i + c] = out.data[i + c] * (1 - s * (1 - tint[c])); }
+    }
+    ctx.putImageData(out, 0, 0);
+    ctx.fillStyle = '#888'; ctx.font = '14px sans-serif'; ctx.fillText(id, 4, y0 + 14);
+    y0 += lineH * 3;
+  });
+}
+if (mode === 'skel') skeleton(); else words();
+document.title = 'done';
+</script>

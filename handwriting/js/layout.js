@@ -160,7 +160,7 @@
         } else out.push(tok);
         return out.map((s, i) => {
           const spRng = rng.fork('sp' + wordIdx);
-          return { word: getWord(s), tok: s, how: i > 0 ? 'cont' : how, space: Math.max(0.35, 1 + spRng.tgauss() * 0.2) };
+          return { word: getWord(s), tok: s, how: i > 0 ? 'cont' : how, space: Math.max(0.35, 1 + spRng.tgauss() * 0.3) };
         });
       },
     };
@@ -342,7 +342,7 @@
         const a = (bias + R.tgauss() * slopeSd) * Math.PI / 180;
         const bow = P.free ? R.tgauss() * 0.5 : R.tgauss() * 0.1;
         const yB = ln.y + R.tgauss() * S.lineJit * (P.free ? 1 : 0.45);
-        let x0 = ln.x0 + R.tgauss() * 0.7;
+        let x0 = ln.x0 + R.tgauss() * 1.3;
         if (ln.head && cfg.titleAlign === 'center') x0 += Math.max(0, (P.w - P.right - P.left - (ln.w || 0)) / 2);
         const total = Math.max(1, ln.cursor);
         const ca = Math.cos(a), sa = Math.sin(a);

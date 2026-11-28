@@ -133,19 +133,19 @@
       for (let y = yStart; y < H; y += 2) {
         const idx = Math.round((y - y0) / 2);
         const bold = idx % 4 === 0;
-        line(ctx, 0, y * k, W * k, y * k, (bold ? 0.2 : 0.12) * k, bold ? C.bold : C.fine, bold ? 0.62 : 0.34, rng, k);
+        line(ctx, 0, y * k, W * k, y * k, (bold ? 0.17 : 0.1) * k, bold ? C.bold : C.fine, bold ? 0.5 : 0.27, rng, k);
       }
       // verticales tous les 8 mm, calées sur la marge
       const mx = P.margin ? P.margin.x : 28;
       for (let x = mx - 8 * Math.floor(mx / 8); x < W; x += 8) {
         if (Math.abs(x - mx) < 0.1) continue;
-        line(ctx, x * k, top * k, x * k, H * k, 0.13 * k, C.vert, 0.34, rng, k);
+        line(ctx, x * k, top * k, x * k, H * k, 0.1 * k, C.vert, 0.26, rng, k);
       }
     } else if (r.kind === 'grid') {
-      for (let y = r.y0 % 5; y < H; y += 5) line(ctx, 0, y * k, W * k, y * k, 0.13 * k, C.fine, 0.42, rng, k);
-      for (let x = 5; x < W; x += 5) line(ctx, x * k, 0, x * k, H * k, 0.13 * k, C.fine, 0.42, rng, k);
+      for (let y = r.y0 % 5; y < H; y += 5) line(ctx, 0, y * k, W * k, y * k, 0.11 * k, C.fine, 0.34, rng, k);
+      for (let x = 5; x < W; x += 5) line(ctx, x * k, 0, x * k, H * k, 0.11 * k, C.fine, 0.34, rng, k);
     } else if (r.kind === 'ruled') {
-      for (let y = r.y0; y < H - 6; y += r.pitch) line(ctx, 0, y * k, W * k, y * k, 0.16 * k, C.fine, 0.58, rng, k);
+      for (let y = r.y0; y < H - 6; y += r.pitch) line(ctx, 0, y * k, W * k, y * k, 0.14 * k, C.fine, 0.46, rng, k);
     }
     if (P.margin) line(ctx, P.margin.x * k, 0, P.margin.x * k, H * k, 0.26 * k, C.margin, 0.62, rng, k);
     ctx.restore();

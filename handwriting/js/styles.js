@@ -8,11 +8,11 @@
     slant: 10, size: 1, wid: 1, join: 0.55, loop: 0.42, smooth: 0.85,
     asc: 1, desc: 1, cap: 1,
     gap: 0.06, wordGap: 1.15,
-    jitter: 1, sizeVar: 0.05, slantVar: 2.5, baseVar: 0.035, widVar: 0.07,
+    jitter: 1.15, sizeVar: 0.07, slantVar: 3.2, baseVar: 0.05, widVar: 0.09,
     tail: 0.75, lateShift: 1, dotTick: 0.3,
     pressure: 1, penW: 1,
-    driftSlant: 3.5, driftSize: 0.06, driftBase: 0.05, driftPress: 0.12, driftWid: 0.05,
-    lineSlope: 0.35, lineJit: 0.25, leading: 1, indent: 1,
+    driftSlant: 4.8, driftSize: 0.08, driftBase: 0.07, driftPress: 0.16, driftWid: 0.07,
+    lineSlope: 0.45, lineJit: 0.4, leading: 1, indent: 1,
     skip: 1,        // fréquence des ratés d'encre
     blob: 1,        // boulettes d'encre en début de trait
   };

@@ -73,12 +73,12 @@
   const hashStr = (str) => prng.cyrb128(str)[0];
 
   /** Paramètres d'une occurrence de lettre. */
-  function makeInstance(W, R, t, ox) {
-    const S = W.S, j = S.jitter;
+  function makeInstance(W, R, t, ox, digit) {
+    const S = W.S, j = S.jitter * (digit ? 0.55 : 1);   // chiffres : jamais bâclés (dates, nombres)
     const d = W.drift;
     const slantDeg = S.slant + d.slant.at(t, 48, 2) * S.driftSlant + R.tgauss() * S.slantVar;
     const sizeF = (1 + d.size.at(t, 34, 2) * S.driftSize + R.tgauss() * S.sizeVar);
-    const widF = S.wid * (1 + d.wid.at(t, 60, 1) * S.driftWid + R.tgauss() * S.widVar);
+    const widF = Math.max(digit ? 0.98 : 0, S.wid * (1 + d.wid.at(t, 60, 1) * S.driftWid + R.tgauss() * S.widVar));
     const wa = 0.028 * j;
     return {
       ox,
@@ -144,7 +144,7 @@
         continue;
       }
       const g = gi.g;
-      inst = makeInstance(W, R, t, ox);
+      inst = makeInstance(W, R, t, ox, /[0-9]/.test(ch));
       const joinedIn = k > 0 && joinFlag[k - 1] && last;
       const joinOut = joinFlag[k];
       const prevG = k > 0 ? toks[k - 1].gi.g : null;
@@ -227,7 +227,8 @@
         const dotLike = !!st.dot;
         const accent = !!st.accent;
         const pts = st.p.map((q) => xf(q, I, 0.9));
-        const shiftX = S.lateShift * (dotLike ? R.range(0.0, 0.22) : accent ? R.range(0.0, 0.16) : R.range(-0.02, 0.14)) * I.sx;
+        const isDig = /[0-9]/.test(ch);   // la barre d'un 7 ne dérive pas : sinon il se lit « Z »
+        const shiftX = S.lateShift * (dotLike ? R.range(0.0, 0.22) : accent ? R.range(0.0, 0.16) : R.range(-0.02, 0.14)) * I.sx * (isDig ? 0.15 : 1);
         const shiftY = (dotLike ? 0.03 : 0) + R.tgauss() * (dotLike ? 0.07 : 0.05);
         if (dotLike) {
           const q = pts[0];
@@ -241,7 +242,7 @@
         } else {
           // barre de t, accent : décalage + légère pente + échelle
           const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-          const ang = R.tgauss() * 0.06 + (accent ? 0 : 0.03), sc = accent ? R.range(0.9, 1.15) : R.range(0.88, 1.28);
+          const ang = (R.tgauss() * 0.06 + (accent ? 0 : 0.03)) * (isDig ? 0.3 : 1), sc = accent ? R.range(0.9, 1.15) : (isDig ? R.range(0.9, 1.05) : R.range(0.88, 1.28));
           const ca = Math.cos(ang), sa = Math.sin(ang);
           const c2 = pts.map((p, i) => {
             const dx = (p[0] - cx) * sc, dy = (p[1] - cy) * sc;

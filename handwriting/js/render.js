@@ -5,22 +5,35 @@
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-  /** Composition : le stylo « teinte » le papier (multiplication), avec grain d'encre (pores du papier). */
-  function composite(paperCtx, inkCtx, W, H, tint, rng) {
+  /**
+   * Composition : le stylo « teinte » le papier (multiplication). Les bords sont adoucis (l'encre s'étale un peu
+   * dans les fibres), avec un grain d'encre (pores). Renvoie aussi le masque d'encre (0..255) pour le relief.
+   */
+  function composite(paperCtx, inkCtx, W, H, tint, rng, wantMask) {
     const pi = paperCtx.getImageData(0, 0, W, H), pd = pi.data;
     const id = inkCtx.getImageData(0, 0, W, H).data;
     const t0 = 1 - tint[0], t1 = 1 - tint[1], t2 = 1 - tint[2];
+    const mask = wantMask ? new Uint8Array(W * H) : null;
+    const st = W * 4;
     let h = (rng.int(2147483647) | 1) >>> 0;
-    for (let i = 0; i < pd.length; i += 4) {
-      const g = id[i];
-      if (g > 253) continue;
-      let s = (255 - g) / 255;
-      h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
-      const r = (h & 1023) / 1023;
-      s *= 1 - 0.42 * r * r * r;                    // pores : l'encre accroche mal sur certaines fibres
-      pd[i] *= 1 - s * t0; pd[i + 1] *= 1 - s * t1; pd[i + 2] *= 1 - s * t2;
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = y * st + x * 4, g = id[i];
+        const gl = id[i - 4], gr = id[i + 4], gu = id[i - st], gd = id[i + st];
+        if (g > 253 && gl > 253 && gr > 253 && gu > 253 && gd > 253) continue;
+        const sc = (255 - g) / 255;
+        const sn = ((255 - gl) + (255 - gr) + (255 - gu) + (255 - gd)) / (4 * 255);
+        let s = sc * 0.62 + sn * 0.38;                  // bords doux
+        if (sc > s) s = s * 0.5 + sc * 0.5;
+        h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+        const r = (h & 1023) / 1023;
+        s *= 1 - 0.34 * r * r * r;                       // pores : l'encre accroche mal sur certaines fibres
+        pd[i] *= 1 - s * t0; pd[i + 1] *= 1 - s * t1; pd[i + 2] *= 1 - s * t2;
+        if (mask) mask[y * W + x] = s * 255;
+      }
     }
     paperCtx.putImageData(pi, 0, 0);
+    return mask;
   }
 
   /** Traces de manipulation : plis, frottements, poussières. `amount` ∈ [0,1]. */
@@ -110,12 +123,13 @@
     if (Y) await Y();
 
     const tint = (ink.INKS[o.inkColor] || ink.INKS.bleu).tint;
-    composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx));
+    const wantMask = o.mode !== 'scan';
+    const mask = composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx), wantMask);
     traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0);
     if (Y) await Y();
 
     if (o.mode === 'scan') return photo ? await photo.render(pcv, { seed: seed + '/' + pageIdx, strength: 0.12, geometry: false, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y }) : pcv;
-    return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y });
+    return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
   }
 
   HW.render = { renderPage };

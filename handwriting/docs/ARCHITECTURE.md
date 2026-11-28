@@ -137,12 +137,23 @@ Les glyphes sont des *fonctions du style* (`loop`, `round`, hauteur des hampes�
 
 ## 5. Pipeline photographique
 
-1. Papier plat procédural (fibres, grain, cloudiness basse fréquence, réglures, jaunissement/taches, en-tête d'examen).
-2. Encre composée en **multiplication** (pas de simple `source-over`).
-3. **Photo** : modèle de caméra à sténopé → homographie complète (roulis, tangage, lacet) ; ondulation du papier (champ de hauteur basse fréquence → déplacement + ombrage selon la direction de la lumière) ; dégradé d'éclairage, vignettage, ombre portée du papier sur le bureau, bureau procédural (bois, blanc, sombre) ; bruit capteur dépendant de la luminosité, léger flou de mise au point, balance des blancs.
-4. Option « Scan à plat » : même moteur sans caméra.
+Objectif : une image qui passe pour une **photo de smartphone**, pas pour une feuille déformée en perspective. Les indices qui trahissent une image de synthèse sont : page parfaitement plane et uniformément éclairée, ombre dure, absence de profondeur de champ, de compression et de relief, cadrage trop parfait. Le modèle les traite un par un :
 
-Tout est reproductible (graine) et paramétrable par un curseur de **réalisme photo**.
+1. **Papier plat** procédural (fibres, grain, nuages, réglures pâles, jaunissement, en-tête d'examen).
+2. **Encre** composée en **multiplication**, bords adoucis par les fibres, pores ; un **masque d'encre** est conservé pour le relief.
+3. **Caméra à sténopé** : roulis, tangage (5–11°), lacet → homographie complète ; **cadrage main levée** (la feuille peut déborder du cadre).
+4. **Relief de la feuille** (champ de hauteur en mm) : courbure, ondulations, **bords soulevés**. Les normales donnent :
+   * l'**éclairage** (lampe directionnelle + ambiance) → plis et cuvettes visibles en lumière rasante ;
+   * le **déplacement apparent** des lignes (parallaxe) ; des bords légèrement irréguliers ;
+   * l'**ombre portée** sur le bureau, décalée à l'opposé de la lampe et plus large là où la feuille se soulève.
+5. **Micro-relief** : le grain du papier est un relief éclairé sous la lumière rasante ; l'**encre est légèrement en creux** (dérivée du masque d'encre).
+6. **Ombre de la main / du téléphone** (tache douce près d'un bord), dégradé de fenêtre, reflet doux, vignettage, dominante chaude, courbe de tons.
+7. **Profondeur de champ** : le flou de chaque pixel dépend de sa **profondeur réelle** (1/w de l'homographie) : le haut de la feuille, plus loin, est un peu plus flou que le bas.
+8. **Bruit capteur** (luminance + chroma, plus fort dans les ombres) puis **recompression JPEG** réelle (artefacts de blocs).
+
+Bureaux : bois (lames de largeur irrégulière, grain fin), blanc, sombre. Option « scan à plat » : même moteur sans caméra.
+
+Tout est reproductible (graine) et piloté par un curseur de **réalisme photo** (0 = scan, 100 = prise de vue marquée).
 
 ---
 
@@ -153,7 +164,7 @@ Tout est reproductible (graine) et paramétrable par un curseur de **réalisme p
 | Qualité bornée par les squelettes | Les lettres sont dessinées à la main en code ; un calligraphe verrait des « tics » communs (même architecture de lettre). | Variété par déformation + 6 styles ; l'architecture accepte de nouveaux squelettes sans toucher au moteur. |
 | Alphabet latin | Squelettes : lettres latines, accents français/européens (par composition), chiffres, ponctuation courante. | Autres caractères : police système en secours (texte jamais perdu) ; signalé dans l'interface. |
 | Pas d'adaptation sémantique | Le moteur ne « sait » pas qu'un mot est important (pas de surlignage, de rature contextuelle). | Soulignement des titres ; ratures hors périmètre. |
-| Photo = modèle, pas photographie | Pas de vrai 3D (froissements complexes, doigts, objets). | Homographie + ondulation + ombres analytiques suffisent pour une feuille posée sur un bureau. |
+| Photo = modèle, pas photographie | Pas de vrai 3D (froissements complexes, doigts, objets posés). | Champ de hauteur + éclairage physique + profondeur de champ suffisent pour une feuille posée sur un bureau. |
 | Aperçu ≠ rendu final | L'aperçu est calculé à ~100 dpi pour rester interactif. | Mêmes graines et mêmes paramètres : l'export est le même document, plus net. |
 | Thread principal | Le rendu final est découpé en tranches (UI non bloquée) mais n'utilise pas de Worker (compatibilité `file://`). | Découpage par lignes + progression. |
 | Détectabilité | Ce n'est pas un faussaire de signature : un expert en graphologie ou un outil de détection d'images synthétiques pourra reconnaître un rendu procédural. | Hors objectif. |
@@ -182,6 +193,18 @@ Méthode : chaque itération = rendu → inspection visuelle (planches de glyphe
 | 12 | Sélecteur de qualité d'export dans un groupe replié | ergonomie | déplacé dans la barre du haut |
 | 13 | Numéro de page chevauchant le cadre d'en-tête (copie d'examen) | position fixe | en bas de page pour ce papier |
 
+**Deuxième passe — « la photo n'est pas assez réelle »** (retour utilisateur) : diagnostic honnête de ce qui trahissait la synthèse, puis refonte du pipeline photo (§5).
+
+| # | Constat (vu sur les rendus) | Cause | Correction |
+|---|---|---|---|
+| 14 | Page « scan avec perspective » : plane, uniforme, parfaitement cadrée | seule l'homographie était simulée | champ de hauteur + éclairage physique ; ombre de la main ; cadrage main levée |
+| 15 | Ombre dure et régulière de la feuille sur le bureau | ombre analytique fixe | ombre décalée à l'opposé de la lampe, plus large aux bords soulevés ; puis amplitude réduite (halo trop sombre sur bureau blanc) |
+| 16 | Texte « net comme du vectoriel », sans grain | aucune profondeur de champ, ni compression, ni relief | flou par profondeur réelle, bruit capteur, JPEG réel, micro-relief du papier, encre en creux |
+| 17 | Bois = bandes régulières à joints marqués (tout en restant « faux » après 3 tentatives) | veines périodiques | lames de largeur irrégulière, grain fin à faible contraste, adouci par la profondeur de champ |
+| 18 | Encre « feutre gel » uniforme | densité quasi constante | teinte plus claire, variation de densité ×2, bords doux |
+| 19 | Réglures trop franches | alpha trop élevé | alpha et épaisseur réduits |
+| 20 | Écriture trop régulière à 100 % | gabarits de variation prudents | variations ↑ (taille, base, pente, départs de ligne, espaces) |
+
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 
 | Style | Occurrences distinctes | Écart moyen entre 2 « e » (x-height) | CV largeur | CV hauteur | σ inclinaison |
@@ -201,11 +224,11 @@ Lecture : la variabilité est cohérente avec le caractère du style (un « rapi
 | Opération | Temps | Taille |
 |---|---|---|
 | Mise en page + synthèse, 2 160 mots (cache vide) | 0,5 s | 7 pages |
-| Aperçu (≈108 dpi, photo) | ≈ 0,5 s | 1,5 Mpx |
-| Page 100 dpi, photo | 0,4 s | 1,2 Mpx |
-| Page 200 dpi, photo | 1,2 s | 5 Mpx |
-| Page 300 dpi, photo | 3,2 s | 11,2 Mpx |
-| Page 200 dpi, scan à plat | 0,95 s | 3,9 Mpx |
+| Aperçu (≈108 dpi, photo) | ≈ 0,8 s | 1,5 Mpx |
+| Page 100 dpi, photo | 0,57 s | 1,2 Mpx |
+| Page 200 dpi, photo | 2,1 s | 5 Mpx |
+| Page 300 dpi, photo | 4,0 s | 11,2 Mpx |
+| Page 200 dpi, scan à plat | 0,53 s | 3,9 Mpx |
 | Assemblage d'un PDF de 5 pages | 5 ms | 6 Mo |
 | **Test de charge** : 4 200 mots → 15 pages à 200 dpi | 23 s (aperçu 1,7 s) | PDF 20,6 Mo, tas JS ≈ 50 Mo |
 
@@ -226,5 +249,5 @@ Optimisations retenues : mots synthétisés une seule fois et mis en cache (chan
 | Cohérence visuelle | **Très bonne** | Même main d'une page à l'autre (dérives indexées sur la position dans le texte) ; seule la prise de vue varie. |
 | Absence de répétitions artificielles | **Très bonne** | 100 % d'occurrences distinctes + 4 variantes de forme par lettre. Réserve : l'architecture de base de chaque lettre reste commune à un style. |
 | Lisibilité | **Bonne** | Défauts de lisibilité (s, c) trouvés et corrigés. Réserve : le style « rapide » est volontairement à la limite. |
-| Qualité photographique | **Bonne** | Perspective, ombre, lumière, bruit, bois. Réserve : un œil entraîné reconnaîtra un rendu synthétique (surfaces trop propres). |
+| Qualité photographique | **Bonne à très bonne** | Relief éclairé, ombre de la main, profondeur de champ, bruit, JPEG, cadrage main levée. Réserve : modèle, pas rendu 3D ; l'écriture reste plus « propre » qu'une vraie copie. |
 | Respect intégral du texte | **Totale (vérifiée)** | Contrôle d'intégrité affiché à chaque rendu + 250 documents fuzzés. |

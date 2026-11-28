@@ -116,7 +116,7 @@
       if (st.late) env1 *= 0.9;
       const p = pr * env1;
       let w = penPx * (0.74 + 0.34 * clamp(p, 0.3, 1.5));
-      let d = clamp(0.5 + 0.5 * p, 0.2, 1) * (0.93 + 0.07 * env.noise.at(offs + s, 5.5, 2));
+      let d = clamp(0.46 + 0.5 * p, 0.2, 1) * (0.86 + 0.14 * env.noise.at(offs + s, 4.5, 2));
       for (let q = 0; q < skips.length; q++) {
         const sk = skips[q], dd = Math.abs(s - sk.c);
         if (dd < sk.h) d *= 1 - sk.depth * (1 - dd / sk.h);
@@ -144,7 +144,7 @@
 
   /** Couleurs d'encre : teinte multiplicative à saturation maximale. */
   const INKS = {
-    bleu: { name: 'Bleu', tint: [0.1, 0.17, 0.6], css: '#1f3a9e' },
+    bleu: { name: 'Bleu', tint: [0.14, 0.21, 0.64], css: '#1f3a9e' },
     noir: { name: 'Noir', tint: [0.13, 0.13, 0.16], css: '#1b1b1f' },
     rouge: { name: 'Rouge', tint: [0.78, 0.13, 0.17], css: '#c4202a' },
   };

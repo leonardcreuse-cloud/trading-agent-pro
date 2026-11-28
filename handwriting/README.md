@@ -12,6 +12,9 @@ xdg-open index.html            # ou double-clic sur index.html
 
 # Option 2 : petit serveur local (aucune dépendance)
 npm start                      # → http://localhost:8080
+
+# Option 3 : un seul fichier HTML autonome (CSS + JS inlinés, fonctionne hors ligne)
+npm run build                  # → dist/manuscrit.html
 ```
 
 1. **Collez** (ou glissez-déposez un `.txt`) votre texte.
@@ -52,7 +55,7 @@ js/render.js    orchestration d'une page
 js/pdf.js       PDF / PNG pHYs / ZIP écrits à la main
 js/app.js       interface
 tests/          node --test (intégrité, fuzzing, déterminisme, exports)
-tools/          planche de glyphes, serveur, évaluation chiffrée, captures
+tools/          serveur, build mono-fichier, évaluation chiffrée, planche de glyphes, captures
 ```
 
 ## Tests

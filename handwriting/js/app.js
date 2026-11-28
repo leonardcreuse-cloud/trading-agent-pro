@@ -308,8 +308,24 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
   }
 
   // ---------------------------------------------------------------- téléchargements
-  function download(data, name, type) {
+  /**
+   * Enregistre un fichier. Dans un artefact claude.ai le bac à sable bloque les téléchargements lancés par la page :
+   * on passe alors par la capacité `downloads`. Ailleurs (fichier local, serveur), lien <a download> classique.
+   */
+  async function download(data, name, type) {
     const blob = data instanceof Blob ? data : new Blob([data], { type });
+    try {
+      const cap = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (cap) {
+        try { await cap.save({ filename: name, data: blob }); return; }
+        catch (e) {
+          if (e && e.code === 'declined') return;                                   // refus de l'utilisateur : rien à faire
+          if (e && e.code === 'host_unavailable') { $('#stageStatus').textContent = 'Enregistrement impossible ici : ouvrez la page dans un navigateur.'; return; }
+          if (e && e.code === 'rate_limited') { $('#stageStatus').textContent = 'Une demande d’enregistrement est déjà en cours.'; return; }
+          /* autre code : on tente le lien classique */
+        }
+      }
+    } catch (e) { /* capacité indisponible */ }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click();

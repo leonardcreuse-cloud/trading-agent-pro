@@ -281,6 +281,8 @@ Limites traitées dans la même passe : **show-through** et **moiré** du scan (
 | 47 | Amorces de liste (« Information to collect: ») **seules en bas de page**, leur liste sur la suivante | aucune règle « garder avec la suivante » | l'amorce passe sur la page suivante avec sa liste ; test (3 modes de paragraphes × 2 papiers) |
 | 48 | Choix du style | — | cursive et « penchée à gauche » comparées à 200 dpi en noir ; **« penchée à gauche »** retenue : nettement distincte de la semi-liée du premier cours, bien lisible |
 | 49 | Fidélité | — | recomptage Python indépendant : 1 663 mots placés = 1 663 attendus, aucun écart |
+| 50 | Une **question** suivie d'une ligne vide puis d'une liste (« Why involve them? ») seule en bas de page | la règle d'amorce ne couvrait que les lignes en « : » | une question suivie d'un blanc puis d'une liste est aussi une amorce ; **test vérifié sensible** (il échoue sans la règle : « Why section 6? seule en bas ») |
+| 51 | Sur feuille lignée, le rendu paraissait identique au Seyès (retour utilisateur) | deux papiers réglés horizontalement, même écriture | demande d'un papier **petits carreaux** (quadrillage 5 mm, 7 pages au lieu de 11-12) ; intégrité 1 663 = 1 663 aussi sur ce papier |
 
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 

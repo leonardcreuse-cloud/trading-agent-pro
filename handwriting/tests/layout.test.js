@@ -206,15 +206,15 @@ test('points de ponctuation : toujours un vrai point, à sa place, dans tous les
   }
 });
 
-test('pagination : une amorce de liste (« … : ») n’est jamais seule en bas de page', () => {
-  const text = Array.from({ length: 70 }, (_, i) => `Section ${i + 1} items:\n\nAlpha.\nBeta.\nGamma.`).join('\n\n');
+test('pagination : une amorce de liste (« … : » ou question suivie d’une liste) n’est jamais seule en bas de page', () => {
+  const text = Array.from({ length: 70 }, (_, i) => (i % 2 ? `Why section ${i + 1}?` : `Section ${i + 1} items:`) + '\n\nAlpha.\nBeta.\nGamma.').join('\n\n');
   for (const mode of ['none', 'both', 'indent']) for (const paper of [papers.PAPERS.seyes, papers.PAPERS.blank]) {
     const doc = build(text, { paper, paragraphMode: mode });
     assert.ok(doc.integrity.ok);
     doc.pages.slice(0, -1).forEach((pg) => {
       const lastLine = Math.max(...pg.items.map((i) => i.line));
       const toks = pg.items.filter((i) => i.line === lastLine).map((i) => i.tok);
-      assert.ok(!toks.some((t) => /:$/.test(t)), `${paper.id}/${mode} page ${pg.index + 1} : amorce « ${toks.join(' ')} » seule en bas`);
+      assert.ok(!toks.some((t) => /[:?]$/.test(t)), `${paper.id}/${mode} page ${pg.index + 1} : amorce « ${toks.join(' ')} » seule en bas`);
     });
   }
 });

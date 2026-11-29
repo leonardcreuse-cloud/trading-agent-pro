@@ -285,7 +285,9 @@
         if (isHead && prevKind !== null && !(prevKind === 'gap' && doSkip) && !atTop()) skip('row', 'h' + ui);
         if (isHead && remaining() < 4) newPage();   // titre + ligne laissée + au moins 2 lignes de texte : jamais de titre orphelin en bas de page
         // amorce de liste (« Information to collect: ») : jamais seule en bas de page, sa liste sur la suivante
-        if (u.kind === 'p' && /:\s*$/.test(u.text) && !atTop()) {
+        // (aussi une question suivie d'une ligne vide puis d'une liste : « Why involve them? »)
+        const leadIn = u.kind === 'p' && (/:\s*$/.test(u.text) || (/\?\s*$/.test(u.text) && units[ui + 1] && units[ui + 1].kind === 'gap'));
+        if (leadIn && !atTop()) {
           let nj = ui + 1;
           while (nj < units.length && units[nj].kind === 'gap') nj++;
           if (nj < units.length && remaining() < (doSkip ? 4 : 3)) newPage();

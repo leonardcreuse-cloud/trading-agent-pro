@@ -40,3 +40,13 @@ test('PNG : résolution (pHYs) ajoutée, image intacte', (t) => {
 test('CRC32 : valeur de référence', () => {
   assert.strictEqual(pdf.crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
 });
+
+test('PDF : pages A4 exactes avec image calée sur un fond uni', (t) => {
+  const jpeg = fixture('t.jpg');
+  if (!jpeg) return t.skip('fixture t.jpg absente');
+  const imgH = (595.28 * 400) / 300;
+  const out = pdf.buildPdf([{ jpeg, w: 300, h: 400, wPt: 595.28, hPt: 841.89, imgW: 595.28, imgH, x: 0, y: (841.89 - imgH) / 2, bg: [246, 246, 244] }]);
+  const f = path.join(os.tmpdir(), 'hw_test_a4.pdf'); fs.writeFileSync(f, out);
+  const r = py('import sys,pypdf\nr=pypdf.PdfReader(sys.argv[1])\np=r.pages[0]\nprint(round(float(p.mediabox.width),2), round(float(p.mediabox.height),2), len(p.images), " rg " in p.get_contents().get_data().decode("latin1"))', f);
+  assert.strictEqual(r.trim(), '595.28 841.89 1 True');
+});

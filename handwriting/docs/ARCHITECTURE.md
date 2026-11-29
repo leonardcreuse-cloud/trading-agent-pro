@@ -270,6 +270,7 @@ Limites traitées dans la même passe : **show-through** et **moiré** du scan (
 | 41 | « Weuse » (espace écrasé), « W e » (capitale trop large) | tirage aléatoire de l'espace pouvant descendre à 0,35 ; avance du W de 1,83 | plancher de l'espace à 0,62 ; W resserré |
 | 42 | **Titre seul en pied de page**, son contenu sur la page suivante | règle de veuve : 2 lignes restantes suffisaient, alors que le titre est suivi d'une ligne laissée | titre + ligne laissée + 2 lignes de texte au minimum ; test dédié |
 | 43 | Vérification de la fidélité | le contrôle d'intégrité partage son code avec le moteur : un bug de règle pourrait passer inaperçu | **recomptage indépendant en Python** : 1 065 mots placés = 1 065 mots attendus, aucun écart (97 `*` = puces) |
+| 44 | PDF du cours : pages de 595,28 × 826,66 pt, **pas du A4** (le scan garde son liseré de capot) | page à l'aspect de l'image | scan : page A4 exacte (595,28 × 841,89), image calée en largeur sur un fond de la couleur du capot ; photo : aspect de l'image ; test pypdf dédié |
 
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 

@@ -340,7 +340,13 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
   function downloadPdf() {
     if (!gen) return;
     const W_PT = 595.28, A4H = 841.89;
-    const pages = gen.pages.map((p) => ({ jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: (W_PT * p.h) / p.w }));   // page à l'aspect de l'image (le scan garde un liseré de capot)
+    const lid = state.lid === 'black' ? [12, 12, 14] : [246, 246, 244];
+    const pages = gen.pages.map((p) => {
+      const imgH = (W_PT * p.h) / p.w;
+      // scan : page A4 exacte (impression, dépôt sur une plateforme), image calée en largeur sur le fond du capot ; photo : aspect de l'image
+      if (state.mode === 'scan') return { jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: A4H, imgW: W_PT, imgH, x: 0, y: (A4H - imgH) / 2, bg: lid };
+      return { jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: imgH };
+    });
     download(HW.pdf.buildPdf(pages, { title: 'Document manuscrit' }), `manuscrit-${stamp()}.pdf`, 'application/pdf');
   }
 

@@ -20,7 +20,7 @@
 
   // ---------------------------------------------------------------- PDF
   /**
-   * @param pages [{ jpeg:Uint8Array, w:px, h:px, wPt, hPt }]
+   * @param pages [{ jpeg:Uint8Array, w:px, h:px, wPt, hPt, imgW?, imgH?, x?, y?, bg?:[r,g,b] }]
    * @returns Uint8Array (PDF 1.4)
    */
   function buildPdf(pages, info) {
@@ -41,7 +41,10 @@
     pages.forEach((p, i) => {
       const pn = 4 + i * 3, cn = pn + 1, im = pn + 2;
       obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.wPt.toFixed(2)} ${p.hPt.toFixed(2)}] /Resources << /XObject << /Im0 ${im} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${cn} 0 R >>`);
-      const content = `q ${p.wPt.toFixed(2)} 0 0 ${p.hPt.toFixed(2)} 0 0 cm /Im0 Do Q`;
+      // image « contain » : par défaut elle remplit la page ; sinon placée à (x,y) en pt, sur un fond uni (pages A4 exactes)
+      const iw = p.imgW || p.wPt, ih = p.imgH || p.hPt, ix = p.x || 0, iy = p.y || 0;
+      const bgOp = p.bg ? `${(p.bg[0] / 255).toFixed(3)} ${(p.bg[1] / 255).toFixed(3)} ${(p.bg[2] / 255).toFixed(3)} rg 0 0 ${p.wPt.toFixed(2)} ${p.hPt.toFixed(2)} re f ` : '';
+      const content = `${bgOp}q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${ix.toFixed(2)} ${iy.toFixed(2)} cm /Im0 Do Q`;
       obj(cn, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
       offsets[im] = len;
       push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`);

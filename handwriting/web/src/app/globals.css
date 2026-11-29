@@ -1,0 +1,111 @@
+/* Jetons de design « papier & encre » : neutres chauds, bleu d'encre, mode sombre. Repris de l'application d'origine. */
+:root {
+  --bg: #f3f2ee;
+  --surface: #ffffff;
+  --surface-2: #f8f7f4;
+  --line: #e4e2dc;
+  --line-strong: #d3d0c7;
+  --text: #1c1c1e;
+  --muted: #6b6a66;
+  --accent: #2a3fc2;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8ebfb;
+  --ok: #17794a;
+  --ok-bg: #e5f4ec;
+  --bad: #a4261e;
+  --bad-bg: #fbe9e7;
+  --shadow: 0 1px 2px rgba(20, 20, 30, 0.06), 0 8px 24px rgba(20, 20, 30, 0.08);
+  --r: 12px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #141416;
+    --surface: #1d1d20;
+    --surface-2: #232327;
+    --line: #2c2c31;
+    --line-strong: #3a3a41;
+    --text: #ececee;
+    --muted: #9a9aa2;
+    --accent: #7e90ff;
+    --accent-ink: #0c0f24;
+    --accent-soft: #252a4d;
+    --ok: #55d493;
+    --ok-bg: #16301f;
+    --bad: #ff8f86;
+    --bad-bg: #3a1a18;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #141416;
+  --surface: #1d1d20;
+  --surface-2: #232327;
+  --line: #2c2c31;
+  --line-strong: #3a3a41;
+  --text: #ececee;
+  --muted: #9a9aa2;
+  --accent: #7e90ff;
+  --accent-ink: #0c0f24;
+  --accent-soft: #252a4d;
+  --ok: #55d493;
+  --ok-bg: #16301f;
+  --bad: #ff8f86;
+  --bad-bg: #3a1a18;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

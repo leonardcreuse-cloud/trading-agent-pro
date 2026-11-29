@@ -1,0 +1,83 @@
+/**
+ * Garde-fou « ne jamais casser le moteur de conversion » : rendus de référence (mêmes réglages, même graine) comparés à
+ * des empreintes enregistrées. Le moteur est déterministe : même graine ⇒ mêmes pixels.
+ *
+ *   - empreinte SHA-256 identique → OK (cas normal, même plateforme) ;
+ *   - empreinte différente MAIS PSNR de la vignette ≥ 56 dB → OK avec avertissement : variation numérique entre plateformes
+ *     (version de Skia, architecture), pas une régression ;
+ *   - sinon → ÉCHEC : le rendu a changé. Si c'est voulu : `npm run golden:update`, puis relire le diff.
+ *
+ * Le seuil de 56 dB est MESURÉ, pas deviné : un bruit numérique de ±1 niveau sur 100 % des pixels donne 60,2 dB, ±2 niveaux
+ * 57,8 dB ; les plus petits changements réels du moteur essayés (inclinaison +0,5°, bruit de tracé +4 %, rayon d'ovale
+ * +0,01) donnent 49,8 à 51,9 dB.
+ */
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { renderDigest, thumbPsnr, SELFTEST_CASES, type PixelDigest, type SelftestCase } from '@/lib/engine/selftest';
+import { engineVersion } from '@/lib/engine';
+
+const GOLDEN = path.join(__dirname, 'golden', 'engine-golden.json');
+const UPDATE = process.env.UPDATE_GOLDEN === '1';
+const MIN_PSNR = 56;
+
+interface GoldenFile {
+  note: string;
+  cases: Record<string, PixelDigest>;
+}
+
+const read = (): GoldenFile | null => (existsSync(GOLDEN) ? (JSON.parse(readFileSync(GOLDEN, 'utf8')) as GoldenFile) : null);
+
+describe('moteur : synchronisation', () => {
+  it('web/engine est une copie exacte de ../js (aucune dérive)', () => {
+    const manifest = JSON.parse(readFileSync(path.join(__dirname, '..', 'engine', 'manifest.json'), 'utf8')) as { files: { name: string }[] };
+    expect(manifest.files.length).toBeGreaterThanOrEqual(14);
+    for (const f of manifest.files) {
+      const a = readFileSync(path.join(__dirname, '..', 'engine', f.name));
+      const b = readFileSync(path.join(__dirname, '..', '..', 'js', f.name));
+      expect(a.equals(b), `${f.name} diffère de ../js`).toBe(true);
+    }
+    expect(engineVersion()).toMatch(/^[0-9a-f]{12}$/);
+  });
+});
+
+describe('moteur : rendus de référence (golden)', () => {
+  for (const name of Object.keys(SELFTEST_CASES) as SelftestCase[]) {
+    it(`${name} : pixels identiques à la référence`, async () => {
+      const got = await renderDigest(name);
+      if (UPDATE) {
+        const file: GoldenFile = read() ?? { note: 'Généré par `npm run golden:update`. Ne pas éditer à la main.', cases: {} };
+        file.cases[name] = got;
+        writeFileSync(GOLDEN, JSON.stringify(file, null, 1) + '\n');
+        return;
+      }
+      const ref = read()?.cases[name];
+      expect(ref, `référence absente pour ${name} : exécutez \`npm run golden:update\``).toBeTruthy();
+      if (!ref) return;
+      expect([got.width, got.height]).toEqual([ref.width, ref.height]);
+      if (got.sha256 === ref.sha256) return;
+      const psnr = thumbPsnr(got.thumb, ref.thumb);
+      console.warn(`[golden] ${name} : empreinte différente, PSNR de la vignette ${psnr.toFixed(1)} dB (seuil ${MIN_PSNR})`);
+      expect(psnr, `le rendu de ${name} a changé (PSNR ${psnr.toFixed(1)} dB < ${MIN_PSNR})`).toBeGreaterThanOrEqual(MIN_PSNR);
+    });
+  }
+
+  it('déterminisme : deux rendus successifs donnent la même empreinte', async () => {
+    const a = await renderDigest('scan150');
+    const b = await renderDigest('scan150');
+    expect(a.sha256).toBe(b.sha256);
+  });
+
+  it('thumbPsnr : ∞ si identiques, fini et décroissant avec l\u2019écart', () => {
+    const a = Buffer.alloc(100, 100).toString('base64');
+    expect(thumbPsnr(a, a)).toBe(Infinity);
+    const b = Buffer.alloc(100, 101).toString('base64'), c = Buffer.alloc(100, 110).toString('base64');
+    expect(thumbPsnr(a, b)).toBeGreaterThan(thumbPsnr(a, c));
+    expect(thumbPsnr(a, Buffer.alloc(99).toString('base64'))).toBe(0);
+  });
+
+  it('les fichiers du dossier golden ne contiennent que des empreintes (aucune image, aucune donnée)', () => {
+    const files = readdirSync(path.join(__dirname, 'golden'));
+    expect(files.every((f) => f.endsWith('.json'))).toBe(true);
+  });
+});

@@ -1,0 +1,46 @@
+{
+  "name": "manuscrit-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Manuscrit SaaS : application Next.js (comptes, abonnements, rendu serveur du moteur d'écriture manuscrite).",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "next": "^16.4.6",
+    "next-intl": "^4.16.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "stripe": "^23.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "pg": "^8.23.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "sync-engine": "node scripts/sync-engine.mjs",
+    "predev": "npm run sync-engine",
+    "dev": "next dev",
+    "prebuild": "npm run sync-engine",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "pretest": "npm run sync-engine",
+    "test": "vitest run",
+    "golden:update": "UPDATE_GOLDEN=1 vitest run tests/engine.golden.test.ts",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}

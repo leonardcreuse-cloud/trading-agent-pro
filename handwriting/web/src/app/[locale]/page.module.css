@@ -1,0 +1,52 @@
+.main {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding-block: 4rem;
+  max-width: 44rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.lead {
+  margin: 0;
+  font-size: 1.1875rem;
+  max-width: 38rem;
+}
+
+.soon {
+  margin: 0;
+  font-size: 0.9375rem;
+  max-width: 38rem;
+}
+
+.lang {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.lang a[aria-current='true'] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}

@@ -1,0 +1,19 @@
+# dépendances et sorties de build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+
+# copie synchronisée du moteur (générée par `npm run sync-engine`, source de vérité : ../js)
+engine/
+
+# secrets : jamais dans Git (modèle : .env.example)
+.env
+.env.*
+!.env.example
+
+# données locales de développement (stockage de fichiers simulé)
+.data/
+.vercel/

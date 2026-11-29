@@ -72,10 +72,25 @@
       const trimmed = line.trim();
       const words = trimmed.split(/\s+/);
       const alone = isBlank(lines[i - 1]) && isBlank(lines[i + 1]);
-      const noEnd = !/[.,;…!?]$/.test(trimmed);
+      const noEnd = !/[.,;:…!?]$/.test(trimmed);              // « : » = amorce de liste, jamais un titre
       const isUpper = trimmed.length >= 3 && trimmed.length <= 60 && /[A-ZÀ-Ý]/.test(trimmed) && trimmed === trimmed.toUpperCase() && !/\d{3,}/.test(trimmed) && noEnd;
-      const looksTitle = alone && trimmed.length <= 60 && words.length <= 10 && noEnd && /^[A-ZÀ-Ý0-9«"]/.test(trimmed);
-      if (opt.detectTitles !== false && (looksTitle || isUpper)) {
+      // Sous-titre : une ligne courte sans ponctuation finale, suivie d'un blanc. Elle peut suivre un blanc OU directement
+      // une phrase terminée (notes copiées d'un traitement de texte), mais pas le milieu d'un paragraphe.
+      const prevLine = (lines[i - 1] || '').trim();
+      const prevOk = isBlank(lines[i - 1]) || /[.!?:;…]$/.test(prevLine);
+      // Tableau collé d'un traitement de texte : chaque cellule est séparée par une ligne vide → suite de lignes courtes
+      // isolées. À partir de 3, ce sont des cellules (pas des titres) ; la première, si elle a ≥ 2 mots, est la légende.
+      const isoShort = (j) => j >= 0 && j < lines.length && !isBlank(lines[j]) && isBlank(lines[j - 1]) && isBlank(lines[j + 1]) && lines[j].trim().length <= 45;
+      let chainLen = 1, chainFirst = true;
+      if (isoShort(i)) {
+        let c0 = i, c1 = i;
+        while (isoShort(c0 - 2)) c0 -= 2;
+        while (isoShort(c1 + 2)) c1 += 2;
+        chainLen = (c1 - c0) / 2 + 1; chainFirst = c0 === i;
+      }
+      const isCell = chainLen >= 3 && !(chainFirst && words.length >= 2);
+      const looksTitle = isBlank(lines[i + 1]) && prevOk && !isCell && !/ = /.test(trimmed) && trimmed.length <= 60 && words.length <= 10 && noEnd && /^[A-ZÀ-Ý0-9«"]/.test(trimmed);
+      if (opt.detectTitles !== false && (looksTitle || (isUpper && !isCell))) {
         units.push({ kind: 'h', text: trimmed, level: 2, paraStart: true });
         paraStart = true;
         continue;
@@ -269,6 +284,12 @@
         const scU = xh * (isHead ? (u.level === 1 ? 1.2 : 1.12) : 1);
         if (isHead && prevKind !== null && !(prevKind === 'gap' && doSkip) && !atTop()) skip('row', 'h' + ui);
         if (isHead && remaining() < 4) newPage();   // titre + ligne laissée + au moins 2 lignes de texte : jamais de titre orphelin en bas de page
+        // amorce de liste (« Information to collect: ») : jamais seule en bas de page, sa liste sur la suivante
+        if (u.kind === 'p' && /:\s*$/.test(u.text) && !atTop()) {
+          let nj = ui + 1;
+          while (nj < units.length && units[nj].kind === 'gap') nj++;
+          if (nj < units.length && remaining() < (doSkip ? 4 : 3)) newPage();
+        }
 
         const leftBase = P.left + (u.kind === 'li' ? 6 * u.level : u.kind === 'p' ? 4 * u.level : 0);
         let hang = 0;

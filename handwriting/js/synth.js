@@ -228,16 +228,21 @@
         const accent = !!st.accent;
         const pts = st.p.map((q) => xf(q, I, 0.9));
         const isDig = /[0-9]/.test(ch);   // la barre d'un 7 ne dérive pas : sinon il se lit « Z »
-        const shiftX = S.lateShift * (dotLike ? R.range(0.0, 0.22) : accent ? R.range(0.0, 0.16) : R.range(-0.02, 0.14)) * I.sx * (isDig ? 0.15 : 1);
-        const shiftY = (dotLike ? 0.03 : 0) + R.tgauss() * (dotLike ? 0.07 : 0.05);
+        // Un point de ponctuation (. : ; ! ? …) n'est PAS le point d'un « i » : il reste un point, à sa place. Seuls les points
+        // de i/j dérivent (avance/retard selon la main) et peuvent devenir un petit trait. Sinon, avec lateShift < 0
+        // (main penchée à gauche), le point final passait sous la lettre précédente et « disparaissait ».
+        const punct = dotLike && !accent && ch !== 'i' && ch !== 'j';
+        const shiftX = punct ? R.tgauss() * 0.025 * I.sx
+          : S.lateShift * (dotLike ? R.range(0.0, 0.22) : accent ? R.range(0.0, 0.16) : R.range(-0.02, 0.14)) * I.sx * (isDig ? 0.15 : 1);
+        const shiftY = punct ? R.tgauss() * 0.03 : (dotLike ? 0.03 : 0) + R.tgauss() * (dotLike ? 0.07 : 0.05);
         if (dotLike) {
           const q = pts[0];
-          if (R.chance(S.dotTick)) {
+          if (!punct && R.chance(S.dotTick)) {
             const a = R.range(-0.5, 0.2);
             const L = R.range(0.07, 0.16);
             lates.push({ c: [[q[0] + shiftX - L * Math.cos(a), q[1] + shiftY - L * Math.sin(a), 0.85], [q[0] + shiftX + L * Math.cos(a), q[1] + shiftY + L * Math.sin(a) + 0.04, 0.85]], late: true });
           } else {
-            lates.push({ c: [[q[0] + shiftX, q[1] + shiftY, 1]], dot: true, late: true, dotR: R.range(0.85, 1.3) });
+            lates.push({ c: [[q[0] + shiftX, q[1] + shiftY, 1]], dot: true, late: true, dotR: punct ? R.range(0.95, 1.3) : R.range(0.85, 1.3) });
           }
         } else {
           // barre de t, accent : décalage + légère pente + échelle

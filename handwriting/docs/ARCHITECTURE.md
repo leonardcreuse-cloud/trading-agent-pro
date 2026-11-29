@@ -272,6 +272,16 @@ Limites traitées dans la même passe : **show-through** et **moiré** du scan (
 | 43 | Vérification de la fidélité | le contrôle d'intégrité partage son code avec le moteur : un bug de règle pourrait passer inaperçu | **recomptage indépendant en Python** : 1 065 mots placés = 1 065 mots attendus, aucun écart (97 `*` = puces) |
 | 44 | PDF du cours : pages de 595,28 × 826,66 pt, **pas du A4** (le scan garde son liseré de capot) | page à l'aspect de l'image | scan : page A4 exacte (595,28 × 841,89), image calée en largeur sur un fond de la couleur du capot ; photo : aspect de l'image ; test pypdf dédié |
 
+**Septième passe — second texte de l'utilisateur** (notes de cours copiées d'un traitement de texte : 11 sections, trois tableaux dont chaque cellule est séparée par une ligne vide, 1 663 mots ; stylo noir, autre style) :
+
+| # | Constat (vu sur les feuilles ou dans l'analyse) | Cause | Correction |
+|---|---|---|---|
+| 45 | **63 « titres »** détectés : cellules de tableau (« Innovators », « 2.5% »), « Important: », « Formula: », « PMR = … », lignes d'auteurs | l'heuristique « ligne courte isolée » était trop permissive pour ce format | une ligne finissant par « : » est une amorce de liste, pas un titre ; une ligne contenant « = » est une définition ; **trois lignes courtes isolées d'affilée ou plus forment un tableau** (cellules ; la première, si elle a ≥ 2 mots, est la légende) ; un sous-titre peut suivre directement une phrase terminée → **34 titres, tous légitimes** ; test dédié |
+| 46 | **Points finaux qui disparaissent** dans les styles « penchée à gauche » et « rapide » (« 6 main themes » sans point) | les points de ponctuation suivaient le chemin des points de « i » : dérive vers l'arrière (`lateShift` < 0 → sous la lettre précédente) et remplacement par un trait minuscule (`dotTick`) | un point de ponctuation reste un point, à sa place ; seuls les points de i/j dérivent ; test sur les 6 styles. Le style « semi » du premier cours était touché à moindre degré (dérive vers la droite, quelques points en petit trait) |
+| 47 | Amorces de liste (« Information to collect: ») **seules en bas de page**, leur liste sur la suivante | aucune règle « garder avec la suivante » | l'amorce passe sur la page suivante avec sa liste ; test (3 modes de paragraphes × 2 papiers) |
+| 48 | Choix du style | — | cursive et « penchée à gauche » comparées à 200 dpi en noir ; **« penchée à gauche »** retenue : nettement distincte de la semi-liée du premier cours, bien lisible |
+| 49 | Fidélité | — | recomptage Python indépendant : 1 663 mots placés = 1 663 attendus, aucun écart |
+
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 
 | Style | Occurrences distinctes | Écart moyen entre 2 « e » (x-height) | CV largeur | CV hauteur | σ inclinaison |

@@ -176,3 +176,45 @@ test('pagination : un titre n’est jamais seul en bas de page', () => {
     }
   }
 });
+
+test('notes collées d’un traitement de texte : sous-titres détectés, cellules de tableau et amorces « : » non', () => {
+  const t = 'Elements of diffusion\n\nInnovation: idea perceived as new.\nAdopters: people.\nCategories of adopters\n\nCategory\n\n%\n\nCharacteristics\n\nInnovators\n\n2.5%\n\nImportant:\n\nPMR = Primary Market Research\n\nFoo bar.';
+  const units = layout.parseUnits(t, { markdown: false, keepBreaks: true });
+  const kinds = units.filter((u) => u.kind !== 'gap').map((u) => (u.kind === 'h' ? 'h' : 'p') + ':' + u.text);
+  assert.deepStrictEqual(kinds, [
+    'h:Elements of diffusion', 'p:Innovation: idea perceived as new.', 'p:Adopters: people.', 'h:Categories of adopters',
+    'p:Category', 'p:%', 'p:Characteristics', 'p:Innovators', 'p:2.5%', 'p:Important:', 'p:PMR = Primary Market Research', 'p:Foo bar.',
+  ]);
+  assert.ok(build(t).integrity.ok);
+});
+
+test('points de ponctuation : toujours un vrai point, à sa place, dans tous les styles', () => {
+  for (const st of styles.STYLES) {
+    const S = styles.resolve(st.id, { irregularity: 1.5 });
+    const W = synth.createWriter(S, 'dots/' + st.id);
+    let n = 0;
+    for (let i = 0; i < 200; i++) {
+      const w = synth.synthWord(W, 'mot.', i, i * 5);
+      const dots = w.strokes.filter((s) => s.dot);
+      assert.strictEqual(dots.length, 1, `${st.id}: le point final doit être un point (pas un trait)`);
+      // le point reste à droite du début du mot, pas sous la lettre précédente : x ≥ largeur du mot − 0.4 unité
+      const x = dots[0].pts[0];
+      assert.ok(x > w.w - 0.9 && x < w.w + 0.3, `${st.id}: point final hors de sa place (x=${x.toFixed(2)}, largeur=${w.w.toFixed(2)})`);
+      n++;
+    }
+    assert.strictEqual(n, 200);
+  }
+});
+
+test('pagination : une amorce de liste (« … : ») n’est jamais seule en bas de page', () => {
+  const text = Array.from({ length: 70 }, (_, i) => `Section ${i + 1} items:\n\nAlpha.\nBeta.\nGamma.`).join('\n\n');
+  for (const mode of ['none', 'both', 'indent']) for (const paper of [papers.PAPERS.seyes, papers.PAPERS.blank]) {
+    const doc = build(text, { paper, paragraphMode: mode });
+    assert.ok(doc.integrity.ok);
+    doc.pages.slice(0, -1).forEach((pg) => {
+      const lastLine = Math.max(...pg.items.map((i) => i.line));
+      const toks = pg.items.filter((i) => i.line === lastLine).map((i) => i.tok);
+      assert.ok(!toks.some((t) => /:$/.test(t)), `${paper.id}/${mode} page ${pg.index + 1} : amorce « ${toks.join(' ')} » seule en bas`);
+    });
+  }
+});

@@ -2,7 +2,7 @@
   "name": "manuscrit-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Manuscrit SaaS : application Next.js (comptes, abonnements, rendu serveur du moteur d'écriture manuscrite).",
+  "description": "Manuscrit SaaS : application Next.js (comptes, abonnements, rendu serveur du moteur d'\u00e9criture manuscrite).",
   "engines": {
     "node": ">=20.9"
   },
@@ -41,6 +41,8 @@
     "pretest": "npm run sync-engine",
     "test": "vitest run",
     "golden:update": "UPDATE_GOLDEN=1 vitest run tests/engine.golden.test.ts",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test:db": "vitest run --config vitest.db.config.mts",
+    "db:sync-plans": "node scripts/db-sync-plans.mjs"
   }
 }

@@ -23,6 +23,8 @@ npm run dev                    # http://localhost:3000  →  redirige vers /en o
 | `npm run lint` | ESLint (`no-explicit-any` en erreur) |
 | `npm test` | Vitest : synchronisation du moteur, rendus de référence « golden », déterminisme |
 | `npm run golden:update` | régénère les références (à n'utiliser que pour un changement de rendu **voulu**) |
+| `npm run test:db` | tests SQL sur un vrai Postgres (RLS, quotas atomiques, file de rendu) : éphémère en local, `PG_TEST_URL` en CI |
+| `npm run db:sync-plans` | synchronise `src/config/plans.ts` vers la table `plans` (à chaque déploiement, après les migrations) |
 | `npm run build` / `npm start` | build et serveur de production |
 | `npm run smoke` | démarre `next start` et vérifie en HTTP réel : langues, en-têtes, et **rendu du moteur dans le serveur** |
 

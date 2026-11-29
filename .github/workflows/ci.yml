@@ -30,11 +30,26 @@ jobs:
       - run: node --test tests/
 
   web:
-    name: Web (types, lint, tests, build, fumée)
+    name: Web (types, lint, tests, SQL, build, fumée)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: handwriting/web
+    # Vrai Postgres pour les tests SQL (RLS, quotas, file de rendu) : le harnais crée une base jetable par fichier de test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PG_TEST_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,6 +61,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - run: npm run test:db
       - run: npm run build
       - run: npm run smoke
       # Aucune référence à un secret serveur dans le code envoyé au navigateur

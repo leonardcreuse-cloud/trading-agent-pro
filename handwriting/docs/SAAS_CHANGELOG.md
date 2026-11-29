@@ -33,3 +33,27 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - Le test golden a été **prouvé sensible** : avec +0,5° d'inclinaison dans le moteur il échoue (scan 49,8 dB < 56) ; il repasse une fois
   restauré. Une première version (vignette 40×56, tolérance 1,5/255) était 30 à 50 fois trop laxiste — mesurée puis remplacée.
 - Non vérifié ici : le workflow GitHub Actions (non exécutable dans cet environnement) — YAML validé syntaxiquement seulement.
+
+## 2026-11-29 · J2 — base de données, RLS, quotas atomiques, file de rendu
+
+- Ajouts : 5 migrations SQL (`web/supabase/migrations/`), `src/config/plans.ts` (offres, **source unique**), `scripts/db-sync-plans.mjs`,
+  `scripts/pg-local.mjs` (Postgres 16 éphémère, socket Unix, sans port réseau), banc de test SQL (`tests/db/`), service Postgres dans la CI.
+- Vérifié : **107 tests SQL** sur un vrai Postgres 16 (sécurité, quotas avec 16 à 80 requêtes simultanées, file de rendu, isolation
+  entre utilisateurs, « Mon écriture », limitation de débit, suppression de compte) ; 13 tests unitaires (offres, script de synchronisation).
+- **Méthode** : chaque suite a été validée par MUTATION (30 mutations introduites volontairement dans une copie des migrations ; chacune
+  doit faire échouer au moins un test). Premier passage : 3 mutations survivaient. Deux étaient de vraies lacunes de couverture
+  (plancher à zéro du remboursement jamais exercé ; verrou par utilisateur de `begin_conversion` non couvert faute d'assez
+  d'entrelacements → 25 manches × 8 requêtes ajoutées, plus un test sur le plafond de conversions actives par demandes différentes).
+  La troisième (politique `DELETE` permissive) relevait de la défense en profondeur : la politique `SELECT` masque déjà les lignes
+  d'autrui ; en cassant les deux, le test échoue.
+- **Défauts réels trouvés par les tests et corrigés** :
+  1. `getPlan('constructor')` renvoyait la fonction `Object` (recherche dans un objet ordinaire) → `Object.hasOwn`.
+  2. `create_custom_handwriting` signalait « limite atteinte » pour une violation de la contrainte de TAILLE du jeu de glyphes
+     (elle capturait toute `check_violation`) → SQLSTATE dédié `MH001` pour la seule limite d'offre.
+- Erreurs de mon propre outillage, corrigées : un remplacement de texte qui échouait en silence (caractère `’` littéral vs séquence
+  d'échappement) et une boucle de mutation qui réutilisait une variable (seule la 1re mutation tournait) → toute édition scriptée
+  est désormais accompagnée d'une assertion ; un test qui bloquait sa propre boucle d'événements (faux serveur HTTP + processus
+  fils synchrone) → exécution asynchrone.
+- Limites : Postgres nu + imitation de Supabase ; GoTrue (e-mails, sessions) et le vrai Storage ne sont pas testés ici (jalon J5).
+  STARTER annonce 10 styles alors que le moteur en a 6 : un test `it.fails` le signale et échouera dès que J3 livrera les styles.
+

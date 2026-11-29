@@ -1,0 +1,122 @@
+/**
+ * OFFRES — source UNIQUE de vérité (prix, quotas, droits). Tout le reste en dérive :
+ *   - la base de données (table `plans`) est synchronisée depuis ce fichier par `public.sync_plans` (`npm run db:sync-plans`) ;
+ *   - le serveur applique les restrictions depuis ce fichier (jamais depuis le navigateur) ;
+ *   - la page des tarifs et le convertisseur les affichent depuis ce fichier.
+ *
+ * Modifier une offre = modifier CE fichier, puis synchroniser. Un test (tests/plans.test.ts) vérifie la cohérence interne
+ * (une offre supérieure n'a jamais moins de droits qu'une offre inférieure) et la correspondance avec la base.
+ *
+ * Prix : par mois, TTC, en centimes d'euro. Les identifiants de prix Stripe sont dans l'environnement (jamais ici).
+ */
+
+export const PLAN_IDS = ['free', 'starter', 'pro', 'premium'] as const;
+export type PlanId = (typeof PLAN_IDS)[number];
+
+/** Identifiants du moteur (voir engine/papers.js, engine/ink.js). */
+export const PAPER_IDS = ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'] as const;
+export type PaperId = (typeof PAPER_IDS)[number];
+export const INK_IDS = ['noir', 'bleu', 'rouge'] as const;
+export type InkId = (typeof INK_IDS)[number];
+
+export type RenderMode = 'scan' | 'photo';
+export type ExportFormat = 'pdf' | 'png' | 'zip';
+export type Dpi = 100 | 150 | 200 | 300;
+/** Niveau de réglages exposés : basic = taille, inclinaison, pression ; extended = + espacement ; advanced = tous les curseurs, graine, en-tête d'examen. */
+export type SettingsLevel = 'basic' | 'extended' | 'advanced';
+
+export interface PlanFeatures {
+  /** Nombre de styles d'écriture accessibles = les N premiers de la liste du moteur (null = tous). */
+  styleLimit: number | null;
+  papers: readonly PaperId[];
+  inks: readonly InkId[];
+  modes: readonly RenderMode[];
+  formats: readonly ExportFormat[];
+  maxDpi: Dpi;
+  settings: SettingsLevel;
+  /** Nombre de couleurs de surligneur (jalon J3 : fonction pas encore livrée, ne pas l'annoncer avant). */
+  highlighterColors: number;
+}
+
+export interface PlanConfig {
+  id: PlanId;
+  name: string;
+  priceCents: number;
+  currency: 'eur';
+  quota: { pagesPerDay: number } | { pagesPerMonth: number };
+  maxPagesPerDocument: number;
+  historyDays: number;
+  /** Priorité de traitement dans la file de rendu (plus grand = servi d'abord). */
+  priority: number;
+  /** Nombre d'écritures personnalisées (« Mon écriture »). */
+  maxCustomHandwritings: number;
+  features: PlanFeatures;
+}
+
+export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
+  free: {
+    id: 'free', name: 'Free', priceCents: 0, currency: 'eur',
+    quota: { pagesPerDay: 2 },
+    maxPagesPerDocument: 2, historyDays: 7, priority: 0, maxCustomHandwritings: 0,
+    features: {
+      styleLimit: 3, papers: ['blank', 'ruled', 'grid'], inks: ['noir', 'bleu'], modes: ['scan'], formats: ['pdf'],
+      maxDpi: 150, settings: 'basic', highlighterColors: 1,
+    },
+  },
+  starter: {
+    id: 'starter', name: 'Starter', priceCents: 499, currency: 'eur',
+    quota: { pagesPerMonth: 100 },
+    maxPagesPerDocument: 20, historyDays: 30, priority: 0, maxCustomHandwritings: 0,
+    features: {
+      styleLimit: 10, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan'],
+      formats: ['pdf', 'png'], maxDpi: 200, settings: 'extended', highlighterColors: 3,
+    },
+  },
+  pro: {
+    id: 'pro', name: 'Pro', priceCents: 999, currency: 'eur',
+    quota: { pagesPerMonth: 500 },
+    maxPagesPerDocument: 60, historyDays: 365, priority: 0, maxCustomHandwritings: 1,
+    features: {
+      styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
+      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', highlighterColors: 5,
+    },
+  },
+  premium: {
+    id: 'premium', name: 'Premium', priceCents: 1999, currency: 'eur',
+    quota: { pagesPerMonth: 2000 },
+    maxPagesPerDocument: 120, historyDays: 365, priority: 10, maxCustomHandwritings: 5,
+    features: {
+      styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
+      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', highlighterColors: 5,
+    },
+  },
+};
+
+export const PLAN_LIST: readonly PlanConfig[] = PLAN_IDS.map((id) => PLANS[id]);
+
+/** Recherche sur les clés PROPRES uniquement : `getPlan('constructor')` ou `getPlan('__proto__')` ne renvoient jamais rien d'hérité. */
+export function getPlan(id: string): PlanConfig | undefined {
+  return Object.hasOwn(PLANS, id) ? PLANS[id as PlanId] : undefined;
+}
+
+/** Ligne attendue par `public.sync_plans` (noms de colonnes SQL). */
+export function planToDbRow(p: PlanConfig, sort: number) {
+  return {
+    id: p.id,
+    name: p.name,
+    price_cents: p.priceCents,
+    currency: p.currency,
+    pages_per_day: 'pagesPerDay' in p.quota ? p.quota.pagesPerDay : null,
+    pages_per_month: 'pagesPerMonth' in p.quota ? p.quota.pagesPerMonth : null,
+    max_pages_per_document: p.maxPagesPerDocument,
+    history_days: p.historyDays,
+    priority: p.priority,
+    max_custom_handwritings: p.maxCustomHandwritings,
+    sort,
+    features: p.features,
+  };
+}
+
+export function plansForSync() {
+  return PLAN_LIST.map((p, i) => planToDbRow(p, i));
+}

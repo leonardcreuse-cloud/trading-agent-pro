@@ -68,14 +68,54 @@ du moteur → `styles.customStyle()` → utilisé comme n'importe quel style.
   photo floue dégradée ; pas d'export de fichier de police (décision à prendre).
 - Consentement : case « c'est mon écriture, ou j'ai l'accord de son auteur » obligatoire (risque de faux).
 
-## 5. État par jalon
+## 5. Base de données, quotas et file de rendu (J2)
+
+Migrations dans `web/supabase/migrations/` (5 fichiers, ordre alphabétique = ordre d'application ; `…129900_lockdown.sql` est TOUJOURS la dernière).
+
+**Tables** (16, toutes en RLS) : `plans`, `profiles`, `admin_users`, `billing_customers`, `subscriptions`, `stripe_events`, `payments`,
+`documents`, `custom_handwritings`, `conversions`, `conversion_pages`, `usage_tracking`, `usage_events`, `rate_limits`, `app_errors`, `audit_log`.
+
+**Principes**
+- Le navigateur ne **lit** que ses propres lignes (RLS `user_id = auth.uid()`) et n'**écrit** que ses documents et 3 colonnes de son profil.
+  Abonnements, paiements, usage, conversions, « Mon écriture » : écrits par le serveur uniquement (rôle `service_role`).
+- Supabase accorde par défaut tous les droits à `anon`/`authenticated` : les migrations les **retirent** puis accordent le strict minimum
+  (RLS *et* privilèges). Le rôle admin vit dans une table à part (une colonne de profil modifiable serait une élévation de privilège).
+- Toutes les fonctions sont `SECURITY DEFINER` avec `search_path` figé et réservées à `service_role`, sauf `my_usage()` et `is_admin()`
+  (liste blanche appliquée par la migration de verrouillage **et** vérifiée par un test).
+
+**Quotas (`consume_pages`)** : atomique (UPDATE conditionnel `used + n <= limite`, verrou de ligne), idempotent (journal `usage_events`
+unique par conversion, inséré *avant* le compteur), remboursement automatique en cas d'échec (jamais sous zéro), identifiant remboursé
+non rejouable gratuitement. Les limites viennent de la table `plans`, jamais d'un paramètre de l'appelant.
+Fenêtres : offre gratuite = jour UTC ; offres payantes = période de facturation Stripe. Tolérance de renouvellement : 2 jours ;
+impayé : 7 jours de relance puis retour à FREE (D6).
+
+**`begin_conversion`** : quota + ligne d'historique + tâches de rendu dans UNE transaction ; demandes d'un même utilisateur sérialisées
+(verrou consultatif) ; au plus 3 conversions actives ; rejeu idempotent. Supprimer une conversion de l'historique ne rend jamais de crédit.
+
+**File de rendu** (`claim_render_task`) : `FOR UPDATE SKIP LOCKED` (aucune double attribution, n'importe quel nombre de workers),
+priorité de l'offre puis ancienneté puis numéro de page, bail de 5 min, 3 tentatives, balayage des tâches abandonnées (échec +
+remboursement). L'historique expire en deux temps (le serveur supprime les fichiers, *puis* marque la conversion) : aucun fichier orphelin.
+
+**RGPD** : supprimer l'utilisateur efface tout (cascade) sauf les factures, conservées (obligation comptable) mais détachées de la personne.
+
+**Appliquer sur Supabase** : `supabase db push` (CLI) ou coller les 5 fichiers dans l'éditeur SQL, dans l'ordre ; puis
+`NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run db:sync-plans` (synchronise `src/config/plans.ts` → table `plans`).
+
+**Tests** (`npm run test:db`, 107 tests, vrai Postgres 16, ~6 s) : sécurité (RLS partout, liste blanche de fonctions), quotas avec
+**concurrence réelle** (16 à 80 requêtes simultanées), conversions/file, isolation entre utilisateurs (scénario 12), « Mon écriture »,
+limitation de débit, suppression de compte. Chaque suite a été **validée par mutation** : on introduit volontairement l'erreur
+que le test prétend détecter (lecture puis écriture au lieu d'un UPDATE atomique, RLS oubliée, fonction exposée…) et on vérifie
+que le test échoue. Environnement : Postgres nu avec une imitation minimale de Supabase (`tests/db/prelude.sql` : rôles, `auth`,
+`storage`) ; le comportement de GoTrue et du vrai Storage sera vérifié au jalon J5.
+
+## 6. État par jalon
 
 | Jalon | Contenu | État |
 |---|---|---|
 | Phase 1 | audit | ✔ terminé (aucun fichier modifié) |
 | J3b (moteur) | extraction « Mon écriture » | ✔ moteur + 18 tests ; reste : assistant UI, stockage, limites par offre, test sur vraie écriture |
 | J1 | socle Next 16 + i18n + adaptateur moteur + golden + CI | ✔ build, 6 tests, fumée HTTP |
-| J2 | base de données, RLS, quotas atomiques | à faire |
+| J2 | base de données, RLS, quotas atomiques, file de rendu | ✔ 5 migrations, 107 tests SQL (validés par mutation) |
 | J3 | modes moteur (surligneurs…), 12 styles | à faire |
 | J4 | convertisseur (UI, API, exports, import) | à faire |
 | J5 | comptes | à faire (Supabase requis) |
@@ -85,7 +125,7 @@ du moteur → `styles.customStyle()` → utilisé comme n'importe quel style.
 | J9 | durcissement | à faire |
 | J10 | validation finale | à faire |
 
-## 6. Ce qui ne peut pas être vérifié sans vos comptes
+## 7. Ce qui ne peut pas être vérifié sans vos comptes
 
 Vrais e-mails de vérification/réinitialisation, paiement par carte réel et livraison réelle des webhooks Stripe, DNS/SSL,
 limites et temps sur l'infrastructure Vercel réelle. Docker n'est pas disponible dans l'environnement de développement :

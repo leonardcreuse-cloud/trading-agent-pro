@@ -14,6 +14,8 @@
   // ---------------------------------------------------------------- parsing
   const MD_HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
   const LIST_RE = /^(\s*)([-–—•·▪◦*+]|\d{1,3}[.)]|[a-z][.)]|[A-Z]\)|[IVX]{1,4}[.)]|\(\d{1,3}\)|\([a-zA-Z]\))\s+(\S.*)$/;
+  const BULLET_RE = /^(\s*)([*+])\s+(\S.*)$/;
+  const NUM_TITLE = /^\d{1,2}[.)]\s+\S/;
   const CLOSE_PUNCT = /^[»)\]}”’!?:;,.…%‰°]+$/;
   const OPEN_PUNCT = /^[«(\[{“‘]+$/;
   const WS_SPLIT = /[ \t\f\v\r]+/;   // NBSP / NNBSP volontairement exclues : insécables
@@ -46,6 +48,21 @@
         continue;
       }
       if (opt.markdown) line = mdStrip(line);
+      // « 1. Introduction » isolé entre deux blancs = titre de section (et non un élément de liste)
+      const tl = line.trim();
+      if (opt.detectTitles !== false && isBlank(lines[i - 1]) && isBlank(lines[i + 1]) && NUM_TITLE.test(tl) && tl.length <= 70 && tl.split(/\s+/).length <= 10 && !/[.,;…!?]$/.test(tl)) {
+        units.push({ kind: 'h', text: tl, level: 2, paraStart: true });
+        paraStart = true;
+        continue;
+      }
+      // puces « * » et « + » : marqueurs de liste, tracés comme une puce manuscrite (ce ne sont pas des mots du texte)
+      const bm = BULLET_RE.exec(line);
+      if (bm) {
+        const level = Math.min(3, Math.floor(bm[1].length / 2));
+        units.push({ kind: 'li', marker: level === 0 ? '\u2022' : '\u2013', markerDeco: true, text: bm[3], level, paraStart: true });
+        paraStart = false;
+        continue;
+      }
       const lm = LIST_RE.exec(line);
       if (lm) {
         units.push({ kind: 'li', marker: lm[2], text: lm[3], level: Math.min(3, Math.floor(lm[1].length / 2)), paraStart: true });
@@ -81,14 +98,15 @@
 
   /** Tokens attendus pour le contrôle d'intégrité (indépendant du moteur de placement). */
   function expectedTokens(text, opt) {
-    let t = String(text).replace(/\r\n?/g, '\n');
-    if (opt.markdown) {
-      t = t.split('\n').map((l) => {
+    const t = String(text).replace(/\r\n?/g, '\n').split('\n').map((l) => {
+      if (opt.markdown) {
         const m = MD_HEAD.exec(l);
-        return mdStrip(m ? m[2] : l);
-      }).join('\n');
-    }
-    return t.split(/[\s  ]+/).filter(Boolean);
+        if (m) return mdStrip(m[2]);                      // titre Markdown : le texte du titre reste intact
+        l = mdStrip(l);
+      }
+      return l.replace(/^(\s*)[*+]\s+(?=\S)/, '$1');      // puce « * » / « + » : marqueur de liste, pas un mot
+    }).join('\n');
+    return t.split(/[\s\u00A0\u202F]+/).filter(Boolean);
   }
 
   // ---------------------------------------------------------------- atomes & grappes
@@ -160,7 +178,7 @@
         } else out.push(tok);
         return out.map((s, i) => {
           const spRng = rng.fork('sp' + wordIdx);
-          return { word: getWord(s), tok: s, how: i > 0 ? 'cont' : how, space: Math.max(0.35, 1 + spRng.tgauss() * 0.3) };
+          return { word: getWord(s), tok: s, how: i > 0 ? 'cont' : how, space: Math.max(0.62, 1 + spRng.tgauss(1.8) * 0.26) };   // jamais un espace écrasé (« Weuse »)
         });
       },
     };
@@ -173,6 +191,7 @@
       u.clusters = makeClusters(u.text, ctx);
       if (u.kind === 'li') {
         const mk = ctx.makeAtoms(u.marker, 'first');
+        if (u.markerDeco) mk.forEach((a) => { a.deco = true; });
         u.markerAtoms = mk;
       }
     }
@@ -249,9 +268,9 @@
         const isHead = u.kind === 'h';
         const scU = xh * (isHead ? (u.level === 1 ? 1.2 : 1.12) : 1);
         if (isHead && prevKind !== null && !(prevKind === 'gap' && doSkip) && !atTop()) skip('row', 'h' + ui);
-        if (isHead && remaining() < 2) newPage();
+        if (isHead && remaining() < 4) newPage();   // titre + ligne laissée + au moins 2 lignes de texte : jamais de titre orphelin en bas de page
 
-        const leftBase = P.left + (u.kind === 'li' ? 4 * u.level : u.kind === 'p' ? 4 * u.level : 0);
+        const leftBase = P.left + (u.kind === 'li' ? 6 * u.level : u.kind === 'p' ? 4 * u.level : 0);
         let hang = 0;
         const clusters = u.clusters.slice();
         let marker = null;
@@ -353,7 +372,7 @@
           const dy = R.tgauss() * S.baseVar * it.sc * 0.7;
           const x = x0 + it.dx * ca;
           const y = yB - it.dx * sa - bow * 4 * t * (1 - t) + dy;
-          items.push({ word: w, tok: it.atom.tok, cont: it.atom.how === 'cont', x, y, ang: a + R.tgauss() * 0.004, sc: it.sc, penMul: ln.head ? 1.08 : 1, line: li });
+          items.push({ word: w, tok: it.atom.tok, deco: !!it.atom.deco, cont: it.atom.how === 'cont', x, y, ang: a + R.tgauss() * 0.004, sc: it.sc, penMul: ln.head ? 1.08 : 1, line: li });
           if (firstX === null) firstX = it.dx;
           lastEnd = it.dx + w.w * it.sc;
         }
@@ -392,6 +411,7 @@
     // 6) intégrité : texte reconstruit à partir des mots PLACÉS vs texte source
     const got = [];
     for (const pg of pagesOut) for (const it of pg.items) {
+      if (it.deco) continue;                                  // puce tracée à la place d'un « * » : pas un mot du texte
       if (it.cont && got.length) got[got.length - 1] += it.tok; else got.push(it.tok);
     }
     const exp = expectedTokens(text, opt);

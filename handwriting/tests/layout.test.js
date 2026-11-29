@@ -139,3 +139,40 @@ test('mode markdown : marqueurs consommés, mots conservés', () => {
   const toks = doc.pages[0].items.map((i) => i.tok);
   assert.deepStrictEqual(toks, ['Titre', 'Un', 'mot', 'important.']);
 });
+
+test('puces « * » et « + » : marqueurs de liste tracés comme puces, mots intacts (modes brut et Markdown)', () => {
+  const t = '* Premier point\n   * Sous-point avec **gras**\n+ Autre point\nUn 2*3*4 reste intact';
+  for (const md of [false, true]) {
+    const doc = build(t, { markdown: md });
+    assert.ok(doc.integrity.ok, `md=${md}: ${doc.integrity.expectedTok} vs ${doc.integrity.gotTok}`);
+    const toks = doc.pages[0].items.filter((i) => !i.deco).map((i) => i.tok);
+    assert.ok(!toks.includes('*') && !toks.includes('+'), 'aucun marqueur dans les mots');
+    assert.ok(toks.includes('2*3*4'), 'astérisques internes conservés');
+    assert.strictEqual(doc.pages[0].items.filter((i) => i.deco).length, 3, 'trois puces tracées');
+  }
+});
+
+test('titres numérotés isolés → titres ; numérotation en liste conservée', () => {
+  const t = '1. Introduction & Overview\n\n* Un point\n\n2. Diffusion of Innovations (Rogers, 1962)\n\n1. Premier\n2. Second';
+  const units = layout.parseUnits(t, { markdown: false, keepBreaks: true });
+  const kinds = units.filter((u) => u.kind !== 'gap').map((u) => u.kind + ':' + (u.text || '').slice(0, 14));
+  assert.deepStrictEqual(kinds.slice(0, 3), ['h:1. Introductio', 'li:Un point', 'h:2. Diffusion o']);
+  assert.ok(units.some((u) => u.kind === 'li' && u.marker === '1.'), 'liste numérotée non isolée conservée');
+  assert.ok(build(t).integrity.ok);
+});
+
+test('pagination : un titre n’est jamais seul en bas de page', () => {
+  const blocks = Array.from({ length: 40 }, (_, i) => `${i + 1}. Titre numéro ${i + 1}\n\n* un point\n* un deuxième point\n* un troisième point`).join('\n\n');
+  for (const paper of [papers.PAPERS.seyes, papers.PAPERS.blank, papers.PAPERS.grid]) {
+    const doc = build(blocks, { paper });
+    assert.ok(doc.integrity.ok);
+    for (const pg of doc.pages) {
+      const lines = new Map();
+      for (const it of pg.items) { if (!lines.has(it.line)) lines.set(it.line, []); lines.get(it.line).push(it); }
+      const ids = [...lines.keys()].sort((a, b) => a - b);
+      const last = lines.get(ids[ids.length - 1]);
+      const lastIsTitle = /^\d+\.$/.test(last[0].tok) && last.length <= 4 && last.some((i) => i.tok === 'Titre');
+      assert.ok(!lastIsTitle, `${paper.id} page ${pg.index + 1} : titre orphelin en dernière ligne`);
+    }
+  }
+});

@@ -260,6 +260,17 @@ Méthode : chaque itération = rendu → inspection visuelle (planches de glyphe
 
 Limites traitées dans la même passe : **show-through** et **moiré** du scan (§5 bis), **migration de l'état enregistré** (un ancien choix « Photo » n'écrase plus le nouveau défaut « Scan », le texte/papier/style sont conservés), **test dans une iframe sandboxée** à CSP stricte (`tools/sandbox-test.js`) : stockage bloqué, aucun accès réseau, capacité `downloads` simulée → 0 erreur.
 
+**Sixième passe — le texte réel de l'utilisateur** (notes de cours d'entrepreneuriat en anglais : 10 sections, 97 puces, flèches, formules ; 1 065 mots) :
+
+| # | Constat (vu sur les feuilles) | Cause | Correction |
+|---|---|---|---|
+| 38 | Les puces `*` auraient été écrites comme des astérisques manuscrits | `*` traité comme un mot | `*` et `+` en début de ligne = **marqueurs de liste**, tracés en puce pleine (niveau 1) ou tiret (sous-niveaux) ; exclus du contrôle d'intégrité, et de lui seul (règle appliquée de la même façon à l'analyse et au contrôle) |
+| 39 | « 1. Introduction & Overview » lu comme un élément de liste | la numérotation « 1. » est aussi un marqueur de liste | titre de section si la ligne est isolée entre deux blancs, courte et sans ponctuation finale ; une liste numérotée non isolée reste une liste |
+| 40 | Puces de premier niveau presque invisibles à côté des tirets | glyphe « • » = un point de stylo minuscule | deux boucles concentriques |
+| 41 | « Weuse » (espace écrasé), « W e » (capitale trop large) | tirage aléatoire de l'espace pouvant descendre à 0,35 ; avance du W de 1,83 | plancher de l'espace à 0,62 ; W resserré |
+| 42 | **Titre seul en pied de page**, son contenu sur la page suivante | règle de veuve : 2 lignes restantes suffisaient, alors que le titre est suivi d'une ligne laissée | titre + ligne laissée + 2 lignes de texte au minimum ; test dédié |
+| 43 | Vérification de la fidélité | le contrôle d'intégrité partage son code avec le moteur : un bug de règle pourrait passer inaperçu | **recomptage indépendant en Python** : 1 065 mots placés = 1 065 mots attendus, aucun écart (97 `*` = puces) |
+
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 
 | Style | Occurrences distinctes | Écart moyen entre 2 « e » (x-height) | CV largeur | CV hauteur | σ inclinaison |

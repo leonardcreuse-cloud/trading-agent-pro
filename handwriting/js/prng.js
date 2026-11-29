@@ -95,12 +95,12 @@
   }
 
   /** Tuile de bruit 2D (fBm, périodique) pour textures : renvoie Float32Array [0,1], size×size. */
-  function makeNoiseTile(seed, size, octaves) {
-    size = size || 256; octaves = octaves || 5;
+  function makeNoiseTile(seed, size, octaves, skip) {
+    size = size || 256; octaves = octaves || 5; skip = skip || 0;   // skip : saute les basses fréquences (micro-textures)
     const rng = makeRng('tile/' + seed);
     const out = new Float32Array(size * size);
     let amp = 1, norm = 0;
-    for (let o = 0; o < octaves; o++) {
+    for (let o = skip; o < octaves; o++) {
       const cells = 4 << o; // 4, 8, 16, ...
       const grid = new Float32Array(cells * cells);
       for (let i = 0; i < grid.length; i++) grid[i] = rng.next();

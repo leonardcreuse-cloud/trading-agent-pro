@@ -1,12 +1,14 @@
 /* photo.js — simule la photo d'une feuille posée sur un bureau, prise au smartphone (modèle physique).
  *
  * 1. Caméra à sténopé : roulis / tangage / lacet → homographie ; cadrage « main levée » (feuille parfois rognée).
- * 2. Relief de la feuille : courbure, ondulations, bords soulevés (champ de hauteur en mm).
- *    Les normales donnent l'éclairage (lampe directionnelle + ambiance), le déplacement apparent des lignes,
- *    et l'ombre portée sur le bureau (décalée à l'opposé de la lampe, plus large là où le papier se soulève).
- * 3. Micro-relief du papier (grain en relief rasant) et encre légèrement en creux (« emboss »).
- * 4. Ombre de la main / du téléphone, dégradé de fenêtre, reflet doux, vignettage, balance des blancs, courbe de tons.
- * 5. Profondeur de champ (flou selon la profondeur réelle de chaque pixel), bruit capteur, compression JPEG.
+ * 2. Relief de la feuille (champ de hauteur en mm) : courbure, ondulations, bords soulevés, PLIS en creux/arête.
+ *    Les normales donnent l'éclairage (lampe directionnelle + ambiance), la parallaxe des lignes et l'ombre portée.
+ * 3. Micro-relief du papier (grain FIN en lumière rasante) et encre légèrement en creux (« emboss »).
+ * 4. Lumière : dégradé de fenêtre, ombre d'un bord de téléphone/bras (pénombre large), ombre de la main,
+ *    reflet allongé, teinte chaude dans la lumière / froide dans l'ombre, vignettage.
+ * 5. Bords de la feuille : coins arrondis, tranche éclairée ou sombre selon la lampe, ombre de contact.
+ * 6. Traitement type smartphone : « clarté » locale (HDR), profondeur de champ réelle, bruit luminance + chroma,
+ *    recompression JPEG.
  */
 (function (root) {
   'use strict';
@@ -69,6 +71,35 @@
     boxH(dst, tmp, w, h, r); boxV(tmp, dst, w, h, r);
   }
 
+  /**
+   * « Clarté » locale (tone mapping HDR des smartphones) : renforce le contraste à l'échelle de quelques mm
+   * (ombres de plis, grain, ondulations) sans toucher aux grands dégradés. Flou grossier calculé sur une version réduite.
+   */
+  function localContrast(out, w, h, amount, radiusPx) {
+    const f = Math.max(4, Math.round(radiusPx / 3));
+    const sw = Math.ceil(w / f), sh = Math.ceil(h / f);
+    const small = new Uint8ClampedArray(sw * sh * 4), sTmp = new Uint8ClampedArray(sw * sh * 4), sBlur = new Uint8ClampedArray(sw * sh * 4);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = y * f; yy < Math.min(h, y * f + f); yy += 2) for (let xx = x * f; xx < Math.min(w, x * f + f); xx += 2) { const p = (yy * w + xx) * 4; r += out[p]; g += out[p + 1]; b += out[p + 2]; n++; }
+      const q = (y * sw + x) * 4; small[q] = r / n; small[q + 1] = g / n; small[q + 2] = b / n; small[q + 3] = 255;
+    }
+    gaussBlur(small, sBlur, sTmp, sw, sh, Math.max(1, radiusPx / f * 0.9));
+    for (let y = 0; y < h; y++) {
+      const fy = clamp((y + 0.5) / f - 0.5, 0, sh - 1.001), y0 = fy | 0, ay = fy - y0;
+      for (let x = 0; x < w; x++) {
+        const fx = clamp((x + 0.5) / f - 0.5, 0, sw - 1.001), x0 = fx | 0, ax = fx - x0;
+        const q = (y0 * sw + x0) * 4, q2 = q + sw * 4;
+        const a00 = (1 - ax) * (1 - ay), a10 = ax * (1 - ay), a01 = (1 - ax) * ay, a11 = ax * ay;
+        const p = (y * w + x) * 4;
+        for (let c = 0; c < 3; c++) {
+          const low = sBlur[q + c] * a00 + sBlur[q + 4 + c] * a10 + sBlur[q2 + c] * a01 + sBlur[q2 + 4 + c] * a11;
+          out[p + c] += amount * (out[p + c] - low);
+        }
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- scan à plat (sans caméra)
   function scanRender(flat, o, rng) {
     const W = flat.width, H = flat.height;
@@ -88,12 +119,13 @@
 
   /**
    * @param flat  canvas de la page plate (papier + encre)
-   * @param o     { seed, strength (0..1), desk, pxPerMm, geometry, makeCanvas, mask?:Uint8Array (encre 0..255), yield }
+   * @param o     { seed, strength (0..1), desk, manip (0..1), pxPerMm, geometry, makeCanvas, mask?:Uint8Array, yield }
    * @returns     Promise<canvas>
    */
   async function render(flat, o) {
     const W = flat.width, H = flat.height, k = o.pxPerMm;
     const s = clamp(o.strength == null ? 0.7 : o.strength, 0, 1);
+    const manip = clamp(o.manip == null ? 0.3 : o.manip, 0, 1);
     const rng = prng.makeRng(o.seed + '/photo');
     if (o.geometry === false || s <= 0) return scanRender(flat, o, rng);
 
@@ -103,7 +135,7 @@
     const pitch = (rng.range(5, 11)) * D2R * s * (rng.chance(0.85) ? 1 : -0.5);
     const yaw = rng.tgauss() * 3.2 * D2R * s;
     const f = outH * 1.05;
-    const fit = 0.93 * rng.range(0.94, 1.045);               // > 0,98 : la feuille déborde légèrement du cadre
+    const fit = 0.93 * rng.range(0.94, 1.045);
     const Z0 = (f * H) / (fit * outH);
     const tx = rng.tgauss() * 0.02 * W * s, ty = rng.tgauss() * 0.018 * H * s;
     const R = rotation(roll, pitch, yaw);
@@ -112,16 +144,23 @@
     const sAA = Z0 / f;
 
     // ---------------- relief du papier (mm) sur une grille grossière, étendue au-delà de la feuille
-    const GX = 129, GY = 181, ex = 0.34, ey = 0.28;
+    const GX = 193, GY = 265, ex = 0.34, ey = 0.28;
     const Wmm = W / k, Hmm = H / k;
     const dxmm = ((1 + 2 * ex) * Wmm) / (GX - 1), dymm = ((1 + 2 * ey) * Hmm) / (GY - 1);
     const hArr = new Float32Array(GX * GY), dispU = new Float32Array(GX * GY), dispV = new Float32Array(GX * GY);
-    const shade = new Float32Array(GX * GY), glare = new Float32Array(GX * GY);
+    const shade = new Float32Array(GX * GY), glare = new Float32Array(GX * GY), warmArr = new Float32Array(GX * GY);
     const curlAng = rng.range(0, Math.PI), curlAmp = (rng.chance(0.5) ? 1 : -1) * (1.5 + rng.range(0, 4.5)) * s;
     const waves = [0, 1, 2].map(() => ({ fx: rng.range(0.5, 2.4), fy: rng.range(0.5, 2.8), ph: rng.range(0, 6.283), a: rng.range(0.25, 0.9) * s }));
     const lift = [0, 1, 2, 3].map(() => rng.range(0, 1.7) * s * (rng.chance(0.5) ? 1 : 0.3));   // gauche, droite, haut, bas
     const edgeWob = [rng.range(0, 99), rng.range(0, 99)];
     const tileE = prng.makeNoiseTile(o.seed + '/edge', 128, 3);
+    // plis (vrais creux/arêtes dans le champ de hauteur → paires lumière/ombre selon la lampe)
+    const folds = [];
+    if (manip > 0.1 && rng.chance(0.4 + 0.6 * manip)) {
+      const mode = rng.pick(['thirds', 'half', 'thirds-h', 'half-h', 'thirds']);
+      const mk = (axis, pos) => folds.push({ axis, pos: pos + rng.tgauss() * 0.004, amp: (0.35 + rng.range(0, 0.6)) * (0.4 + manip) * s * (rng.chance(0.5) ? 1 : -1), w: rng.range(1.6, 3.2) });
+      if (mode === 'thirds') { mk('u', 1 / 3); mk('u', 2 / 3); } else if (mode === 'half') mk('u', 0.5); else if (mode === 'thirds-h') { mk('v', 1 / 3); mk('v', 2 / 3); } else mk('v', 0.5);
+    }
 
     for (let j = 0; j < GY; j++) {
       const pv = -ey + (1 + 2 * ey) * (j / (GY - 1));
@@ -133,22 +172,32 @@
         let h = curlAmp * cx * cx;
         for (const w of waves) h += w.a * Math.cos(6.283 * (w.fx * pu + w.fy * pv) + w.ph);
         h += lift[0] * Math.exp(-Math.max(pu, 0) / 0.07) + lift[1] * Math.exp(-Math.max(1 - pu, 0) / 0.07) + lift[2] * Math.exp(-Math.max(pv, 0) / 0.05) + lift[3] * Math.exp(-Math.max(1 - pv, 0) / 0.05);
+        for (const fo of folds) {
+          const dmm = fo.axis === 'u' ? (pu - fo.pos) * Wmm : (pv - fo.pos) * Hmm;
+          h += fo.amp * Math.exp(-Math.abs(dmm) / (fo.w * 0.5));
+        }
         hArr[j * GX + i] = h * inw;
       }
     }
     // éclairage
-    const el = rng.range(48, 66) * D2R, az = rng.range(0, 6.283);
+    const el = rng.range(46, 64) * D2R, az = rng.range(0, 6.283);
     const Lx = Math.cos(az) * Math.cos(el), Ly = Math.sin(az) * Math.cos(el), Lz = Math.sin(el);
-    const amb = 0.42;
-    const ga = (0.07 + 0.1 * s) * rng.range(0.7, 1.2);                       // dégradé de fenêtre
+    const amb = 0.4;
+    const ga = (0.1 + 0.12 * s) * rng.range(0.75, 1.2);                       // dégradé de fenêtre
     const gdx = Math.cos(az + 3.14), gdy = Math.sin(az + 3.14);
     const expo = rng.range(0.93, 1.03);
-    // ombre de la main / du téléphone : tache douce près d'un bord
+    // ombre d'un bord de téléphone / bras : demi-plan à pénombre large
+    const sa = rng.range(0, 6.283), snx = Math.cos(sa), sny = Math.sin(sa);
+    const sOff = rng.range(0.1, 0.5) * Math.min(Wmm, Hmm), sPen = rng.range(16, 48);
+    const sAmp = (rng.chance(0.6) ? rng.range(0.1, 0.26) : rng.range(0.03, 0.08)) * s;
+    // ombre douce de la main : tache près d'un bord
     const side = rng.int(4);
     const hcx = side === 0 ? -0.12 : side === 1 ? 1.12 : rng.range(0.15, 0.85), hcy = side === 2 ? -0.1 : side === 3 ? 1.1 : rng.range(0.15, 0.9);
-    const hr = rng.range(0.32, 0.6), hAmp = (rng.chance(0.7) ? rng.range(0.12, 0.3) : rng.range(0.03, 0.1)) * s;
-    // reflet doux
-    const gx0 = rng.range(0.15, 0.85), gy0 = rng.range(0.1, 0.8), gsg = rng.range(0.22, 0.45), gk = 0.04 * s;
+    const hr = rng.range(0.32, 0.6), hAmp = (rng.chance(0.6) ? rng.range(0.08, 0.2) : rng.range(0.02, 0.06)) * s;
+    // reflet allongé (fenêtre) : gaussienne anisotrope
+    const gx0 = rng.range(0.15, 0.85), gy0 = rng.range(0.1, 0.8), gang = rng.range(0, 3.14);
+    const gsa = rng.range(70, 150), gsb = rng.range(26, 60), gk = rng.range(0.05, 0.11) * s;
+    const gca = Math.cos(gang), gsn = Math.sin(gang);
     const tanP = Math.tan(pitch), tanY = Math.tan(yaw);
     for (let j = 0; j < GY; j++) {
       const pv = -ey + (1 + 2 * ey) * (j / (GY - 1)), jm = j > 0 ? j - 1 : j, jp = j < GY - 1 ? j + 1 : j;
@@ -158,18 +207,23 @@
         const hx = (hArr[j * GX + ip] - hArr[j * GX + im]) / ((ip - im) * dxmm), hy = (hArr[jp * GX + i] - hArr[jm * GX + i]) / ((jp - jm) * dymm);
         const nn = 1 / Math.sqrt(hx * hx + hy * hy + 1);
         const dif = (-hx * nn * Lx - hy * nn * Ly + nn * Lz) / Lz;
-        const light = amb + (1 - amb) * clamp(dif, 0, 1.7);
+        const light = amb + (1 - amb) * clamp(dif, 0, 1.8);
         const grad = 1 + ga * 2 * ((pu - 0.5) * gdx + (pv - 0.5) * gdy);
+        const dproj = (pu - 0.5) * Wmm * snx + (pv - 0.5) * Hmm * sny - sOff;
+        const phone = 1 - sAmp * smooth(-sPen, sPen, dproj);
         const dist = Math.hypot((pu - hcx) * 0.72, pv - hcy);
         const hand = 1 - hAmp * (1 - smooth(hr * 0.35, hr * 1.25, dist));
-        shade[idx] = light * grad * hand * expo;
-        const gd = Math.hypot(pu - gx0, (pv - gy0) * 0.8);
-        glare[idx] = gk * Math.exp(-(gd * gd) / (2 * gsg * gsg)) * (0.6 + 0.4 * clamp(dif, 0, 1.3));
-        dispU[idx] = hArr[idx] * k * tanY * 1.0 + 0;
-        dispV[idx] = hArr[idx] * k * tanP * 1.0;
+        const total = light * grad * phone * hand * expo;
+        shade[idx] = total;
+        const gu = (pu - gx0) * Wmm, gv = (pv - gy0) * Hmm;
+        const ga1 = gu * gca + gv * gsn, gb1 = -gu * gsn + gv * gca;
+        glare[idx] = gk * Math.exp(-(ga1 * ga1) / (2 * gsa * gsa) - (gb1 * gb1) / (2 * gsb * gsb)) * (0.55 + 0.45 * clamp(dif, 0, 1.3));
+        warmArr[idx] = smooth(0.62, 1.08, total);                      // 0 = ombre (froid), 1 = lumière (chaud)
+        dispU[idx] = hArr[idx] * k * tanY;
+        dispV[idx] = hArr[idx] * k * tanP;
       }
     }
-    // bords irréguliers : petit déplacement basse fréquence qui n'agit que près des bords
+    // bords irréguliers : petit déplacement basse fréquence, uniquement près des bords
     for (let j = 0; j < GY; j++) {
       const pv = -ey + (1 + 2 * ey) * (j / (GY - 1));
       for (let i = 0; i < GX; i++) {
@@ -182,8 +236,8 @@
       }
     }
 
-    // ---------------- micro-relief du papier (dérivées d'une tuile de bruit) et bureau
-    const bump = prng.makeNoiseTile(o.seed + '/bump', 256, 4);
+    // ---------------- micro-relief du papier : grain FIN (octaves hautes seulement), bureau
+    const bump = prng.makeNoiseTile(o.seed + '/bump', 256, 6, 3);
     const bgx = new Float32Array(256 * 256), bgy = new Float32Array(256 * 256);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
       bgx[y * 256 + x] = bump.data[y * 256 + ((x + 1) & 255)] - bump.data[y * 256 + ((x + 255) & 255)];
@@ -191,21 +245,23 @@
     }
     const desk = o.desk || 'wood';
     const tile = prng.makeNoiseTile(o.seed + '/desk', 256, 5);
+    const chromaTile = prng.makeNoiseTile(o.seed + '/chroma', 128, 4);
     const deskBase = desk === 'wood' ? [150, 108, 72] : desk === 'white' ? [214, 214, 210] : [42, 44, 49];
 
     // ---------------- couleur / contraste / bruit
-    const warm = rng.range(0.3, 1.2);
-    const wb = [1.0, 1 - 0.02 * s * warm, 1 - 0.085 * s * warm];
+    const warmK = rng.range(0.5, 1.2);
+    const coolT = [0.975 - 0.005 * warmK, 0.99, 1.02 + 0.006 * warmK], warmT = [1.01 + 0.004 * warmK, 1.0, 0.978 - 0.012 * warmK];
     const lut = new Uint8ClampedArray(256);
     for (let i = 0; i < 256; i++) { const x = i / 255, sc = x * x * (3 - 2 * x); lut[i] = 255 * (x + (sc - x) * (0.2 * s)); }
     const vigAmt = 0.24 * s;
-    const mbAmp = 1.15 * s, embAmp = 0.5 * s;
+    const mbAmp = 0.085 * s, embAmp = 0.5 * s, rimAmp = 0.1 * s;   // grain : quelques % seulement (le papier de bureau est quasi lisse)
     const mask = o.mask || null;
     const shOffX = -Lx * k * 1.8, shOffY = -Ly * k * 1.8;
     const liftAvg = (lift[0] + lift[1] + lift[2] + lift[3]) / 4;
     const nearScale = 1.2 + liftAvg * 0.7, farScale = 6 + liftAvg * 3;
     const focus = 1.0 + rng.tgauss() * 0.012;
     const dofAmt = 9 * s;
+    const rc = 1.8 * k;                                  // rayon des coins de la feuille
 
     const sf = flat.getContext('2d').getImageData(0, 0, W, H);
     const src = sf.data;
@@ -227,9 +283,12 @@
         const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
         const sh = shade[i00] * w00 + shade[i10] * w10 + shade[i01] * w01 + shade[i11] * w11;
         const gl = glare[i00] * w00 + glare[i10] * w10 + glare[i01] * w01 + glare[i11] * w11;
+        const wm = warmArr[i00] * w00 + warmArr[i10] * w10 + warmArr[i01] * w01 + warmArr[i11] * w11;
         const sx = u + hw + dispU[i00] * w00 + dispU[i10] * w10 + dispU[i01] * w01 + dispU[i11] * w11;
         const sy = v + hh + dispV[i00] * w00 + dispV[i10] * w10 + dispV[i01] * w01 + dispV[i11] * w11;
-        const dEdge = Math.min(sx, W - sx, sy, H - sy);
+        // distance au bord (coins arrondis)
+        const dxE = Math.min(sx, W - sx), dyE = Math.min(sy, H - sy);
+        const dEdge = (dxE < rc && dyE < rc) ? rc - Math.hypot(rc - dxE, rc - dyE) : Math.min(dxE, dyE);
         const cov = clamp(dEdge / sAA + 0.5, 0, 1);
         let r = 0, g = 0, b = 0;
         if (cov > 0) {
@@ -240,18 +299,26 @@
           r = src[p] * a00 + src[p + 4] * a10 + src[p + stride] * a01 + src[p + stride + 4] * a11;
           g = src[p + 1] * a00 + src[p + 5] * a10 + src[p + stride + 1] * a01 + src[p + stride + 5] * a11;
           b = src[p + 2] * a00 + src[p + 6] * a10 + src[p + stride + 2] * a01 + src[p + stride + 6] * a11;
-          // micro-relief (grain en relief sous la lumière rasante) + encre en creux
-          const tbx = (sx / k) * 1.9, tby = (sy / k) * 1.9;
-          const bi = ((tby & 255) << 8) | (tbx & 255) & 255;
-          const mb = 1 + mbAmp * (bgx[bi] * Lx + bgy[bi] * Ly) * 2.6;
+          // micro-relief (grain fin sous lumière rasante) + encre en creux
+          const tbx = (sx / k) * 5.5, tby = (sy / k) * 5.5;
+          const bi = ((tby & 255) << 8) | ((tbx & 255) & 255);
+          const mb = 1 + mbAmp * (bgx[bi] * Lx + bgy[bi] * Ly) * 2.4;
           let emb = 1;
           if (mask) {
             const mp = iy * W + ix, m0 = mask[mp];
             const mxm = mask[mp - 1], mxp = mask[mp + 1], mym = mask[mp - W], myp = mask[mp + W];
             if (m0 | mxm | mxp | mym | myp) emb = 1 + embAmp * ((mxp - mxm) * Lx + (myp - mym) * Ly) / 255 * 0.5;
           }
-          const m = sh * mb * emb;
-          r = r * m + gl * 255; g = g * m + gl * 255; b = b * m + gl * 255;
+          // tranche de la feuille : claire si elle fait face à la lampe, sombre sinon
+          let rim = 1;
+          if (dEdge < 2.2 * sAA) {
+            let nxo = 0, nyo = 0;
+            if (dxE < dyE) nxo = sx < W / 2 ? -1 : 1; else nyo = sy < H / 2 ? -1 : 1;
+            rim = 1 + rimAmp * (nxo * Lx + nyo * Ly) * Math.exp(-dEdge / (1.1 * sAA));
+          }
+          const m = sh * mb * emb * rim;
+          const tr = coolT[0] + (warmT[0] - coolT[0]) * wm, tg = coolT[1] + (warmT[1] - coolT[1]) * wm, tb = coolT[2] + (warmT[2] - coolT[2]) * wm;
+          r = r * m * tr + gl * 255; g = g * m * tg + gl * 255; b = b * m * tb + gl * 255;
         }
         if (cov < 1) {
           // bureau + ombre portée de la feuille (décalée à l'opposé de la lampe)
@@ -260,9 +327,8 @@
           const dark = 1 - (0.3 * Math.exp(-dOut / nearScale) + 0.13 * Math.exp(-dOut / farScale)) * (0.4 + 0.6 * s);
           let n1;
           if (desk === 'wood') {
-            // lames de largeur irrégulière, grain très fin et peu contrasté (flou par la profondeur de champ)
             const xm = x / k, ym = y / k;
-            const bi2 = Math.floor(ym / 40);                       // cellule de 40 mm : sert à tirer les joints
+            const bi2 = Math.floor(ym / 40);
             const seamY = (Math.imul(bi2 + 11, 2246822519) >>> 0) / 4294967296;
             const plank = Math.floor((ym + seamY * 55) / 70);
             const ps = (Math.imul(plank + 7, 2654435761) >>> 0) / 4294967296;
@@ -272,19 +338,20 @@
             const vein = Math.pow(0.5 + 0.5 * Math.sin(ym * 1.25 + low * 26 + ps * 9), 3);
             n1 = 0.9 + 0.3 * (low - 0.5) + 0.16 * (streak - 0.5) + 0.1 * (mid - 0.5) - 0.06 * vein + (ps - 0.5) * 0.16;
             const dseam = Math.abs(((ym + seamY * 55) % 70) - 0.0);
-            if (dseam < 0.35 || 70 - dseam < 0.35) n1 *= 0.7;       // joint fin
+            if (dseam < 0.35 || 70 - dseam < 0.35) n1 *= 0.7;
           } else n1 = 0.92 + 0.16 * prng.sampleTile(tile, x * 0.5, y * 0.5);
           const dl = n1 * dark * sh;
-          const dr = deskBase[0] * dl, dg = deskBase[1] * dl, db = deskBase[2] * dl;
+          const tr = coolT[0] + (warmT[0] - coolT[0]) * wm, tg = coolT[1] + (warmT[1] - coolT[1]) * wm, tb = coolT[2] + (warmT[2] - coolT[2]) * wm;
+          const dr = deskBase[0] * dl * tr, dg = deskBase[1] * dl * tg, db = deskBase[2] * dl * tb;
           r = r * cov + dr * (1 - cov); g = g * cov + dg * (1 - cov); b = b * cov + db * (1 - cov);
         }
-        // vignettage + balance des blancs + courbe
+        // vignettage + courbe de tons
         const rx = x - outW / 2, ry = y - outH / 2;
         const vg = 1 - vigAmt * ((rx * rx + ry * ry) / rMax2) * 1.6;
         const q = (y * outW + x) * 4;
-        out[q] = lut[clamp(r * vg * wb[0], 0, 255) | 0];
-        out[q + 1] = lut[clamp(g * vg * wb[1], 0, 255) | 0];
-        out[q + 2] = lut[clamp(b * vg * wb[2], 0, 255) | 0];
+        out[q] = lut[clamp(r * vg, 0, 255) | 0];
+        out[q + 1] = lut[clamp(g * vg, 0, 255) | 0];
+        out[q + 2] = lut[clamp(b * vg, 0, 255) | 0];
         out[q + 3] = 255;
         // profondeur de champ : flou selon la profondeur réelle du point (1/wq = Z)
         const Zrel = 1 / (wq * Z0);
@@ -307,15 +374,24 @@
         else { const u2 = t - 1; out[p] = L1[p] + (L2[p] - L1[p]) * u2; out[p + 1] = L1[p + 1] + (L2[p + 1] - L1[p + 1]) * u2; out[p + 2] = L1[p + 2] + (L2[p + 2] - L1[p + 2]) * u2; }
       }
     }
-    // ---------------- bruit capteur (luminance + chroma), plus fort dans les ombres
+    // ---------------- « clarté » locale façon HDR de smartphone
+    if (s > 0.1) { if (o.yield) await o.yield(); localContrast(out, outW, outH, 0.16 * s, 22 * q0); }
+
+    // ---------------- bruit capteur : luminance fine + chroma basse fréquence (taches), plus fort dans les ombres
     let nh = (rng.int(2147483647) | 1) >>> 0;
     const noiseAmp = 1.2 + 3.2 * s;
-    for (let i = 0, n = outW * outH; i < n; i++) {
-      nh ^= nh << 13; nh >>>= 0; nh ^= nh >>> 17; nh ^= nh << 5; nh >>>= 0;
-      const p = i * 4, lum = (out[p] + out[p + 1] + out[p + 2]) * 0.0013;
-      const na = (noiseAmp * (1.3 - 0.55 * lum)) / 127.5;
-      const nl = ((nh & 255) - 127.5) * na, nc = (((nh >>> 8) & 255) - 127.5) * na * 0.5, nd = (((nh >>> 16) & 255) - 127.5) * na * 0.5;
-      out[p] += nl + nc; out[p + 1] += nl; out[p + 2] += nl + nd;
+    const cScale = 128 / (outW / 3.4);
+    for (let y = 0; y < outH; y++) {
+      for (let x = 0; x < outW; x++) {
+        nh ^= nh << 13; nh >>>= 0; nh ^= nh >>> 17; nh ^= nh << 5; nh >>>= 0;
+        const p = (y * outW + x) * 4, lum = (out[p] + out[p + 1] + out[p + 2]) * 0.0013;
+        const dark = 1.3 - 0.55 * lum;
+        const na = (noiseAmp * dark) / 127.5;
+        const nl = ((nh & 255) - 127.5) * na, nc = (((nh >>> 8) & 255) - 127.5) * na * 0.5, nd = (((nh >>> 16) & 255) - 127.5) * na * 0.5;
+        const cb = (prng.sampleTile(chromaTile, x * cScale, y * cScale) - 0.5) * 7 * s * dark;
+        const cr = (prng.sampleTile(chromaTile, x * cScale + 61, y * cScale + 37) - 0.5) * 5 * s * dark;
+        out[p] += nl + nc + cr; out[p + 1] += nl - cr * 0.3 - cb * 0.3; out[p + 2] += nl + nd + cb;
+      }
     }
 
     let cv = o.makeCanvas(outW, outH);

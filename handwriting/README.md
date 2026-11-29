@@ -32,7 +32,7 @@ Même **graine** + mêmes réglages ⇒ exactement le même document, à n'impor
 | **Écriture** | Lettres synthétisées une à une (aucune n'est identique à une autre) · 6 styles · liaisons cursives · i/t/accents tracés « après coup » · dérives lentes de pente, taille, pression · variantes de forme (boucles, hampes) |
 | **Stylo** | Bille bleue/noire/rouge · largeur et densité variables · départs/fins de trait · ratés d'encre · boulettes · encre multiplicative sur le papier |
 | **Papiers** | Blanche A4 · Seyès · petits carreaux · lignée · copie d'examen (en-tête avec champs manuscrits) · jaunie/vieillie |
-| **Photo** | Caméra à sténopé, relief du papier (courbure, bords soulevés) éclairé par une lampe, ombre de la main, grain en relief, encre en creux, profondeur de champ, bruit capteur, compression JPEG, cadrage main levée, bureau (bois / blanc / sombre), plis · ou « scan à plat » |
+| **Photo** | Caméra à sténopé, relief du papier (courbure, bords soulevés, plis) éclairé par une lampe, ombre de bord de téléphone et de la main, reflet allongé, teinte chaude/froide, grain fin en relief, encre en creux, coins et tranche de la feuille, clarté locale HDR, profondeur de champ, bruit luminance + chroma, compression JPEG, cadrage main levée, bureau (bois / blanc / sombre) · ou « scan à plat » |
 | **Texte** | Paragraphes, titres (soulignés), listes et numérotations conservés · alinéas · retours à la ligne selon la largeur réelle des mots · marges · ponctuation insécable · **« tenir en N pages »** · mots géants coupés sans rien ajouter |
 | **Export** | PDF (JPEG embarqué) · PNG avec métadonnée de résolution · ZIP · 100 / 200 / 300 dpi |
 

@@ -37,7 +37,7 @@
   }
 
   /** Traces de manipulation : plis, frottements, poussières. `amount` ∈ [0,1]. */
-  function traces(ctx, W, H, k, rng, amount) {
+  function traces(ctx, W, H, k, rng, amount, noFolds) {
     if (amount <= 0.01) return;
     ctx.save();
     // plis (au tiers ou à la moitié, légèrement ondulés)
@@ -46,7 +46,7 @@
     if (mode === 'thirds') { folds.push(['v', W / 3], ['v', 2 * W / 3]); }
     else if (mode === 'half') folds.push(['h', H / 2]);
     else if (mode === 'thirds-h') folds.push(['h', H / 3], ['h', 2 * H / 3]);
-    for (const [dir, pos0] of folds) {
+    for (const [dir, pos0] of (noFolds ? [] : folds)) {
       const pos = pos0 + rng.tgauss() * 1.5 * k;
       const wd = 4.5 * k;
       const horiz = dir === 'h';
@@ -125,11 +125,11 @@
     const tint = (ink.INKS[o.inkColor] || ink.INKS.bleu).tint;
     const wantMask = o.mode !== 'scan';
     const mask = composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx), wantMask);
-    traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0);
+    traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0, o.mode !== 'scan');
     if (Y) await Y();
 
     if (o.mode === 'scan') return photo ? await photo.render(pcv, { seed: seed + '/' + pageIdx, strength: 0.12, geometry: false, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y }) : pcv;
-    return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
+    return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, manip: o.manip || 0, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
   }
 
   HW.render = { renderPage };

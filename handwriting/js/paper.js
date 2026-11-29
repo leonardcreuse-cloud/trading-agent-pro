@@ -38,9 +38,12 @@
     ctx.fillStyle = `rgb(${base[0] | 0},${base[1] | 0},${base[2] | 0})`;
     ctx.fillRect(0, 0, W, H);
 
-    // 2) nuages basse fréquence (multiplicatif)
-    cloud(ctx, W, H, rng, 0.055 + age * 0.05, 7);
-    cloud(ctx, W, H, rng, 0.03 + age * 0.02, 28);
+    // 2) « formation » du papier : mottling très fin (1–3 mm) et très peu contrasté. Les gros nuages sombres
+    //    (7–30 mm) faisaient un bruit de Perlin visible : réservés au papier vieilli.
+    cloud(ctx, W, H, rng, 0.012 + age * 0.05, 7);
+    cloud(ctx, W, H, rng, 0.009 + age * 0.02, 28);
+    cloud(ctx, W, H, rng, 0.016, Math.round(P.w / 2.2));
+    cloud(ctx, W, H, rng, 0.012, Math.round(P.w / 0.9));
 
     // 3) fibres
     fibres(ctx, W, H, k, rng, age);

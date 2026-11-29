@@ -128,7 +128,7 @@
     traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0, o.mode !== 'scan');
     if (Y) await Y();
 
-    if (o.mode === 'scan') return photo ? await photo.render(pcv, { seed: seed + '/' + pageIdx, strength: 0.12, geometry: false, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y }) : pcv;
+    if (o.mode === 'scan') return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, geometry: false, lid: o.lid, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y });
     return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, manip: o.manip || 0, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
   }
 

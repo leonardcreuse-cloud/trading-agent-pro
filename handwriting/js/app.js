@@ -25,7 +25,7 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
     size: 100, slant: 0, wordSpacing: 100, density: 100, irregularity: 100, penWidth: 100, pressure: 100,
     pages: 'auto', paragraphMode: 'both', keepBreaks: true, detectTitles: true, markdown: false,
     underlineTitles: true, titleCenter: false, pageNumbers: false,
-    mode: 'photo', realism: 70, desk: 'wood', age: 0, manip: 30,
+    mode: 'scan', lid: 'white', realism: 70, desk: 'wood', age: 0, manip: 30,
     quality: '200', seed: 'manuscrit-1',
     header: { nom: '', prenom: '', numero: '', date: '', epreuve: '' },
   };
@@ -72,7 +72,7 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
     });
   }
   function renderOpts(k) {
-    return { pxPerMm: k, inkColor: state.ink, seed: state.seed || 'seed', age: state.age / 100, mode: state.mode, strength: state.realism / 100, desk: state.desk, manip: state.manip / 100 };
+    return { pxPerMm: k, inkColor: state.ink, seed: state.seed || 'seed', age: state.age / 100, mode: state.mode, strength: state.realism / 100, desk: state.desk, lid: state.lid, manip: state.manip / 100 };
   }
   const signature = () => JSON.stringify(state);
 
@@ -90,7 +90,8 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
     $$('.ink').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ink === state.ink)));
     $$('#modeSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === state.mode)));
     $('#examFields').hidden = state.paper !== 'exam';
-    $('#fRealism').hidden = $('#fDesk').hidden = state.mode !== 'photo';
+    $('#fDesk').hidden = state.mode !== 'photo';
+    $('#fLid').hidden = state.mode !== 'scan';
   }
 
   function onChange(opts) {
@@ -336,7 +337,7 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
   function downloadPdf() {
     if (!gen) return;
     const W_PT = 595.28, A4H = 841.89;
-    const pages = gen.pages.map((p) => ({ jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: state.mode === 'scan' ? A4H : (W_PT * p.h) / p.w }));
+    const pages = gen.pages.map((p) => ({ jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: (W_PT * p.h) / p.w }));   // page à l'aspect de l'image (le scan garde un liseré de capot)
     download(HW.pdf.buildPdf(pages, { title: 'Document manuscrit' }), `manuscrit-${stamp()}.pdf`, 'application/pdf');
   }
 

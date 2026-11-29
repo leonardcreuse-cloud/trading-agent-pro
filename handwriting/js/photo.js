@@ -100,20 +100,168 @@
     }
   }
 
-  // ---------------------------------------------------------------- scan à plat (sans caméra)
-  function scanRender(flat, o, rng) {
-    const W = flat.width, H = flat.height;
-    const ctx = flat.getContext('2d');
-    const id = ctx.getImageData(0, 0, W, H), d = id.data;
-    let nh = (rng.int(2147483647) | 1) >>> 0;
-    const amp = 1.1 / 127.5;
-    for (let i = 0; i < d.length; i += 4) {
-      nh ^= nh << 13; nh >>>= 0; nh ^= nh >>> 17; nh ^= nh << 5; nh >>>= 0;
-      const n = ((nh & 255) - 127.5) * amp * 1.2;
-      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+
+  // ---------------------------------------------------------------- objets flous au bord du cadre (bureau)
+  function makeObjects(rng, outW, outH, s, clutter) {
+    const list = [];
+    // Désactivé par défaut : testés, les objets flous de bord de cadre faisaient plus souvent « défaut de rendu » que « bureau réel ».
+    const n = (clutter && s > 0.25) ? rng.int(3) + (rng.chance(0.4) ? 1 : 0) : 0;
+    const palette = [[62, 60, 58], [112, 102, 90], [172, 162, 148], [80, 86, 82], [46, 46, 50], [150, 122, 92]];   // tons neutres : jamais de couleur saturée
+    for (let i = 0; i < n; i++) {
+      const side = rng.int(4), kind = rng.pick(['rect', 'rect', 'ellipse', 'pen']);
+      const col = rng.pick(palette), blur = (0.018 + rng.range(0, 0.02)) * outH;
+      const along = rng.range(0.1, 0.9);
+      let o;
+      if (kind === 'pen') {
+        const L = rng.range(0.28, 0.5) * outH, ang = (side < 2 ? Math.PI / 2 : 0) + rng.tgauss() * 0.28;
+        const cx = side === 0 ? rng.range(0.0, 0.05) * outW : side === 1 ? rng.range(0.95, 1.0) * outW : along * outW;
+        const cy = side === 2 ? rng.range(0.0, 0.04) * outH : side === 3 ? rng.range(0.96, 1.0) * outH : along * outH;
+        o = { kind, cx, cy, ca: Math.cos(ang), sa: Math.sin(ang), half: L / 2, r: rng.range(0.005, 0.009) * outH, col: rng.pick([[44, 58, 92], [30, 30, 32], [170, 170, 174]]), blur };
+      } else if (kind === 'ellipse') {
+        const r = rng.range(0.05, 0.1) * outH;
+        const cx = side === 0 ? -r * rng.range(0.1, 0.5) : side === 1 ? outW + r * rng.range(0.1, 0.5) : along * outW;
+        const cy = side === 2 ? -r * rng.range(0.1, 0.5) : side === 3 ? outH + r * rng.range(0.1, 0.5) : along * outH;
+        o = { kind, cx, cy, ax: r, ay: r * rng.range(0.7, 1), col, blur };
+      } else {
+        const hw = rng.range(0.08, 0.2) * outW, hh = rng.range(0.1, 0.22) * outH, ang = rng.tgauss() * 0.1;
+        const cx = side === 0 ? -hw + rng.range(0.01, 0.08) * outW : side === 1 ? outW + hw - rng.range(0.01, 0.08) * outW : along * outW;
+        const cy = side === 2 ? -hh + rng.range(0.01, 0.06) * outH : side === 3 ? outH + hh - rng.range(0.01, 0.06) * outH : along * outH;
+        o = { kind, cx, cy, hw, hh, ca: Math.cos(ang), sa: Math.sin(ang), rad: rng.range(0.005, 0.02) * outH, col, blur };
+      }
+      list.push(o);
     }
-    const cv = o.makeCanvas(W, H);
-    cv.getContext('2d').putImageData(id, 0, 0);
+    return list;
+  }
+  /** Couverture (0..1) d'un objet flou au pixel (x,y) : distance signée adoucie par le flou de mise au point. */
+  function objCover(ob, x, y) {
+    let d;
+    const dx = x - ob.cx, dy = y - ob.cy;
+    if (ob.kind === 'ellipse') d = (Math.hypot(dx / ob.ax, dy / ob.ay) - 1) * Math.min(ob.ax, ob.ay);
+    else if (ob.kind === 'pen') {
+      const t = clamp(dx * ob.ca + dy * ob.sa, -ob.half, ob.half);
+      d = Math.hypot(dx - t * ob.ca, dy - t * ob.sa) - ob.r;
+    } else {
+      const px = Math.abs(dx * ob.ca + dy * ob.sa) - (ob.hw - ob.rad), py = Math.abs(-dx * ob.sa + dy * ob.ca) - (ob.hh - ob.rad);
+      d = Math.hypot(Math.max(px, 0), Math.max(py, 0)) + Math.min(Math.max(px, py), 0) - ob.rad;
+    }
+    return 0.88 * (1 - smooth(-ob.blur, ob.blur, d));
+  }
+
+  // ---------------------------------------------------------------- scanner à plat
+  /**
+   * Simulateur de scanner : feuille légèrement de travers sur la vitre, fond du capot (blanc ou noir), ombre de la
+   * tranche, zone mal plaquée près d'un bord (plus sombre), dégradé de lampe, bandes horizontales et traînées
+   * verticales du capteur, poussières et poils sur la vitre, accentuation (halo), bruit fin, compression JPEG.
+   */
+  async function scanSim(flat, o, rng) {
+    const W = flat.width, H = flat.height, k = o.pxPerMm;
+    const s = clamp(o.strength == null ? 0.7 : o.strength, 0, 1);
+    const black = o.lid === 'black';
+    const mx = Math.round(W * rng.range(0.014, 0.034) * (0.35 + 0.65 * s)), my = Math.round(mx * rng.range(0.7, 1.3));
+    const outW = W + 2 * mx, outH = H + 2 * my;
+    const th = (rng.tgauss() * 0.4 + (rng.chance(0.5) ? 0.35 : -0.35)) * D2R * s;       // la feuille n'est jamais parfaitement droite
+    const ct = Math.cos(th), st = Math.sin(th);
+    const ox = rng.tgauss() * 0.003 * W * s, oy = rng.tgauss() * 0.003 * H * s;
+    const cxo = outW / 2 + ox, cyo = outH / 2 + oy;
+    const src = flat.getContext('2d').getImageData(0, 0, W, H).data, stride = W * 4;
+    const out = new Uint8ClampedArray(outW * outH * 4);
+
+    const lidBase = black ? [15, 15, 17] : [244, 244, 242];
+    const spineSide = rng.int(4), spineAmp = rng.range(0.05, 0.16) * s, spineW = rng.range(0.025, 0.07);
+    const gAng = rng.range(0, 6.283), gax = Math.cos(gAng), gay = Math.sin(gAng), gAmp = rng.range(0.012, 0.035) * s;
+    const tint = [0.992, 1.0, 1.012];
+    const lampX = rng.range(-1, 1), lampY = rng.range(-1, 1);
+    const shW = Math.max(1, 0.5 * k * (outH / H) * 0.5);                                   // largeur de l'ombre de la tranche (px)
+    // défauts du capteur : bandes horizontales (par ligne) et traînées verticales (par colonne)
+    const rowOff = new Float32Array(outH), colOff = new Float32Array(outW);
+    let rw = 0; for (let y = 0; y < outH; y++) { rw = rw * 0.85 + rng.tgauss() * 0.5; rowOff[y] = rw * 0.8 * (0.3 + s); }
+    for (let x = 0; x < outW; x++) colOff[x] = rng.tgauss() * 0.35 * (0.3 + s);
+    const streaks = []; const ns = Math.round(1 + 2 * s * rng.next());
+    for (let i = 0; i < ns; i++) streaks.push({ x: rng.range(0.05, 0.95) * outW, a: (rng.chance(0.5) ? 1 : -1) * rng.range(0.012, 0.04) * s, w: rng.range(0.6, 1.4) });
+    let nh = (rng.int(2147483647) | 1) >>> 0;
+    const noiseAmp = 0.9 + 1.4 * s;
+    for (let y = 0; y < outH; y++) {
+      if (o.yield && (y & 63) === 0) await o.yield();
+      for (let x = 0; x < outW; x++) {
+        const dx = x - cxo, dy = y - cyo;
+        const u = dx * ct + dy * st + W / 2, v = -dx * st + dy * ct + H / 2;
+        const dEdge = Math.min(u, W - u, v, H - v);
+        const cov = clamp(dEdge + 0.5, 0, 1);
+        let r, g, b;
+        if (cov > 0) {
+          const cxp = clamp(u, 0, W - 1.001), cyp = clamp(v, 0, H - 1.001);
+          const ix = cxp | 0, iy = cyp | 0, ax = cxp - ix, ay = cyp - iy, p = iy * stride + ix * 4;
+          const a00 = (1 - ax) * (1 - ay), a10 = ax * (1 - ay), a01 = (1 - ax) * ay, a11 = ax * ay;
+          r = src[p] * a00 + src[p + 4] * a10 + src[p + stride] * a01 + src[p + stride + 4] * a11;
+          g = src[p + 1] * a00 + src[p + 5] * a10 + src[p + stride + 1] * a01 + src[p + stride + 5] * a11;
+          b = src[p + 2] * a00 + src[p + 6] * a10 + src[p + stride + 2] * a01 + src[p + stride + 6] * a11;
+          const nu = u / W, nv = v / H;
+          const dist = spineSide === 0 ? nu : spineSide === 1 ? 1 - nu : spineSide === 2 ? nv : 1 - nv;
+          const sh = (1 + gAmp * 2 * ((nu - 0.5) * gax + (nv - 0.5) * gay)) * (1 - spineAmp * Math.exp(-dist / spineW));
+          r *= sh * tint[0]; g *= sh * tint[1]; b *= sh * tint[2];
+        } else { r = g = b = 0; }
+        if (cov < 1) {
+          // fond du capot + ombre de la tranche de la feuille (du côté opposé à la lampe)
+          const dOut = -dEdge;
+          const lampSide = clamp(0.5 + 0.5 * ((u - W / 2) / W * lampX + (v - H / 2) / H * lampY) * 2, 0, 1);
+          const shadow = 1 - (black ? 0.0 : 0.09 * s * (0.4 + 0.6 * lampSide)) * Math.exp(-dOut / shW);
+          const gradLid = 1 - 0.035 * (y / outH);
+          const lr = lidBase[0] * shadow * gradLid, lg = lidBase[1] * shadow * gradLid, lb = lidBase[2] * shadow * gradLid;
+          r = r * cov + lr * (1 - cov); g = g * cov + lg * (1 - cov); b = b * cov + lb * (1 - cov);
+        }
+        nh ^= nh << 13; nh >>>= 0; nh ^= nh >>> 17; nh ^= nh << 5; nh >>>= 0;
+        const nl = ((nh & 255) - 127.5) * (noiseAmp / 127.5) + rowOff[y] + colOff[x];
+        const q = (y * outW + x) * 4;
+        out[q] = r + nl; out[q + 1] = g + nl; out[q + 2] = b + nl; out[q + 3] = 255;
+      }
+    }
+    // traînées verticales (vitre sale)
+    for (const sk of streaks) {
+      for (let y = 0; y < outH; y++) for (let dx2 = -2; dx2 <= 2; dx2++) {
+        const xx = Math.round(sk.x + dx2 + Math.sin(y * 0.0021 + sk.x) * 0.6);
+        if (xx < 0 || xx >= outW) continue;
+        const wgt = Math.exp(-(dx2 * dx2) / (2 * sk.w * sk.w)) * sk.a * (0.7 + 0.3 * Math.sin(y * 0.013 + sk.x * 3));
+        const q = (y * outW + xx) * 4, f = 1 + wgt;
+        out[q] *= f; out[q + 1] *= f; out[q + 2] *= f;
+      }
+    }
+    // poussières et poils sur la vitre
+    const nDust = Math.round((8 + 30 * s) * (outW * outH) / (1654 * 2339));
+    for (let i = 0; i < nDust; i++) {
+      const cx = rng.range(0, outW), cy = rng.range(0, outH), rad = rng.range(0.5, 1.8) * (k / 7.87) + 0.4, dk = rng.range(0.1, 0.35) * (black ? -0.6 : 1);
+      for (let yy = Math.max(0, (cy - rad - 1) | 0); yy < Math.min(outH, cy + rad + 2); yy++) for (let xx = Math.max(0, (cx - rad - 1) | 0); xx < Math.min(outW, cx + rad + 2); xx++) {
+        const d = Math.hypot(xx - cx, yy - cy), a = 1 - smooth(rad * 0.4, rad + 0.6, d);
+        if (a <= 0) continue;
+        const q = (yy * outW + xx) * 4, f = 1 - dk * a;
+        out[q] *= f; out[q + 1] *= f; out[q + 2] *= f;
+      }
+    }
+    if (rng.chance(0.35 * s)) {   // un poil
+      let hx = rng.range(0.1, 0.9) * outW, hy = rng.range(0.1, 0.9) * outH, ha = rng.range(0, 6.28);
+      for (let t = 0; t < 140 * (k / 7.87); t++) {
+        ha += rng.tgauss() * 0.07; hx += Math.cos(ha); hy += Math.sin(ha);
+        const xx = hx | 0, yy = hy | 0; if (xx < 0 || yy < 0 || xx >= outW || yy >= outH) break;
+        const q = (yy * outW + xx) * 4; out[q] *= 0.78; out[q + 1] *= 0.78; out[q + 2] *= 0.78;
+      }
+    }
+    // accentuation (halo des scanners) : out += a·(out − flou)
+    if (s > 0.05) {
+      const blurred = new Uint8ClampedArray(out.length), tmp = new Uint8ClampedArray(out.length);
+      if (o.yield) await o.yield();
+      gaussBlur(out, blurred, tmp, outW, outH, 0.8 * (outH / 1400));
+      const a = 0.55 * s;
+      for (let i = 0; i < out.length; i += 4) { out[i] += a * (out[i] - blurred[i]); out[i + 1] += a * (out[i + 1] - blurred[i + 1]); out[i + 2] += a * (out[i + 2] - blurred[i + 2]); }
+    }
+    let cv = o.makeCanvas(outW, outH);
+    cv.getContext('2d').putImageData(new ImageData(out, outW, outH), 0, 0);
+    if (typeof createImageBitmap === 'function' && cv.toBlob) {
+      try {
+        const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.9 - 0.07 * s));
+        const bmp = await createImageBitmap(blob);
+        cv.getContext('2d').drawImage(bmp, 0, 0);
+        if (bmp.close) bmp.close();
+      } catch (e) { /* sans recompression */ }
+    }
     return cv;
   }
 
@@ -127,7 +275,7 @@
     const s = clamp(o.strength == null ? 0.7 : o.strength, 0, 1);
     const manip = clamp(o.manip == null ? 0.3 : o.manip, 0, 1);
     const rng = prng.makeRng(o.seed + '/photo');
-    if (o.geometry === false || s <= 0) return scanRender(flat, o, rng);
+    if (o.geometry === false) return scanSim(flat, o, rng);
 
     // ---------------- cadrage et caméra
     const outH = Math.round(H * 1.1), outW = Math.round(outH * 0.75);
@@ -262,6 +410,7 @@
     const focus = 1.0 + rng.tgauss() * 0.012;
     const dofAmt = 9 * s;
     const rc = 1.8 * k;                                  // rayon des coins de la feuille
+    const objs = makeObjects(rng, outW, outH, s, !!o.clutter);
 
     const sf = flat.getContext('2d').getImageData(0, 0, W, H);
     const src = sf.data;
@@ -341,8 +490,11 @@
             if (dseam < 0.35 || 70 - dseam < 0.35) n1 *= 0.7;
           } else n1 = 0.92 + 0.16 * prng.sampleTile(tile, x * 0.5, y * 0.5);
           const dl = n1 * dark * sh;
+          let ocv = 0, oc = null;
+          for (let oi = 0; oi < objs.length; oi++) { const cvv = objCover(objs[oi], x, y); if (cvv > ocv) { ocv = cvv; oc = objs[oi].col; } }
           const tr = coolT[0] + (warmT[0] - coolT[0]) * wm, tg = coolT[1] + (warmT[1] - coolT[1]) * wm, tb = coolT[2] + (warmT[2] - coolT[2]) * wm;
-          const dr = deskBase[0] * dl * tr, dg = deskBase[1] * dl * tg, db = deskBase[2] * dl * tb;
+          let dr = deskBase[0] * dl * tr, dg = deskBase[1] * dl * tg, db = deskBase[2] * dl * tb;
+          if (ocv > 0.002) { const lk = (0.85 + 0.3 * (1 - y / outH)) * dark * sh; dr += (oc[0] * lk * tr - dr) * ocv; dg += (oc[1] * lk * tg - dg) * ocv; db += (oc[2] * lk * tb - db) * ocv; }
           r = r * cov + dr * (1 - cov); g = g * cov + dg * (1 - cov); b = b * cov + db * (1 - cov);
         }
         // vignettage + courbe de tons

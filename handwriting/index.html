@@ -155,12 +155,16 @@
       </details>
 
       <details class="group" open>
-        <summary>Rendu photographique</summary>
+        <summary>Rendu : scan ou photo</summary>
         <div class="seg" id="modeSeg" role="radiogroup" aria-label="Type de rendu">
-          <button type="button" data-mode="photo" role="radio">Photo smartphone</button>
           <button type="button" data-mode="scan" role="radio">Scan à plat</button>
+          <button type="button" data-mode="photo" role="radio">Photo smartphone</button>
         </div>
-        <div class="field" id="fRealism"><div class="field-h"><label>Réalisme photo <small>(perspective, lumière, bruit)</small></label><output data-o="realism" data-u="%"></output></div><input type="range" data-k="realism" min="0" max="100" step="1"></div>
+        <p class="muted small" style="margin:8px 0 0">Le scan est le rendu le plus crédible. La photo ajoute perspective, lumière et bureau.</p>
+        <div class="field" id="fRealism"><div class="field-h"><label>Réalisme <small>(défauts de prise de vue ou de scanner)</small></label><output data-o="realism" data-u="%"></output></div><input type="range" data-k="realism" min="0" max="100" step="1"></div>
+        <div class="field" id="fLid"><div class="field-h"><label for="lid">Fond du scanner</label></div>
+          <select id="lid" data-k="lid"><option value="white">Capot blanc</option><option value="black">Capot noir</option></select>
+        </div>
         <div class="field" id="fDesk"><div class="field-h"><label for="desk">Surface</label></div>
           <select id="desk" data-k="desk"><option value="wood">Bureau en bois</option><option value="white">Bureau blanc</option><option value="dark">Bureau sombre</option></select>
         </div>

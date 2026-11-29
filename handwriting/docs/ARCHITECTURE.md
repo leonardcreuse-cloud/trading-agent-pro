@@ -151,7 +151,24 @@ Objectif : une image qui passe pour une **photo de smartphone**, pas pour une fe
 7. **Bords de la feuille** : coins arrondis, **tranche** claire ou sombre selon que le bord fait face à la lampe, ombre de contact.
 8. **Traitement « smartphone »** : **clarté locale** (HDR) à l'échelle de quelques mm, **profondeur de champ** réelle (le flou dépend de la profondeur 1/w de chaque pixel), **bruit** de luminance + **chroma** basse fréquence (plus fort dans les ombres), **recompression JPEG** réelle.
 
-Bureaux : bois (lames de largeur irrégulière, grain fin), blanc, sombre. Option « scan à plat » : même moteur sans caméra.
+Bureaux : bois (lames de largeur irrégulière, grain fin), blanc, sombre.
+
+### 5 bis. Scan à plat — le rendu par défaut
+
+Demande : « photo de téléphone sur un bureau **ou** scan, vois ce qui fait le plus réel ». Les deux ont été rendus côte à côte, avec la même graine, puis comparés à 100 %.
+
+**Verdict : le scan est plus crédible.** Il évite les deux choses que le modèle simule le moins bien (éclairage 3D, bureau), et un document scanné est précisément ce qu'on reçoit en pratique. La photo reste disponible quand on veut explicitement une prise de vue.
+
+Le « scan » n'est pas la page plate parfaite d'avant (qui ressemblait à un PDF, pas à un scan). C'est un **simulateur de scanner** :
+
+* feuille **légèrement de travers** sur la vitre (≈ ±0,35°) avec liseré de **fond de capot** (blanc ou noir) ;
+* **ombre de la tranche** côté opposé à la lampe, bord de la feuille quasi fondu dans le capot blanc ;
+* **zone mal plaquée** près d'un bord (assombrie), léger dégradé de lampe, légère dominante froide ;
+* **bandes horizontales** et **traînées verticales** du capteur, **poussières** et parfois un **poil** sur la vitre ;
+* **accentuation** (halo autour des traits), bruit fin, **compression JPEG** réelle ;
+* le curseur « Réalisme » règle l'ensemble des défauts.
+
+Essai abandonné : des **objets flous en bord de cadre** (livre, tasse, stylo) pour donner du contexte au bureau de la photo. Même avec des tons neutres et un flou large, ils ressemblaient à un défaut de rendu (bande bleue, tache brune) ; désactivés par défaut (`clutter`).
 
 Tout est reproductible (graine) et piloté par un curseur de **réalisme photo** (0 = scan, 100 = prise de vue marquée) ; « Plis & traces » règle la présence des plis.
 
@@ -217,6 +234,14 @@ Méthode : chaque itération = rendu → inspection visuelle (planches de glyphe
 | 26 | Éclairage = un seul dégradé lisse | un seul terme | + ombre de bord de téléphone (pénombre large), reflet allongé, teinte chaud/froid, clarté locale |
 | 27 | Bords de feuille = traits parfaits | aucune épaisseur | coins arrondis, tranche éclairée/sombre, ombre de contact |
 | 28 | Bruit trop « blanc » | luminance seule | + bruit de chroma basse fréquence, plus fort dans les ombres |
+
+**Quatrième passe — « le fond de la feuille : photo sur bureau ou scan ? »** :
+
+| # | Constat | Cause | Correction |
+|---|---|---|---|
+| 29 | L'ancien « scan à plat » ne ressemblait pas à un scan | page parfaite + un peu de bruit | vrai simulateur de scanner (§5 bis) |
+| 30 | Photo : bande bleu marine, puis tache brune en haut du cadre | objets flous de bord de cadre trop contrastés | assagis (tons neutres, flou large), puis **désactivés** : trop souvent pris pour des défauts |
+| 31 | Choix du rendu par défaut | — | **scan** : plus crédible à 100 % ; photo conservée en option |
 
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 

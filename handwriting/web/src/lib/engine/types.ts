@@ -1,0 +1,119 @@
+import type { Canvas } from '@napi-rs/canvas';
+
+/** Surface typée du moteur (JavaScript historique, non modifié). Seules les parties utilisées côté serveur sont décrites. */
+
+export interface StyleParams {
+  size?: number;
+  slantOffset?: number;
+  wordSpacing?: number;
+  density?: number;
+  irregularity?: number;
+  pressure?: number;
+  penWidth?: number;
+}
+
+/** Style résolu (paramètres numériques du moteur). Opaque pour l'application. */
+export type ResolvedStyle = { readonly id: string } & Record<string, unknown>;
+
+export interface StyleDef {
+  id: string;
+  name: string;
+  sub: string;
+}
+
+export interface PaperDef {
+  id: string;
+  name: string;
+  short: string;
+  [k: string]: unknown;
+}
+
+export type ParagraphMode = 'both' | 'indent' | 'skip' | 'none';
+
+export interface LayoutConfig {
+  paper: PaperDef;
+  S: ResolvedStyle;
+  seed: string;
+  paragraphMode: ParagraphMode;
+  keepBreaks: boolean;
+  markdown: boolean;
+  detectTitles: boolean;
+  underlineTitles: boolean;
+  titleAlign: 'left' | 'center';
+  pages: 'auto' | number;
+  pageNumbers: boolean;
+  header: Record<string, string>;
+  /** Active les annotations en ligne (==surligné==, ++souligné++, ~~barré~~, {{entouré}}, [[encadré]]). Désactivé par défaut. */
+  marks?: boolean;
+  cache?: Map<unknown, unknown>;
+}
+
+export interface LayoutDoc {
+  pages: unknown[];
+  paper: PaperDef;
+  S: ResolvedStyle;
+  integrity: { ok: boolean; expected: number; got: number; firstDiff?: unknown };
+}
+
+export type InkColor = 'bleu' | 'noir' | 'rouge';
+
+export interface RenderOptions {
+  pxPerMm: number;
+  inkColor: InkColor;
+  seed: string;
+  age: number;
+  mode: 'scan' | 'photo';
+  strength: number;
+  desk: 'wood' | 'white' | 'dark';
+  lid: 'white' | 'black';
+  showThrough: number;
+  manip: number;
+}
+
+export interface PdfPageInput {
+  jpeg: Uint8Array;
+  w: number;
+  h: number;
+  wPt: number;
+  hPt: number;
+  imgW?: number;
+  imgH?: number;
+  x?: number;
+  y?: number;
+  bg?: [number, number, number];
+}
+
+export interface GlyphSetValidation {
+  ok: boolean;
+  errors: string[];
+  set: Record<string, unknown>;
+  stats: { chars?: number; points?: number; bytes?: number };
+}
+
+export interface ImageDataLike {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
+
+export interface Engine {
+  styles: {
+    STYLES: StyleDef[];
+    USER_DEFAULTS: Required<StyleParams>;
+    resolve(styleId: string, user?: StyleParams): ResolvedStyle;
+    customStyle(glyphSet: Record<string, unknown>, user: StyleParams | undefined, meta: { id: string; penWidthMm?: number }): ResolvedStyle;
+  };
+  papers: { PAPERS: Record<string, PaperDef> };
+  layout: { buildDocument(text: string, cfg: LayoutConfig): LayoutDoc };
+  render: { renderPage(doc: LayoutDoc, pageIdx: number, o: RenderOptions): Promise<Canvas> };
+  pdf: {
+    buildPdf(pages: PdfPageInput[], info?: { title?: string }): Uint8Array;
+    buildZip(files: { name: string; data: Uint8Array }[]): Uint8Array;
+    pngWithDpi(png: Uint8Array, dpi: number): Uint8Array;
+  };
+  capture: {
+    analyze(img: ImageDataLike, opts?: Record<string, unknown>): Record<string, unknown> & { ok: boolean };
+    validateGlyphSet(input: unknown): GlyphSetValidation;
+  };
+  glyphs: { supports(ch: string): boolean };
+}

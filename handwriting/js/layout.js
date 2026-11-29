@@ -27,9 +27,105 @@
       .replace(/`([^`]+)`/g, '$1');
   }
 
+  // ---------------------------------------------------------------- annotations (OPT-IN : cfg.marks)
+  //   ==surligné==   ==pink:surligné rose==   ++souligné++   ++double:…++   ++wavy:…++   ~~barré~~   {{entouré}}   [[encadré]]
+  // Un délimiteur est « accolé » au texte (comme l'emphase Markdown) : « a == b », « c++ », « ==== » restent du texte littéral.
+  // Une paire doit tenir sur UNE ligne source ; un délimiteur sans pair reste littéral (le texte n'est jamais altéré).
+  const MARK_DEFS = [
+    { type: 'hl', open: '==', close: '==', args: { yellow: 'yellow', jaune: 'yellow', pink: 'pink', rose: 'pink', green: 'green', vert: 'green', blue: 'blue', bleu: 'blue', orange: 'orange' } },
+    { type: 'ul', open: '++', close: '++', args: { double: 'double', wavy: 'wavy', ondule: 'wavy', 'ondulé': 'wavy' } },
+    { type: 'st', open: '~~', close: '~~', args: {} },
+    { type: 'ci', open: '{{', close: '}}', args: {} },
+    { type: 'bx', open: '[[', close: ']]', args: {} },
+  ];
+  const isWs = (c) => c === undefined || /\s/.test(c);
+  const WORD_CH = /[\p{L}\p{N}]/u;
+
+  /** @returns { text: ligne sans marqueurs, spans: [{ s, e, type, arg }] } (s/e = décalages dans `text`) */
+  function parseMarks(line) {
+    const n = line.length;
+    const cands = [];
+    for (let i = 0; i + 1 < n; i++) {
+      const c = line[i];
+      for (const d of MARK_DEFS) {
+        if (c !== d.open[0] && c !== d.close[0]) continue;
+        const two = c + line[i + 1];
+        if (two !== d.open && two !== d.close) continue;
+        let run = 2;
+        while (line[i + run] === c) run++;
+        if (run !== 2 || line[i - 1] === c) { i += run - 1; break; }                 // suite de 3+ : littéral
+        // « accolé » au texte ET en bordure de mot : x==y et z==w (comparaisons collées) ne forment pas un surlignage
+        cands.push({
+          i, d,
+          canOpen: two === d.open && i + 2 < n && !isWs(line[i + 2]) && (i === 0 || !WORD_CH.test(line[i - 1])),
+          canClose: two === d.close && i > 0 && !isWs(line[i - 1]) && (i + 2 >= n || !WORD_CH.test(line[i + 2])),
+        });
+        i += 1;
+        break;
+      }
+    }
+    if (!cands.length) return { text: line, spans: [] };
+    const stack = [], pairs = [];
+    for (const c of cands) {
+      if (c.canClose) {
+        let k = stack.length - 1;
+        while (k >= 0 && stack[k].d !== c.d) k--;
+        if (k >= 0) {
+          const o = stack[k];
+          stack.length = k;                                                          // les ouvrants au-dessus restent littéraux
+          if (c.i > o.i + 2) { pairs.push({ o, c }); continue; }
+        }
+      }
+      if (c.canOpen) stack.push(c);
+    }
+    if (!pairs.length) return { text: line, spans: [] };
+    const removed = new Uint8Array(n);
+    const info = pairs.map(({ o, c }) => {
+      let arg, argLen = 0;
+      if (Object.keys(o.d.args).length) {
+        const am = /^([A-Za-zÀ-ÿ]{2,8}):(?=\S)/.exec(line.slice(o.i + 2, c.i));
+        if (am && Object.prototype.hasOwnProperty.call(o.d.args, am[1].toLowerCase())) { arg = o.d.args[am[1].toLowerCase()]; argLen = am[0].length; }
+      }
+      removed[o.i] = removed[o.i + 1] = removed[c.i] = removed[c.i + 1] = 1;
+      for (let k = 0; k < argLen; k++) removed[o.i + 2 + k] = 1;
+      return { o, c, arg, argLen };
+    });
+    const kept = new Int32Array(n + 1);
+    let text = '';
+    for (let i = 0; i < n; i++) { kept[i] = text.length; if (!removed[i]) text += line[i]; }
+    kept[n] = text.length;
+    const spans = info.map(({ o, c, arg, argLen }) => ({ s: kept[o.i + 2 + argLen], e: kept[c.i], type: o.d.type, arg }))
+      .filter((sp) => sp.e > sp.s)
+      .sort((a, b) => a.s - b.s || b.e - a.e);
+    return { text, spans };
+  }
+
+  /** Spans d'une sous-chaîne [a, a+len) d'une ligne : décalés et rognés (objets neufs, identité propre à l'unité). */
+  function subSpans(spans, a, len) {
+    if (!spans || !spans.length) return undefined;
+    const out = [];
+    for (const sp of spans) if (sp.s < a + len && sp.e > a) out.push({ s: Math.max(sp.s, a) - a, e: Math.min(sp.e, a + len) - a, type: sp.type, arg: sp.arg });
+    return out.length ? out : undefined;
+  }
+  const shiftSpans = (spans, d) => (spans ? spans.map((sp) => ({ s: sp.s + d, e: sp.e + d, type: sp.type, arg: sp.arg })) : []);
+
   /** Découpe le texte en unités : { kind:'p'|'h'|'li'|'gap', text, level, marker, paraStart } */
   function parseUnits(text, opt) {
-    const lines = String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+    let lines = String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+    // Annotations (opt.marks) : le Markdown éventuel puis les marqueurs sont retirés AVANT toute heuristique, qui voit donc le
+    // texte nu. Sans `marks`, ce bloc n'est pas exécuté et le chemin d'origine est inchangé.
+    let spansOf = null, headOf = null;
+    if (opt.marks) {
+      spansOf = []; headOf = [];
+      lines = lines.map((raw, i) => {
+        let t = raw, lvl = 0, mh = null;
+        if (opt.markdown && (mh = MD_HEAD.exec(raw))) { t = mdStrip(mh[2]); lvl = mh[1].length; }
+        else if (opt.markdown) t = mdStrip(raw);
+        const pm = parseMarks(t);
+        spansOf[i] = pm.spans; headOf[i] = lvl;
+        return pm.text;
+      });
+    }
     const units = [];
     let paraStart = true;
     const isBlank = (l) => l === undefined || /^\s*$/.test(l);
@@ -41,17 +137,25 @@
         paraStart = true;
         continue;
       }
+      // spans d'une sous-chaîne de la ligne (annotations) ; l'ajout est conditionnel : sans `marks`, les unités sont identiques
+      const withSp = (u, a, len) => { const x = spansOf ? subSpans(spansOf[i], a, len) : undefined; if (x) u.spans = x; return u; };
       let m;
-      if (opt.markdown && (m = MD_HEAD.exec(line))) {
+      if (opt.marks && headOf[i]) {
+        units.push(withSp({ kind: 'h', text: line, level: headOf[i], paraStart: true }, 0, line.length));
+        paraStart = true;
+        continue;
+      }
+      if (!opt.marks && opt.markdown && (m = MD_HEAD.exec(line))) {
         units.push({ kind: 'h', text: mdStrip(m[2]), level: m[1].length, paraStart: true });
         paraStart = true;
         continue;
       }
-      if (opt.markdown) line = mdStrip(line);
+      if (opt.markdown && !opt.marks) line = mdStrip(line);
+      const lead0 = line.length - line.trimStart().length;
       // « 1. Introduction » isolé entre deux blancs = titre de section (et non un élément de liste)
       const tl = line.trim();
       if (opt.detectTitles !== false && isBlank(lines[i - 1]) && isBlank(lines[i + 1]) && NUM_TITLE.test(tl) && tl.length <= 70 && tl.split(/\s+/).length <= 10 && !/[.,;…!?]$/.test(tl)) {
-        units.push({ kind: 'h', text: tl, level: 2, paraStart: true });
+        units.push(withSp({ kind: 'h', text: tl, level: 2, paraStart: true }, lead0, tl.length));
         paraStart = true;
         continue;
       }
@@ -59,13 +163,13 @@
       const bm = BULLET_RE.exec(line);
       if (bm) {
         const level = Math.min(3, Math.floor(bm[1].length / 2));
-        units.push({ kind: 'li', marker: level === 0 ? '\u2022' : '\u2013', markerDeco: true, text: bm[3], level, paraStart: true });
+        units.push(withSp({ kind: 'li', marker: level === 0 ? '\u2022' : '\u2013', markerDeco: true, text: bm[3], level, paraStart: true }, line.length - bm[3].length, bm[3].length));
         paraStart = false;
         continue;
       }
       const lm = LIST_RE.exec(line);
       if (lm) {
-        units.push({ kind: 'li', marker: lm[2], text: lm[3], level: Math.min(3, Math.floor(lm[1].length / 2)), paraStart: true });
+        units.push(withSp({ kind: 'li', marker: lm[2], text: lm[3], level: Math.min(3, Math.floor(lm[1].length / 2)), paraStart: true }, line.length - lm[3].length, lm[3].length));
         paraStart = false;
         continue;
       }
@@ -91,20 +195,23 @@
       const isCell = chainLen >= 3 && !(chainFirst && words.length >= 2);
       const looksTitle = isBlank(lines[i + 1]) && prevOk && !isCell && !/ = /.test(trimmed) && trimmed.length <= 60 && words.length <= 10 && noEnd && /^[A-ZÀ-Ý0-9«"]/.test(trimmed);
       if (opt.detectTitles !== false && (looksTitle || (isUpper && !isCell))) {
-        units.push({ kind: 'h', text: trimmed, level: 2, paraStart: true });
+        units.push(withSp({ kind: 'h', text: trimmed, level: 2, paraStart: true }, lead0, trimmed.length));
         paraStart = true;
         continue;
       }
       const lead = /^ */.exec(line)[0].length;
-      units.push({ kind: 'p', text: trimmed, level: lead >= 4 ? Math.min(3, Math.floor(lead / 4)) : 0, paraStart });
+      units.push(withSp({ kind: 'p', text: trimmed, level: lead >= 4 ? Math.min(3, Math.floor(lead / 4)) : 0, paraStart }, lead0, trimmed.length));
       paraStart = false;
     }
     if (!opt.keepBreaks) { // reflow : fusionne les lignes consécutives d'un même paragraphe
       const out = [];
       for (const u of units) {
         const p = out[out.length - 1];
-        if (u.kind === 'p' && p && p.kind === 'p' && !u.paraStart) p.text += ' ' + u.text;
-        else out.push(Object.assign({}, u));
+        if (u.kind === 'p' && p && p.kind === 'p' && !u.paraStart) {
+          const off = p.text.length + 1;
+          p.text += ' ' + u.text;
+          if (u.spans) p.spans = (p.spans || []).concat(shiftSpans(u.spans, off));
+        } else out.push(Object.assign({}, u));
       }
       return out;
     }
@@ -116,9 +223,10 @@
     const t = String(text).replace(/\r\n?/g, '\n').split('\n').map((l) => {
       if (opt.markdown) {
         const m = MD_HEAD.exec(l);
-        if (m) return mdStrip(m[2]);                      // titre Markdown : le texte du titre reste intact
+        if (m) return opt.marks ? parseMarks(mdStrip(m[2])).text : mdStrip(m[2]);   // titre Markdown : le texte du titre reste intact
         l = mdStrip(l);
       }
+      if (opt.marks) l = parseMarks(l).text;
       return l.replace(/^(\s*)[*+]\s+(?=\S)/, '$1');      // puce « * » / « + » : marqueur de liste, pas un mot
     }).join('\n');
     return t.split(/[\s\u00A0\u202F]+/).filter(Boolean);
@@ -126,26 +234,46 @@
 
   // ---------------------------------------------------------------- atomes & grappes
   /** Transforme le texte d'une unité en grappes insécables d'atomes (mots synthétisés). */
-  function makeClusters(textStr, ctx) {
-    const pieces = textStr.split(WS_SPLIT).filter(Boolean);
-    const groups = []; // [{toks:[{t, how}]}] : un groupe = suite insécable de tokens, chacun conservé tel quel
+  function makeClusters(textStr, ctx, spans) {
+    // morceaux = suites maximales de non-blancs (équivalent à split(WS_SPLIT) sans vides), avec leur décalage dans le texte
+    const pieces = [];
+    const re = /[^ \t\f\v\r]+/g;
+    for (let mm; (mm = re.exec(textStr));) pieces.push({ t: mm[0], off: mm.index });
+    // annotations qui recouvrent un jeton (même objet pour tous les jetons d'une même annotation : sert à regrouper en passages)
+    const marksOf = (off, len) => {
+      if (!spans) return undefined;
+      const r = spans.filter((sp) => sp.s < off + len && sp.e > off);
+      return r.length ? r : undefined;
+    };
+    const groups = []; // [{toks:[{t, how, marks}]}] : un groupe = suite insécable de tokens, chacun conservé tel quel
     let pendingOpen = [];
-    for (const pc of pieces) {
-      if (OPEN_PUNCT.test(pc)) { pendingOpen.push(pc); continue; }
+    for (const { t: pc, off } of pieces) {
+      if (OPEN_PUNCT.test(pc)) { pendingOpen.push({ t: pc, off, marks: marksOf(off, pc.length) }); continue; }
       const prev = groups[groups.length - 1];
-      if (CLOSE_PUNCT.test(pc) && prev && !pendingOpen.length) { prev.toks.push({ t: pc, how: 'glue' }); continue; }
+      if (CLOSE_PUNCT.test(pc) && prev && !pendingOpen.length) { prev.toks.push({ t: pc, how: 'glue', off, marks: marksOf(off, pc.length) }); continue; }
       const g = { toks: [] };
-      pendingOpen.forEach((o, i) => g.toks.push({ t: o, how: i === 0 ? 'first' : 'glue' }));
+      pendingOpen.forEach((o, i) => g.toks.push({ t: o.t, off: o.off, how: i === 0 ? 'first' : 'glue', marks: o.marks }));
+      let cur = off;
       pc.split(/[\u00A0\u202F]+/).filter(Boolean).forEach((sub, i) => {
-        g.toks.push({ t: sub, how: i > 0 ? 'nb' : pendingOpen.length ? 'glue' : 'first' });
+        const at = textStr.indexOf(sub, cur);
+        cur = at + sub.length;
+        g.toks.push({ t: sub, off: at, how: i > 0 ? 'nb' : pendingOpen.length ? 'glue' : 'first', marks: marksOf(at, sub.length) });
       });
       pendingOpen = [];
       groups.push(g);
     }
-    if (pendingOpen.length) groups.push({ toks: pendingOpen.map((o, i) => ({ t: o, how: i === 0 ? 'first' : 'glue' })) });
+    if (pendingOpen.length) groups.push({ toks: pendingOpen.map((o, i) => ({ t: o.t, off: o.off, how: i === 0 ? 'first' : 'glue', marks: o.marks })) });
     return groups.map((g) => {
       const atoms = [];
-      for (const tk of g.toks) for (const a of ctx.makeAtoms(tk.t, tk.how)) atoms.push(a);
+      for (const tk of g.toks) {
+        let o = tk.off;                                   // un jeton long peut être coupé en atomes consécutifs : on suit le décalage
+        for (const a of ctx.makeAtoms(tk.t, tk.how)) {
+          const m = tk.marks && tk.marks.filter((sp) => sp.s < o + a.tok.length && sp.e > o);
+          if (m && m.length) { a.marks = m; a.mo = o; }
+          o += a.tok.length;
+          atoms.push(a);
+        }
+      }
       return { atoms };
     });
   }
@@ -199,11 +327,11 @@
     };
 
     // 1) parse + atomes
-    const opt = { markdown: !!cfg.markdown, keepBreaks: cfg.keepBreaks !== false, detectTitles: cfg.detectTitles };
+    const opt = { markdown: !!cfg.markdown, keepBreaks: cfg.keepBreaks !== false, detectTitles: cfg.detectTitles, marks: !!cfg.marks };
     const units = parseUnits(text, opt);
     for (const u of units) {
       if (u.kind === 'gap') continue;
-      u.clusters = makeClusters(u.text, ctx);
+      u.clusters = makeClusters(u.text, ctx, u.spans);
       if (u.kind === 'li') {
         const mk = ctx.makeAtoms(u.marker, 'first');
         if (u.markerDeco) mk.forEach((a) => { a.deco = true; });
@@ -375,7 +503,7 @@
     const pagesOut = [];
     const fr = rng.fork('fin');
     for (const pg of res.pages) {
-      const items = [], decor = [];
+      const items = [], decor = [], hl = [];
       const pr = fr.fork('p' + pg.index);
       const bias = P.free ? pr.tgauss() * 0.7 : pr.tgauss() * 0.12; // dérive de pente de la page (deg)
       pg.lines.forEach((ln, li) => {
@@ -404,6 +532,41 @@
           const uw = synth.synthUnderline(W, wU, pg.index + '_' + li);
           decor.push({ word: uw, tok: '', x: x0 + firstX * ca, y: yB - firstX * sa, ang: a, sc: ln.sc, penMul: 1.0, decor: 1 });
         }
+        // annotations : un passage = suite d'éléments consécutifs de la ligne recouverts par la MÊME annotation
+        if (cfg.marks) {
+          const runs = new Map();
+          ln.items.forEach((it, k) => {
+            if (it.atom.deco || !it.atom.marks) return;
+            for (const sp of it.atom.marks) {
+              const r = runs.get(sp);
+              if (!r) runs.set(sp, { sp, i0: k, i1: k });
+              else if (k > r.i1) r.i1 = k;
+            }
+          });
+          for (const r of runs.values()) {
+            const it0 = ln.items[r.i0], it1 = ln.items[r.i1];
+            // L'unité de mesure est l'atome (mot + ponctuation collée). Surligneur, souligné et barré s'arrêtent exactement au marquage :
+            // « ==mot==, » ne surligne pas la virgule. On rogne au prorata de la largeur nominale des caractères situés hors du marquage
+            // (début : « (==mot==) »). Cadre et cercle, eux, gardent l'atome entier : un point ou une virgule collés tombent dans leur
+            // marge, au lieu d'être coupés par le trait.
+            const trims = r.sp.type === 'hl' || r.sp.type === 'ul' || r.sp.type === 'st';
+            const a0 = it0.atom, a1 = it1.atom;
+            const share = (a, from, to) => {                       // part de la largeur de l'atome occupée par tok[from, to)
+              if (to <= from) return 0;
+              const whole = synth.nominalWidth(W, a.tok);
+              return whole > 0 ? Math.min(0.4, synth.nominalWidth(W, a.tok.slice(from, to)) / whole) : 0;
+            };
+            const lead = !trims || a0.mo === undefined ? 0 : share(a0, 0, Math.min(a0.tok.length - 1, r.sp.s - a0.mo));
+            const outAfter = !trims || a1.mo === undefined ? 0 : a1.mo + a1.tok.length - r.sp.e;      // caractères de l'atome situés après la fin du marquage
+            const tail = outAfter > 0 ? share(a1, Math.max(1, a1.tok.length - outAfter), a1.tok.length) : 0;
+            const dx0 = it0.dx + lead * a0.word.w * it0.sc;
+            const dx1 = it1.dx + (1 - tail) * a1.word.w * it1.sc, sc = it0.sc;
+            const t0 = dx0 / total;
+            const xs = x0 + dx0 * ca, ys = yB - dx0 * sa - bow * 4 * t0 * (1 - t0);
+            if (r.sp.type === 'hl') hl.push({ color: r.sp.arg || 'yellow', x: xs, y: ys, w: dx1 - dx0, ang: a, xh: sc });
+            else decor.push({ word: synth.synthMark(W, r.sp.type, r.sp.arg, (dx1 - dx0) / sc, pg.index + '_' + li + '_' + r.i0), tok: '', x: xs, y: ys, ang: a, sc, penMul: 1, decor: 1 });
+          }
+        }
       });
       // numéro de page
       if (cfg.pageNumbers) {
@@ -428,7 +591,9 @@
           }
         }
       }
-      pagesOut.push({ index: pg.index, items, decor, lineCount: pg.lines.length });
+      const pageOut = { index: pg.index, items, decor, lineCount: pg.lines.length };
+      if (hl.length) pageOut.hl = hl;                       // bandes de surlignage (absent sans annotation)
+      pagesOut.push(pageOut);
     }
 
     // 6) intégrité : texte reconstruit à partir des mots PLACÉS vs texte source
@@ -452,6 +617,6 @@
     };
   }
 
-  HW.layout = { buildDocument, parseUnits, expectedTokens, mdStrip };
+  HW.layout = { buildDocument, parseUnits, expectedTokens, mdStrip, parseMarks };
   if (typeof module !== 'undefined' && module.exports) module.exports = HW.layout;
 })(typeof window !== 'undefined' ? window : globalThis);

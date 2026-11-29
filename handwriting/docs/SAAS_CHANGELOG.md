@@ -57,3 +57,33 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - Limites : Postgres nu + imitation de Supabase ; GoTrue (e-mails, sessions) et le vrai Storage ne sont pas testés ici (jalon J5).
   STARTER annonce 10 styles alors que le moteur en a 6 : un test `it.fails` le signale et échouera dès que J3 livrera les styles.
 
+## 2026-11-29 · J3 (1/3) — annotations : surligneurs, soulignés, barrés, entourés, encadrés
+
+- Ajouts : `js/marker.js` (surligneur multiplicatif), `synth.synthMark` (traits à main levée), analyseur `layout.parseMarks`, option
+  `marks` de `buildDocument` (**désactivée par défaut**), `tests/marks.test.js` (13 tests), cas golden web `marks150`
+  (texte annoté, mêmes réglages que les autres), cas `marks150` ajouté à la route d'auto-test et à la fumée HTTP. Syntaxe et règles :
+  `docs/SAAS.md` §5bis.
+- **Non-régression** : empreintes golden `scan150` et `photo150` **inchangées** après tous les ajouts (le nouveau chemin de rendu
+  n'existe que si une page porte des bandes de surlignage) ; sans l'option `marks`, une page est strictement identique (test dédié) ;
+  moteur 53/53 tests, `tsc` + ESLint propres, Vitest web 19 verts (+1 échec attendu : les 10 styles de STARTER).
+- Vérifié : 500 documents aléatoires × papiers × styles × Markdown × sauts de ligne gardent l'intégrité du texte avec annotations ;
+  3 000 chaînes hostiles passent l'analyseur sans exception ; bandes et traits placés exactement sur les mots annotés.
+- **Méthode — mutation** : 34 défauts introduits volontairement (garde-fous de l'analyseur, positions, couleurs, mode de fusion,
+  rognage…), chacun doit faire échouer un test. Premier passage : **5 survivants sur 20** — chaque garde-fou de l'analyseur
+  (bordure de mot à l'ouverture, délimiteur accolé à l'ouverture/fermeture, suite de 3+, paire vide) était masqué par un autre ;
+  cas ajoutés pour que chacun soit nécessaire à lui seul. Deuxième série : 2 survivants sur 34 (largeur du *dernier* caractère
+  confondue avec celle du *premier*, ponctuation séparée par une espace) → cas ajoutés ; une marge de cadre non bornée → borne ajoutée.
+  Résultat final : 34/34 détectés.
+- Défauts trouvés à l'œil sur les rendus et corrigés : cadre qui coupait les hampes (`d`, `f`), cercle trop serré, double soulignement
+  trop serré, point final englobé par un cadre alors que l'utilisateur l'avait écrit dehors. Ce dernier a demandé un arbitrage :
+  réduire la marge faisait passer le trait **sur** le point (illisible) ; décision = surligneur/souligné/barré rognés exactement au
+  marquage, cadre/cercle gardent le mot et sa ponctuation (qui tombe dans leur marge).
+- Corrections d'intégration (défauts des jalons J1/J2, jamais détectés car le workflow GitHub n'a jamais tourné) :
+  1. **L'adaptateur du moteur n'avait jamais été commité** : le motif `engine/` du `.gitignore` de `web/` (destiné à la copie générée
+     `web/engine/`) ignorait aussi `web/src/lib/engine/`. Les commits J1/J2 poussés sur GitHub ne compilaient donc pas (imports de
+     `@/lib/engine` introuvables). Découvert par un refus de `git add` ; motif ancré (`/engine/`) et fichiers ajoutés. Vérifié par un
+     **clone propre** de la branche (installation, typage, tests, build) — voir plus bas.
+  2. `node --test tests/` échoue sur Node 22 (le dossier est traité comme un module) → motif `"tests/*.test.js"` ; et la découverte
+     automatique des tests ramassait les `.ts` de `web/` → script `npm test` du moteur rendu explicite.
+- Limites : aucune barre d'outils d'annotation tant que l'interface n'existe pas (jalon J4) ; les marqueurs sont du texte à saisir.
+

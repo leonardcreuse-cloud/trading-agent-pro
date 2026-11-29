@@ -36,6 +36,20 @@
     return mask;
   }
 
+  /** Multiplie une couche RGB (surligneur) sur le papier ; le grain simule l'encre qui prend inégalement dans les fibres. */
+  function multiplyLayer(paperCtx, layerCtx, W, H, rng) {
+    const pi = paperCtx.getImageData(0, 0, W, H), pd = pi.data, ld = layerCtx.getImageData(0, 0, W, H).data;
+    let h = (rng.int(2147483647) | 1) >>> 0;
+    for (let i = 0; i < pd.length; i += 4) {
+      const lr = ld[i], lg = ld[i + 1], lb = ld[i + 2];
+      if (lr > 253 && lg > 253 && lb > 253) continue;
+      h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+      const g = 1 - 0.05 * ((h & 1023) / 1023);
+      pd[i] *= (lr / 255) * g; pd[i + 1] *= (lg / 255) * g; pd[i + 2] *= (lb / 255) * g;
+    }
+    paperCtx.putImageData(pi, 0, 0);
+  }
+
   /** Traces de manipulation : plis, frottements, poussières. `amount` ∈ [0,1]. */
   function traces(ctx, W, H, k, rng, amount, noFolds) {
     if (amount <= 0.01) return;
@@ -122,6 +136,15 @@
     ink.drawItems(ictx, pg.items.concat(pg.decor), env);
     if (Y) await Y();
 
+    // surligneurs : posés sur le papier AVANT l'encre (la multiplication est commutative ; le stylo reste lisible par-dessus)
+    if (pg.hl && pg.hl.length && HW.marker) {
+      const hcv = paper.makeCanvas(W, H), hctx = hcv.getContext('2d', { willReadFrequently: true });
+      hctx.fillStyle = '#fff'; hctx.fillRect(0, 0, W, H);
+      HW.marker.drawHighlights(hctx, pg.hl, { pxPerMm: k, rng: prng.makeRng(seed + '/hl/' + pageIdx) });
+      multiplyLayer(pctx, hctx, W, H, prng.makeRng(seed + '/hlg/' + pageIdx));
+      hcv.width = 0;
+      if (Y) await Y();
+    }
     const tint = (ink.INKS[o.inkColor] || ink.INKS.bleu).tint;
     const wantMask = true;
     const mask = composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx), wantMask);

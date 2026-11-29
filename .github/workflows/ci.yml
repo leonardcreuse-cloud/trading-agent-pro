@@ -26,8 +26,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # tests/ uniquement : tools/sandbox-test.js demande un navigateur (Playwright), exécuté à part en local
-      - run: node --test tests/
+      # Motif de fichiers explicite : `node --test tests/` (dossier) est pris pour un module sous Node 22, et la découverte
+      # automatique ramasserait les tests Vitest de web/ (Node sait lire le TypeScript). tools/sandbox-test.js demande un
+      # navigateur (Playwright) : exécuté à part en local.
+      - run: node --test "tests/*.test.js"
 
   web:
     name: Web (types, lint, tests, SQL, build, fumée)

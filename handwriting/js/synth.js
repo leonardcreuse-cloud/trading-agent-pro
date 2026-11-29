@@ -322,6 +322,69 @@
     return { text: '', w: widthUnits, strokes: [{ pts, cont: false, dot: false, late: false, dotR: 1, press: S.pressure }], fallbacks: [], nChars: 0, underline: true };
   }
 
-  HW.synth = { createWriter, synthWord, nominalWidth, synthUnderline, densify };
+  /**
+   * Annotation à main levée d'un passage (unités de x-height, ligne de base y = 0, y vers le haut). Même format qu'un mot :
+   * elle est tracée par ink.drawItems avec le stylo de la page.
+   *   ul : souligné (arg 'double' | 'wavy')   st : barré   ci : entouré (boucle qui ne se referme jamais exactement)   bx : encadré
+   */
+  function synthMark(W, type, arg, widthUnits, key) {
+    const R = W.rng.fork('mk' + type + '_' + key);
+    const S = W.S, J = S.jitter;
+    const strokes = [];
+    const wob = (amp) => R.tgauss() * amp * J;
+    const add = (ctrl, smooth) => {
+      const dense = densify(ctrl, smooth == null ? 1 : smooth);
+      const pts = new Float32Array(dense.length * 3);
+      dense.forEach((q, i) => { pts[i * 3] = q[0]; pts[i * 3 + 1] = q[1]; pts[i * 3 + 2] = q[2]; });
+      strokes.push({ pts, cont: false, dot: false, late: false, dotR: 1, press: S.pressure });
+    };
+    const line = (x0, x1, y0, slope, amp) => {
+      const n = Math.max(3, Math.round((x1 - x0) / 1.2)), c = [];
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + (x1 - x0) * (i / n);
+        c.push([x, y0 + slope * (x - x0) + wob(amp), i === 0 ? 0.8 : i === n ? 0.7 : 1]);
+      }
+      return c;
+    };
+    const w = Math.max(0.5, widthUnits);
+    if (type === 'ul') {
+      const x0 = -R.range(0.05, 0.3), x1 = w + R.range(0.05, 0.4), slope = R.tgauss() * 0.004;
+      if (arg === 'wavy') {
+        const n = Math.max(6, Math.ceil((x1 - x0) / 0.38)), ph = R.range(0, 6.28), c = [];
+        for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * (i / n); c.push([x, -0.64 + 0.11 * Math.sin((2 * Math.PI * (x - x0)) / 1.25 + ph) + wob(0.012), i === 0 ? 0.8 : i === n ? 0.7 : 1]); }
+        add(c, 1);
+      } else if (arg === 'double') {
+        add(line(x0, x1, -0.5, slope, 0.03));
+        add(line(x0 + R.range(-0.2, 0.2), x1 + R.range(-0.25, 0.2), -1.0, slope * 0.8, 0.03));
+      } else add(line(x0, x1, -0.62, slope, 0.035));
+    } else if (type === 'st') {
+      const x0 = -R.range(0.0, 0.25), x1 = w + R.range(0.0, 0.3);
+      add(line(x0, x1, 0.44, R.tgauss() * 0.006 + 0.004, 0.03));
+    } else if (type === 'ci') {
+      // super-ellipse (plus « rectangulaire » pour un long passage), sens trigonométrique, un peu plus d'un tour
+      const cx = w / 2, cy = 0.62, rx = w / 2 + 0.75, ry = 1.42, p = 2 + Math.min(1.2, w / 18);
+      const th0 = Math.PI * (0.55 + R.range(-0.08, 0.08)), turn = 2 * Math.PI * (1.07 + R.range(0, 0.06));
+      const n = Math.max(14, Math.round(turn / 0.36)), drift = R.tgauss() * 0.05, ph = R.range(0, 6.28), c = [];
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, th = th0 + turn * u, co = Math.cos(th), si = Math.sin(th);
+        const k = 1 + drift * u + 0.03 * Math.sin(3 * th + ph) * J;
+        c.push([cx + rx * k * Math.sign(co) * Math.pow(Math.abs(co), 2 / p), cy + ry * k * Math.sign(si) * Math.pow(Math.abs(si), 2 / p), 0.78 + 0.22 * Math.sin(Math.PI * u)]);
+      }
+      add(c, 1);
+    } else if (type === 'bx') {
+      const xl = -0.5 + wob(0.05), xr = w + 0.5 + wob(0.05), yb = -1.05 + wob(0.05), yt = 2.3 + wob(0.06), c = [];
+      const side = (a, b, steps) => { for (let i = 1; i <= steps; i++) { const t = i / steps; c.push([a[0] + (b[0] - a[0]) * t + wob(0.025), a[1] + (b[1] - a[1]) * t + wob(0.025), 1]); } };
+      const ns = Math.max(2, Math.round(w / 1.4));
+      c.push([xl + 0.25, yt, 0.75]);
+      side([xl + 0.25, yt], [xr, yt + wob(0.04)], ns);
+      side([xr, yt], [xr + wob(0.04), yb], 3);
+      side([xr, yb], [xl, yb + wob(0.04)], ns);
+      side([xl, yb], [xl + wob(0.04), yt + 0.15], 3);                 // le trait dépasse son point de départ
+      add(c, 0.85);
+    }
+    return { text: '', w, strokes, fallbacks: [], nChars: 0, underline: true, mark: type };
+  }
+
+  HW.synth = { createWriter, synthWord, nominalWidth, synthUnderline, synthMark, densify };
   if (typeof module !== 'undefined' && module.exports) module.exports = HW.synth;
 })(typeof window !== 'undefined' ? window : globalThis);

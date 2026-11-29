@@ -16,7 +16,7 @@ const src = path.resolve(root, '..', 'js');
 const dst = path.join(root, 'engine');
 
 // Ordre de chargement = ordre de index.html (dépendances d'abord) ; les modules « Mon écriture » viennent ensuite.
-const FILES = ['prng', 'glyphs', 'styles', 'synth', 'ink', 'papers', 'layout', 'paper', 'photo', 'render', 'pdf', 'sheet', 'vectorize', 'capture'];
+const FILES = ['prng', 'glyphs', 'styles', 'synth', 'ink', 'marker', 'papers', 'layout', 'paper', 'photo', 'render', 'pdf', 'sheet', 'vectorize', 'capture'];
 
 if (!existsSync(src)) {
   if (existsSync(path.join(dst, 'manifest.json'))) {

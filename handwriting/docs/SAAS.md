@@ -108,6 +108,31 @@ que le test prétend détecter (lecture puis écriture au lieu d'un UPDATE atomi
 que le test échoue. Environnement : Postgres nu avec une imitation minimale de Supabase (`tests/db/prelude.sql` : rôles, `auth`,
 `storage`) ; le comportement de GoTrue et du vrai Storage sera vérifié au jalon J5.
 
+## 5bis. Annotations : surligneurs, soulignés, barrés, entourés, encadrés (moteur, jalon J3)
+
+Option **`marks`** de `layout.buildDocument` (désactivée par défaut : sans elle, le texte est traité exactement comme avant et les
+sorties sont identiques au pixel près — vérifié par les empreintes golden `scan150` / `photo150`).
+
+| Marquage | Effet |
+|---|---|
+| `==texte==` | surligneur jaune ; `==pink:…==` / `==green:…==` / `==blue:…==` / `==orange:…==` (alias `rose`, `vert`, `bleu`, `jaune`) |
+| `++texte++` | souligné ; `++double:…++`, `++wavy:…++` (alias `ondule`) |
+| `~~texte~~` | barré |
+| `{{texte}}` | entouré (boucle à main levée qui ne se referme jamais exactement) |
+| `[[texte]]` | encadré |
+
+Règles (toutes couvertes par test) : un délimiteur fait exactement 2 caractères et doit être **accolé** au texte et **en bordure de
+mot** ; `a == b`, `c++`, `x==y`, `====`, `{{}}`, un délimiteur orphelin ou un argument inconnu restent du **texte littéral** — le
+texte n'est jamais altéré (contrôle d'intégrité conservé). Une paire tient sur une ligne source ; l'imbrication est permise
+(`==pink:++rose et souligné++==`) ; un passage qui s'étend sur plusieurs lignes d'écriture donne une bande par ligne.
+
+Rendu : le surligneur (`js/marker.js`) est peint sur une couche **séparée en mode multiplicatif**, puis multipliée sur le papier
+**avant** l'encre : l'écriture reste lisible dessus et les pipelines scan/photo traitent la couleur comme celle du papier. Bords
+irréguliers, bouts en biseau, second passage partiel qui fonce au recouvrement, traînées, accumulation d'encre aux extrémités.
+Souligné/barré/entouré/encadré sont des **traits à main levée** (`synth.synthMark`) tracés avec le stylo de la page (même encre, même
+pression) ; ils sont déterministes (même graine ⇒ mêmes traits). Surligneur, souligné et barré s'arrêtent exactement au marquage
+(`==mot==,` ne surligne pas la virgule) ; cadre et cercle gardent le mot entier avec sa ponctuation collée, qui tombe dans leur marge.
+
 ## 6. État par jalon
 
 | Jalon | Contenu | État |
@@ -116,7 +141,9 @@ que le test échoue. Environnement : Postgres nu avec une imitation minimale de 
 | J3b (moteur) | extraction « Mon écriture » | ✔ moteur + 18 tests ; reste : assistant UI, stockage, limites par offre, test sur vraie écriture |
 | J1 | socle Next 16 + i18n + adaptateur moteur + golden + CI | ✔ build, 6 tests, fumée HTTP |
 | J2 | base de données, RLS, quotas atomiques, file de rendu | ✔ 5 migrations, 107 tests SQL (validés par mutation) |
-| J3 | modes moteur (surligneurs…), 12 styles | à faire |
+| J3 (1/3) | annotations : surligneurs 5 couleurs, souligné simple/double/ondulé, barré, entouré, encadré | ✔ 13 tests, 34 mutations détectées, golden `marks150` |
+| J3 (2/3) | types de stylo (gel, feutre, plume, crayon), 6 nouveaux styles → 12 | à faire |
+| J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡…), libellés i18n du moteur | à faire |
 | J4 | convertisseur (UI, API, exports, import) | à faire |
 | J5 | comptes | à faire (Supabase requis) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |

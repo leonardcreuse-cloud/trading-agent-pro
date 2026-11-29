@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { renderDigest, type SelftestCase } from '@/lib/engine/selftest';
+import { renderDigest, SELFTEST_CASES, type SelftestCase } from '@/lib/engine/selftest';
 import { engineVersion } from '@/lib/engine';
 
 export const runtime = 'nodejs';
@@ -19,9 +19,10 @@ export async function GET(req: Request) {
   const want = Buffer.from(expected);
   if (got.length !== want.length || !timingSafeEqual(got, want)) return notFound();
 
-  const which = new URL(req.url).searchParams.get('case') === 'photo150' ? 'photo150' : 'scan150';
+  const asked = new URL(req.url).searchParams.get('case') ?? '';
+  const which: SelftestCase = Object.hasOwn(SELFTEST_CASES, asked) ? (asked as SelftestCase) : 'scan150';
   const t0 = performance.now();
-  const digest = await renderDigest(which as SelftestCase);
+  const digest = await renderDigest(which);
   return Response.json(
     { engine: engineVersion(), case: which, ms: Math.round(performance.now() - t0), rssMb: Math.round(process.memoryUsage().rss / 1048576), ...digest },
     { headers: { 'Cache-Control': 'no-store' } },

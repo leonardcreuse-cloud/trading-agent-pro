@@ -63,7 +63,7 @@ try {
   check(wrong.status === 404, 'auto-test avec mauvais jeton : 404');
 
   const golden = JSON.parse(readFileSync(path.join(root, 'tests', 'golden', 'engine-golden.json'), 'utf8')).cases;
-  for (const c of ['scan150', 'photo150']) {
+  for (const c of ['scan150', 'photo150', 'marks150']) {
     const r = await fetch(`${BASE}/api/internal/engine-selftest?case=${c}`, { headers: { 'x-selftest-token': TOKEN } });
     const body = await r.json();
     const same = body.sha256 === golden[c]?.sha256;

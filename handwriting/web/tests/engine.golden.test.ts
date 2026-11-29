@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { renderDigest, thumbPsnr, SELFTEST_CASES, type PixelDigest, type SelftestCase } from '@/lib/engine/selftest';
+import { buildCaseDoc, renderCaseCanvas, renderDigest, thumbPsnr, SELFTEST_CASES, type PixelDigest, type SelftestCase } from '@/lib/engine/selftest';
 import { engineVersion } from '@/lib/engine';
 
 const GOLDEN = path.join(__dirname, 'golden', 'engine-golden.json');
@@ -61,6 +61,36 @@ describe('moteur : rendus de référence (golden)', () => {
       expect(psnr, `le rendu de ${name} a changé (PSNR ${psnr.toFixed(1)} dB < ${MIN_PSNR})`).toBeGreaterThanOrEqual(MIN_PSNR);
     });
   }
+
+  it('marks150 : les annotations sont réellement peintes par le serveur (et absentes des autres cas)', async () => {
+    // Garde-fou contre une empreinte « verte » mais vide : si le module du surligneur n'était pas chargé, le rendu serait une page
+    // sans couleur, figée telle quelle dans le golden. On compte les pixels de chaque surligneur sur la page rendue.
+    const { engine, doc } = buildCaseDoc('marks150');
+    expect(typeof (engine as { marker?: { drawHighlights?: unknown } }).marker?.drawHighlights).toBe('function');
+    const page = doc.pages[0] as { hl?: { color: string }[] };
+    expect((page.hl ?? []).map((b) => b.color).sort()).toEqual(['blue', 'green', 'orange', 'pink', 'yellow']);
+    const cv = await renderCaseCanvas('marks150');
+    const { data } = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+    // Teintes MESURÉES sur ce rendu (médiane RVB de chaque bande, papier crème ≈ 251/250/241) ; on compte les pixels proches de chacune.
+    const REF: Record<string, [number, number, number]> = {
+      yellow: [231, 217, 93], pink: [234, 159, 198], green: [136, 221, 119], blue: [159, 218, 241], orange: [225, 165, 115],
+    };
+    const countNear = (px: Uint8ClampedArray, ref: [number, number, number], radius = 30) => {
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const dr = (px[i] ?? 0) - ref[0], dg = (px[i + 1] ?? 0) - ref[1], db = (px[i + 2] ?? 0) - ref[2];
+        if (dr * dr + dg * dg + db * db <= radius * radius) n++;
+      }
+      return n;
+    };
+    // Comparaison DIFFÉRENTIELLE avec la page sans annotation : le papier seyes contient déjà du rose (marge) et du bleu (quadrillage),
+    // un seuil absolu ne prouverait rien pour ces deux teintes. Mesuré (rayon 30) : jaune 889 vs 0, rose 3725 vs 739, vert 1911 vs 0,
+    // bleu 1294 vs 34, orange 684 vs 0 → écart minimal observé 684 ; seuil 400.
+    const plain = (await renderCaseCanvas('scan150')).getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    for (const [name, ref] of Object.entries(REF)) {
+      expect(countNear(data, ref) - countNear(plain, ref), `surligneur ${name}`).toBeGreaterThan(400);
+    }
+  });
 
   it('déterminisme : deux rendus successifs donnent la même empreinte', async () => {
     const a = await renderDigest('scan150');

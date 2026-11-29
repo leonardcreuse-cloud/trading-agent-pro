@@ -6,8 +6,9 @@ out/
 next-env.d.ts
 coverage/
 
-# copie synchronisée du moteur (générée par `npm run sync-engine`, source de vérité : ../js)
-engine/
+# copie synchronisée du moteur (générée par `npm run sync-engine`, source de vérité : ../js).
+# Ancré à la racine de web/ : un `engine/` sans barre initiale ignorerait AUSSI src/lib/engine/ (l'adaptateur, qui doit être versionné).
+/engine/
 
 # secrets : jamais dans Git (modèle : .env.example)
 .env

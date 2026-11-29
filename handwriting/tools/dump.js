@@ -6,7 +6,7 @@ const path = require('path'), fs = require('fs');
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
   p.on('pageerror', (e) => console.log('[pageerror]', e.message));
-  p.on('console', (m) => { if (m.text().startsWith('{')) console.log(m.text()); });
+  p.on('console', (m) => { if (m.text().startsWith('{') || m.type() === 'error') console.log(m.text().slice(0, 400)); });
   await p.goto('file://' + path.resolve(__dirname, 'pagetest.html') + '?' + query);
   await p.waitForFunction(() => document.title === 'done', { timeout: 200000 });
   const url = await p.evaluate(() => document.getElementById('c').toDataURL('image/png'));

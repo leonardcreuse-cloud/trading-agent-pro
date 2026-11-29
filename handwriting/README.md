@@ -32,7 +32,7 @@ Même **graine** + mêmes réglages ⇒ exactement le même document, à n'impor
 | **Écriture** | Lettres synthétisées une à une (aucune n'est identique à une autre) · 6 styles · liaisons cursives · i/t/accents tracés « après coup » · dérives lentes de pente, taille, pression · variantes de forme (boucles, hampes) |
 | **Stylo** | Bille bleue/noire/rouge · largeur et densité variables · départs/fins de trait · ratés d'encre · boulettes · encre multiplicative sur le papier |
 | **Papiers** | Blanche A4 · Seyès · petits carreaux · lignée · copie d'examen (en-tête avec champs manuscrits) · jaunie/vieillie |
-| **Photo** | Caméra à sténopé, relief du papier (courbure, bords soulevés, plis) éclairé par une lampe, ombre de bord de téléphone et de la main, reflet allongé, teinte chaude/froide, grain fin en relief, encre en creux, coins et tranche de la feuille, clarté locale HDR, profondeur de champ, bruit luminance + chroma, compression JPEG, cadrage main levée, bureau (bois / blanc / sombre) · ou **scan** (par défaut : feuille légèrement de travers sur la vitre, fond de capot blanc ou noir, bandes du capteur, poussières, accentuation, JPEG) |
+| **Photo** | Caméra à sténopé, relief du papier (courbure, bords soulevés, plis) éclairé par une lampe, ombre de bord de téléphone et de la main, reflet allongé, teinte chaude/froide, grain fin en relief, encre en creux, coins et tranche de la feuille, clarté locale HDR, profondeur de champ, bruit luminance + chroma, compression JPEG, cadrage main levée, bureau (bois / blanc / sombre) · ou **scan** (par défaut : feuille légèrement de travers, capot blanc ou noir, blanc réglé comme un vrai scanner, show-through du verso, moiré, bandes du capteur, poussières, accentuation, JPEG) |
 | **Texte** | Paragraphes, titres (soulignés), listes et numérotations conservés · alinéas · retours à la ligne selon la largeur réelle des mots · marges · ponctuation insécable · **« tenir en N pages »** · mots géants coupés sans rien ajouter |
 | **Export** | PDF (JPEG embarqué) · PNG avec métadonnée de résolution · ZIP · 100 / 200 / 300 dpi |
 
@@ -72,4 +72,6 @@ Les tests d'export utilisent Python (`pypdf`, `Pillow`) ; ils sont ignorés prop
 * Alphabet **latin** (accents français et européens par composition, chiffres, ponctuation courante). Les autres caractères (emoji, CJK…) sont écrits avec une police de secours — le texte n'est jamais perdu, et l'interface le signale.
 * Le réalisme dépend de la qualité des **squelettes de lettres** dessinés dans `glyphs.js` ; ajouter ou affiner une lettre n'exige de toucher à rien d'autre.
 * La « photo » est un **modèle** (homographie + ondulation + éclairage analytique), pas un rendu 3D : pas de froissements complexes, doigts ou objets.
+* L'application a été testée dans Chromium et dans une iframe sandboxée à CSP stricte (`node tools/sandbox-test.js`), pas dans le visionneur d'artefacts réel.
+* L'écriture reste un peu plus « propre » qu'une vraie copie (pas de ratures ni d'hésitations).
 * Un rendu 300 dpi demande ~250 Mo de mémoire par page en cours de traitement ; privilégiez 200 dpi sur mobile.

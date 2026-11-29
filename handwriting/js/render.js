@@ -123,12 +123,12 @@
     if (Y) await Y();
 
     const tint = (ink.INKS[o.inkColor] || ink.INKS.bleu).tint;
-    const wantMask = o.mode !== 'scan';
+    const wantMask = true;
     const mask = composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx), wantMask);
     traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0, o.mode !== 'scan');
     if (Y) await Y();
 
-    if (o.mode === 'scan') return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, geometry: false, lid: o.lid, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y });
+    if (o.mode === 'scan') return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, geometry: false, lid: o.lid, mask, inkTint: tint, showThrough: o.showThrough, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y });
     return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, manip: o.manip || 0, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
   }
 

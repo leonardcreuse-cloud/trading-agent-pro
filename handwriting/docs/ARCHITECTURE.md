@@ -145,7 +145,7 @@ Objectif : une image qui passe pour une **photo de smartphone**, pas pour une fe
 4. **Relief de la feuille** (champ de hauteur en mm, grille de 193 × 265 nœuds) : courbure, ondulations, bords soulevés et **plis en vrais creux/arêtes** (paire lumière/ombre selon la lampe, pas un trait dessiné à plat). Les normales donnent :
    * l'**éclairage** (lampe directionnelle + ambiance) ;
    * le **déplacement apparent** des lignes (parallaxe) et des bords légèrement irréguliers ;
-   * l'**ombre portée** sur le bureau, décalée à l'opposé de la lampe, plus large là où la feuille se soulève.
+   * l'**ombre portée** sur le bureau, **physique** : un point du bord à la hauteur h projette son ombre décalée de −h·(Lx,Ly)/Lz. Résultat : un trait de contact très fin partout, et une ombre plus large seulement où la feuille se soulève, côté opposé à la lampe. Le **bureau, plat, a sa propre grille d'éclairage** (sans le relief de la feuille).
 5. **Micro-relief** : grain **fin** (octaves hautes d'une tuile de bruit, quelques % d'amplitude) sous lumière rasante ; l'**encre est légèrement en creux** (dérivée du masque d'encre).
 6. **Lumière** : dégradé de fenêtre ; **ombre d'un bord de téléphone / bras** (demi-plan à pénombre de 16–48 mm) ; ombre douce de la main ; **reflet allongé** (gaussienne anisotrope) ; **teinte chaude dans la lumière, froide dans l'ombre** ; vignettage ; courbe de tons.
 7. **Bords de la feuille** : coins arrondis, **tranche** claire ou sombre selon que le bord fait face à la lampe, ombre de contact.
@@ -166,6 +166,9 @@ Le « scan » n'est pas la page plate parfaite d'avant (qui ressemblait à un PD
 * **zone mal plaquée** près d'un bord (assombrie), léger dégradé de lampe, légère dominante froide ;
 * **bandes horizontales** et **traînées verticales** du capteur, **poussières** et parfois un **poil** sur la vitre ;
 * **accentuation** (halo autour des traits), bruit fin, **compression JPEG** réelle ;
+* **blanc réglé comme un vrai scanner** (« auto-levels ») : le blanc du papier est calé sur celui du capot ; sans cela la feuille paraissait grise ;
+* **show-through** : le texte de l'autre face, en miroir, très pâle (curseur « Transparence du verso ») ;
+* **moiré** discret : les lignes imprimées s'éclaircissent par segments, comme lors d'un échantillonnage de trames ;
 * le curseur « Réalisme » règle l'ensemble des défauts.
 
 Essai abandonné : des **objets flous en bord de cadre** (livre, tasse, stylo) pour donner du contexte au bureau de la photo. Même avec des tons neutres et un flou large, ils ressemblaient à un défaut de rendu (bande bleue, tache brune) ; désactivés par défaut (`clutter`).
@@ -183,6 +186,7 @@ Tout est reproductible (graine) et piloté par un curseur de **réalisme photo**
 | Pas d'adaptation sémantique | Le moteur ne « sait » pas qu'un mot est important (pas de surlignage, de rature contextuelle). | Soulignement des titres ; ratures hors périmètre. |
 | Photo = modèle, pas photographie | Pas de vrai 3D (froissements complexes, doigts, objets posés). | Champ de hauteur + éclairage physique + profondeur de champ suffisent pour une feuille posée sur un bureau. |
 | Aperçu ≠ rendu final | L'aperçu est calculé à ~100 dpi pour rester interactif. | Mêmes graines et mêmes paramètres : l'export est le même document, plus net. |
+| Visionneur d'artefacts | Testé dans une iframe `sandbox="allow-scripts"` à CSP stricte, pas dans le visionneur réel. | `tools/sandbox-test.js` ; le chemin de téléchargement passe par la capacité `downloads`. |
 | Thread principal | Le rendu final est découpé en tranches (UI non bloquée) mais n'utilise pas de Worker (compatibilité `file://`). | Découpage par lignes + progression. |
 | Détectabilité | Ce n'est pas un faussaire de signature : un expert en graphologie ou un outil de détection d'images synthétiques pourra reconnaître un rendu procédural. | Hors objectif. |
 
@@ -242,6 +246,19 @@ Méthode : chaque itération = rendu → inspection visuelle (planches de glyphe
 | 29 | L'ancien « scan à plat » ne ressemblait pas à un scan | page parfaite + un peu de bruit | vrai simulateur de scanner (§5 bis) |
 | 30 | Photo : bande bleu marine, puis tache brune en haut du cadre | objets flous de bord de cadre trop contrastés | assagis (tons neutres, flou large), puis **désactivés** : trop souvent pris pour des défauts |
 | 31 | Choix du rendu par défaut | — | **scan** : plus crédible à 100 % ; photo conservée en option |
+
+**Cinquième passe — « le fond, les couleurs et les ombres »** (retour utilisateur ; l'écriture et la feuille étaient jugées bonnes). Cette fois les défauts ont été **mesurés** avant d'être corrigés :
+
+| # | Constat (mesure ou vue) | Cause | Correction |
+|---|---|---|---|
+| 32 | Scan : papier **gris** (219–237) sur capot blanc (244) | pas de réglage du blanc, contrairement à un vrai scanner | « auto-levels » : blanc du papier calé sur celui du capot |
+| 33 | Photo : bord de la feuille entouré d'une zone très sombre (134 contre 210 pour le bureau), halo sur ~5 mm | ombre exponentielle isotrope, sans lien avec la lampe | ombre **physique** (décalage ∝ hauteur réelle du bord) + trait de contact fin + diffuse côté opposé à la lampe seulement |
+| 34 | Coin de feuille avec un rectangle d'ombre décalé (« seconde feuille ») | décalage trop grand, pénombre dure | hauteur bornée à 1,5 mm, pénombre élargie |
+| 35 | « **Cadre** » sombre autour de la feuille sur bureau blanc | **trouvé par isolement des termes** (profil de luminance, interrupteurs un à un) : la hauteur du papier retombe à 0 sur ~9 mm *hors* de la feuille, ce qui crée une fausse pente éclairée sur le bureau | grille d'éclairage **dédiée au bureau** (plat). Hypothèse initiale (halo de la clarté locale) : partiellement fausse — un anti-halo a été ajouté mais n'était pas la cause principale |
+| 36 | Large bande sombre en bas de photo (ombre du téléphone) | amplitude trop forte | amplitude plafonnée, pénombre 26–70 mm |
+| 37 | Bureau blanc « blotchy », bois terne | bruit basse fréquence ; pas de reflet | stratifié mat quasi uniforme ; bois verni avec reflet de fenêtre ; lumière **du jour ou de lampe** (50/50) |
+
+Limites traitées dans la même passe : **show-through** et **moiré** du scan (§5 bis), **migration de l'état enregistré** (un ancien choix « Photo » n'écrase plus le nouveau défaut « Scan », le texte/papier/style sont conservés), **test dans une iframe sandboxée** à CSP stricte (`tools/sandbox-test.js`) : stockage bloqué, aucun accès réseau, capacité `downloads` simulée → 0 erreur.
 
 ### 7.2 Variabilité des lettres (`npm run eval`, 300 occurrences par lettre e/a/o/n)
 

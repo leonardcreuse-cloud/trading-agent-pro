@@ -22,7 +22,7 @@ const TEXT = q.get('long') ? Array.from({length: +q.get('long')}, () => BASE).jo
   const t0 = performance.now();
   const doc = HW.layout.buildDocument(TEXT, { paper, S, seed: q.get('seed') || 'demo', paragraphMode: q.get('pm') || 'indent', keepBreaks: true, pages: 'auto', pageNumbers: q.get('pn') === '1', header: { nom: 'Dupont', prenom: 'Léa', numero: '21804567', date: '12/11/2026', epreuve: 'Histoire — partiel S1' } });
   const t1 = performance.now();
-  const cv = await HW.render.renderPage(doc, +(q.get('page') || 0), { pxPerMm: +(q.get('k') || 5), inkColor: q.get('ink') || 'bleu', seed: q.get('seed') || 'demo', age: +(q.get('age') || 0), mode: q.get('mode') || 'photo', lid: q.get('lid') || 'white', strength: +(q.get('strength') || 0.7), desk: q.get('desk') || 'wood', manip: +(q.get('manip') || 0.4), yield: false });
+  const cv = await HW.render.renderPage(doc, +(q.get('page') || 0), { pxPerMm: +(q.get('k') || 5), inkColor: q.get('ink') || 'bleu', seed: q.get('seed') || 'demo', age: +(q.get('age') || 0), mode: q.get('mode') || 'photo', lid: q.get('lid') || 'white', showThrough: +(q.get('st') || 0.4), strength: +(q.get('strength') || 0.7), desk: q.get('desk') || 'wood', manip: +(q.get('manip') || 0.4), yield: false });
   const t2 = performance.now();
   const c = document.getElementById('c'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
   console.log(JSON.stringify({ layoutMs: Math.round(t1 - t0), renderMs: Math.round(t2 - t1), pages: doc.pages.length, words: doc.stats.words, integrity: doc.integrity.ok, size: [cv.width, cv.height] }));

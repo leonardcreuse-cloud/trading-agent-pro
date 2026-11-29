@@ -25,8 +25,8 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
     size: 100, slant: 0, wordSpacing: 100, density: 100, irregularity: 100, penWidth: 100, pressure: 100,
     pages: 'auto', paragraphMode: 'both', keepBreaks: true, detectTitles: true, markdown: false,
     underlineTitles: true, titleCenter: false, pageNumbers: false,
-    mode: 'scan', lid: 'white', realism: 70, desk: 'wood', age: 0, manip: 30,
-    quality: '200', seed: 'manuscrit-1',
+    mode: 'scan', lid: 'white', showThrough: 40, realism: 70, desk: 'wood', age: 0, manip: 30,
+    quality: '200', seed: 'manuscrit-1', v: 3,
     header: { nom: '', prenom: '', numero: '', date: '', epreuve: '' },
   };
   const LS_KEY = 'manuscrit.state.v1';
@@ -37,6 +37,9 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
       const raw = localStorage.getItem(LS_KEY);
       if (raw) {
         const o = JSON.parse(raw);
+        // Migration : un état enregistré par une version antérieure ne doit pas écraser les nouveaux réglages par défaut
+        // du rendu (scan par défaut depuis la v3) ; le texte, le papier, le style, etc. sont conservés.
+        if (o.v !== DEFAULTS.v) { delete o.mode; delete o.lid; delete o.realism; delete o.desk; delete o.manip; }
         for (const k of Object.keys(DEFAULTS)) {
           if (!(k in o)) continue;
           if (k === 'header') Object.assign(st.header, o.header);
@@ -72,7 +75,7 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
     });
   }
   function renderOpts(k) {
-    return { pxPerMm: k, inkColor: state.ink, seed: state.seed || 'seed', age: state.age / 100, mode: state.mode, strength: state.realism / 100, desk: state.desk, lid: state.lid, manip: state.manip / 100 };
+    return { pxPerMm: k, inkColor: state.ink, seed: state.seed || 'seed', age: state.age / 100, mode: state.mode, strength: state.realism / 100, desk: state.desk, lid: state.lid, showThrough: state.showThrough / 100, manip: state.manip / 100 };
   }
   const signature = () => JSON.stringify(state);
 
@@ -91,7 +94,7 @@ En conclusion, ce mouvement d’abord britannique gagne l’Europe au XIXe sièc
     $$('#modeSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === state.mode)));
     $('#examFields').hidden = state.paper !== 'exam';
     $('#fDesk').hidden = state.mode !== 'photo';
-    $('#fLid').hidden = state.mode !== 'scan';
+    $('#fLid').hidden = $('#fShow').hidden = state.mode !== 'scan';
   }
 
   function onChange(opts) {

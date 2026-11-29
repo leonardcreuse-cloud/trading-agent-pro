@@ -94,7 +94,10 @@
         const p = (y * w + x) * 4;
         for (let c = 0; c < 3; c++) {
           const low = sBlur[q + c] * a00 + sBlur[q + 4 + c] * a10 + sBlur[q2 + c] * a01 + sBlur[q2 + 4 + c] * a11;
-          out[p + c] += amount * (out[p + c] - low);
+          const d = out[p + c] - low;
+          const ad = d < 0 ? -d : d;
+          // anti-halo : pas de renforcement près d'un bord très contrasté (feuille claire sur bureau), sinon un « cadre » apparaît
+          out[p + c] += amount * d * (1 - smooth(18, 46, ad));
         }
       }
     }
@@ -166,9 +169,22 @@
     const src = flat.getContext('2d').getImageData(0, 0, W, H).data, stride = W * 4;
     const out = new Uint8ClampedArray(outW * outH * 4);
 
-    const lidBase = black ? [15, 15, 17] : [244, 244, 242];
-    const spineSide = rng.int(4), spineAmp = rng.range(0.05, 0.16) * s, spineW = rng.range(0.025, 0.07);
-    const gAng = rng.range(0, 6.283), gax = Math.cos(gAng), gay = Math.sin(gAng), gAmp = rng.range(0.012, 0.035) * s;
+    const lidBase = black ? [12, 12, 14] : [246, 246, 244];
+    // « auto-levels » du scanner : le blanc du papier est calé sur celui du capot (sinon la feuille paraît grise)
+    let gain = 1;
+    {
+      const vals = [], step = Math.max(1, Math.floor(W * H / 6000));
+      for (let i = 0; i < W * H; i += step) { const p = i * 4, l = (src[p] + src[p + 1] + src[p + 2]) / 3; if (l > 170) vals.push(l); }
+      vals.sort((a, b) => a - b);
+      if (vals.length > 50) gain = clamp(248 / vals[Math.floor(vals.length * 0.6)], 0.97, 1.3);
+    }
+    // show-through (transparence du verso) et moiré sur les lignes imprimées
+    const mask = o.mask || null, stAlpha = 0.13 * clamp(o.showThrough == null ? 0.4 : o.showThrough, 0, 1) * (0.5 + 0.5 * s);
+    const it = o.inkTint || [0.14, 0.21, 0.64], gt = [it[0] * 0.5 + 0.28, it[1] * 0.5 + 0.3, it[2] * 0.5 + 0.3];
+    const stX = rng.range(-5, 5) * k, stY = rng.range(-2.5, 2.5) * k;
+    const moAmp = 0.28 * s, mfx = 1 / (k * rng.range(5, 11)), mfy = 1 / (k * rng.range(40, 90)), mph = rng.range(0, 6.283);
+    const spineSide = rng.int(4), spineAmp = (rng.chance(0.55) ? rng.range(0.03, 0.09) : 0) * s, spineW = rng.range(0.03, 0.08);
+    const gAng = rng.range(0, 6.283), gax = Math.cos(gAng), gay = Math.sin(gAng), gAmp = rng.range(0.008, 0.024) * s;
     const tint = [0.992, 1.0, 1.012];
     const lampX = rng.range(-1, 1), lampY = rng.range(-1, 1);
     const shW = Math.max(1, 0.5 * k * (outH / H) * 0.5);                                   // largeur de l'ombre de la tranche (px)
@@ -198,14 +214,23 @@
           const nu = u / W, nv = v / H;
           const dist = spineSide === 0 ? nu : spineSide === 1 ? 1 - nu : spineSide === 2 ? nv : 1 - nv;
           const sh = (1 + gAmp * 2 * ((nu - 0.5) * gax + (nv - 0.5) * gay)) * (1 - spineAmp * Math.exp(-dist / spineW));
-          r *= sh * tint[0]; g *= sh * tint[1]; b *= sh * tint[2];
+          r *= sh * tint[0] * gain; g *= sh * tint[1] * gain; b *= sh * tint[2] * gain;
+          if (stAlpha > 0 && mask) {
+            const mu = clamp(W - 1 - cxp + stX, 1, W - 2), mv = clamp(cyp + stY, 1, H - 2), mi = (mv | 0) * W + (mu | 0);
+            const f = stAlpha * (mask[mi] + mask[mi - 1] + mask[mi + 1] + mask[mi - W] + mask[mi + W]) / (5 * 255);
+            if (f > 0) { r *= 1 - f * (1 - gt[0]); g *= 1 - f * (1 - gt[1]); b *= 1 - f * (1 - gt[2]); }
+          }
+          if (moAmp > 0.01) {
+            const lv = (r + g + b) / 3, lineness = clamp((b - r - 3) / 20, 0, 1) * smooth(120, 185, lv);
+            if (lineness > 0) { const mo = 1 + moAmp * lineness * (0.5 + 0.5 * Math.sin(6.283 * (u * mfx + v * mfy) + mph)); r *= mo; g *= mo; b *= mo; }
+          }
         } else { r = g = b = 0; }
         if (cov < 1) {
           // fond du capot + ombre de la tranche de la feuille (du côté opposé à la lampe)
           const dOut = -dEdge;
           const lampSide = clamp(0.5 + 0.5 * ((u - W / 2) / W * lampX + (v - H / 2) / H * lampY) * 2, 0, 1);
-          const shadow = 1 - (black ? 0.0 : 0.09 * s * (0.4 + 0.6 * lampSide)) * Math.exp(-dOut / shW);
-          const gradLid = 1 - 0.035 * (y / outH);
+          const shadow = 1 - (black ? 0.0 : 0.055 * s * (0.4 + 0.6 * lampSide)) * Math.exp(-dOut / shW);
+          const gradLid = 1 - 0.012 * (y / outH);
           const lr = lidBase[0] * shadow * gradLid, lg = lidBase[1] * shadow * gradLid, lb = lidBase[2] * shadow * gradLid;
           r = r * cov + lr * (1 - cov); g = g * cov + lg * (1 - cov); b = b * cov + lb * (1 - cov);
         }
@@ -295,8 +320,8 @@
     const GX = 193, GY = 265, ex = 0.34, ey = 0.28;
     const Wmm = W / k, Hmm = H / k;
     const dxmm = ((1 + 2 * ex) * Wmm) / (GX - 1), dymm = ((1 + 2 * ey) * Hmm) / (GY - 1);
-    const hArr = new Float32Array(GX * GY), dispU = new Float32Array(GX * GY), dispV = new Float32Array(GX * GY);
-    const shade = new Float32Array(GX * GY), glare = new Float32Array(GX * GY), warmArr = new Float32Array(GX * GY);
+    const hRawArr = new Float32Array(GX * GY), hArr = new Float32Array(GX * GY), dispU = new Float32Array(GX * GY), dispV = new Float32Array(GX * GY);
+    const shade = new Float32Array(GX * GY), shadeD = new Float32Array(GX * GY), glare = new Float32Array(GX * GY), warmArr = new Float32Array(GX * GY);
     const curlAng = rng.range(0, Math.PI), curlAmp = (rng.chance(0.5) ? 1 : -1) * (1.5 + rng.range(0, 4.5)) * s;
     const waves = [0, 1, 2].map(() => ({ fx: rng.range(0.5, 2.4), fy: rng.range(0.5, 2.8), ph: rng.range(0, 6.283), a: rng.range(0.25, 0.9) * s }));
     const lift = [0, 1, 2, 3].map(() => rng.range(0, 1.7) * s * (rng.chance(0.5) ? 1 : 0.3));   // gauche, droite, haut, bas
@@ -324,6 +349,7 @@
           const dmm = fo.axis === 'u' ? (pu - fo.pos) * Wmm : (pv - fo.pos) * Hmm;
           h += fo.amp * Math.exp(-Math.abs(dmm) / (fo.w * 0.5));
         }
+        hRawArr[j * GX + i] = h;      // hauteur du bord prolongée au-delà de la feuille : sert à l'ombre portée
         hArr[j * GX + i] = h * inw;
       }
     }
@@ -336,8 +362,8 @@
     const expo = rng.range(0.93, 1.03);
     // ombre d'un bord de téléphone / bras : demi-plan à pénombre large
     const sa = rng.range(0, 6.283), snx = Math.cos(sa), sny = Math.sin(sa);
-    const sOff = rng.range(0.1, 0.5) * Math.min(Wmm, Hmm), sPen = rng.range(16, 48);
-    const sAmp = (rng.chance(0.6) ? rng.range(0.1, 0.26) : rng.range(0.03, 0.08)) * s;
+    const sOff = rng.range(0.1, 0.5) * Math.min(Wmm, Hmm), sPen = rng.range(26, 70);
+    const sAmp = (rng.chance(0.6) ? rng.range(0.08, 0.17) : rng.range(0.025, 0.06)) * s;   // plafonné : une large bande sombre trahit la synthèse
     // ombre douce de la main : tache près d'un bord
     const side = rng.int(4);
     const hcx = side === 0 ? -0.12 : side === 1 ? 1.12 : rng.range(0.15, 0.85), hcy = side === 2 ? -0.1 : side === 3 ? 1.1 : rng.range(0.15, 0.9);
@@ -363,6 +389,7 @@
         const hand = 1 - hAmp * (1 - smooth(hr * 0.35, hr * 1.25, dist));
         const total = light * grad * phone * hand * expo;
         shade[idx] = total;
+        shadeD[idx] = grad * phone * hand * expo;   // bureau PLAT : sans le terme de relief (sinon la rampe de hauteur du bord crée un « cadre »)
         const gu = (pu - gx0) * Wmm, gv = (pv - gy0) * Hmm;
         const ga1 = gu * gca + gv * gsn, gb1 = -gu * gsn + gv * gca;
         glare[idx] = gk * Math.exp(-(ga1 * ga1) / (2 * gsa * gsa) - (gb1 * gb1) / (2 * gsb * gsb)) * (0.55 + 0.45 * clamp(dif, 0, 1.3));
@@ -394,19 +421,19 @@
     const desk = o.desk || 'wood';
     const tile = prng.makeNoiseTile(o.seed + '/desk', 256, 5);
     const chromaTile = prng.makeNoiseTile(o.seed + '/chroma', 128, 4);
-    const deskBase = desk === 'wood' ? [150, 108, 72] : desk === 'white' ? [214, 214, 210] : [42, 44, 49];
+    const deskBase = desk === 'wood' ? [170, 120, 80] : desk === 'white' ? [226, 224, 218] : [46, 47, 52];
 
     // ---------------- couleur / contraste / bruit
-    const warmK = rng.range(0.5, 1.2);
-    const coolT = [0.975 - 0.005 * warmK, 0.99, 1.02 + 0.006 * warmK], warmT = [1.01 + 0.004 * warmK, 1.0, 0.978 - 0.012 * warmK];
+    const lampy = rng.chance(0.5), warmK = rng.range(0.5, 1.2);   // lumière du jour (quasi neutre) ou lampe (chaude)
+    const coolT = lampy ? [0.975 - 0.005 * warmK, 0.99, 1.02 + 0.006 * warmK] : [0.985, 0.995, 1.012];
+    const warmT = lampy ? [1.01 + 0.004 * warmK, 1.0, 0.978 - 0.012 * warmK] : [1.0, 1.0, 0.985];
     const lut = new Uint8ClampedArray(256);
     for (let i = 0; i < 256; i++) { const x = i / 255, sc = x * x * (3 - 2 * x); lut[i] = 255 * (x + (sc - x) * (0.2 * s)); }
-    const vigAmt = 0.24 * s;
+    const vigAmt = 0.14 * s;
     const mbAmp = 0.085 * s, embAmp = 0.5 * s, rimAmp = 0.1 * s;   // grain : quelques % seulement (le papier de bureau est quasi lisse)
     const mask = o.mask || null;
-    const shOffX = -Lx * k * 1.8, shOffY = -Ly * k * 1.8;
+    const shAmp = 0.3 * (0.5 + 0.5 * s), aoAmp = 0.2 * (0.4 + 0.6 * s);   // ombre portée / occlusion de contact
     const liftAvg = (lift[0] + lift[1] + lift[2] + lift[3]) / 4;
-    const nearScale = 1.2 + liftAvg * 0.7, farScale = 6 + liftAvg * 3;
     const focus = 1.0 + rng.tgauss() * 0.012;
     const dofAmt = 9 * s;
     const rc = 1.8 * k;                                  // rayon des coins de la feuille
@@ -470,11 +497,22 @@
           r = r * m * tr + gl * 255; g = g * m * tg + gl * 255; b = b * m * tb + gl * 255;
         }
         if (cov < 1) {
-          // bureau + ombre portée de la feuille (décalée à l'opposé de la lampe)
-          const dxo = Math.max(Math.abs(sx - shOffX - hw) - hw, 0), dyo = Math.max(Math.abs(sy - shOffY - hh) - hh, 0);
-          const dOut = Math.sqrt(dxo * dxo + dyo * dyo) / k;
-          const dark = 1 - (0.3 * Math.exp(-dOut / nearScale) + 0.13 * Math.exp(-dOut / farScale)) * (0.4 + 0.6 * s);
-          let n1;
+          // ---- bureau. Ombres PHYSIQUES : un point du bord à la hauteur h projette son ombre décalée de −h·(Lx,Ly)/Lz.
+          //      → trait de contact très fin ; ombre plus large seulement où la feuille se soulève, côté opposé à la lampe.
+          const sx0 = u + hw, sy0 = v + hh;
+          const ci = ((clamp(pu, 0, 1) + ex) * gxS) | 0, cj = ((clamp(pv, 0, 1) + ey) * gyS) | 0;
+          const hLoc = clamp(hRawArr[cj * GX + ci], 0, 1.5) + 0.12;          // hauteur locale du bord + épaisseur (mm), bornée
+          const shx = -hLoc * k * Lx / Lz, shy = -hLoc * k * Ly / Lz;
+          const dxs = Math.abs(sx0 - shx - hw) - hw, dys = Math.abs(sy0 - shy - hh) - hh;
+          const dShift = (dxs > 0 || dys > 0) ? Math.hypot(Math.max(dxs, 0), Math.max(dys, 0)) : Math.max(dxs, dys);
+          const dOut = Math.hypot(Math.max(Math.abs(sx0 - hw) - hw, 0), Math.max(Math.abs(sy0 - hh) - hh, 0));   // px
+          const pen = (0.7 + 1.6 * hLoc) * k;                                 // pénombre large : jamais de bord dur (sinon « seconde feuille »)
+          const cast = shAmp * (1 - smooth(-pen * 0.6, pen * 1.4, dShift));
+          const ao = aoAmp * Math.exp(-dOut / (0.5 * k));
+          const faceAway = clamp(0.5 - 0.6 * (((sx0 - hw) / hw) * Lx + ((sy0 - hh) / hh) * Ly) / Math.hypot(Lx, Ly), 0, 1);
+          const amb2 = 0.09 * s * faceAway * Math.exp(-dOut / (8 * k));     // ombre diffuse : côté opposé à la lampe seulement
+          const dark = (1 - cast) * (1 - ao) * (1 - amb2);
+          let n1, cr = 1, cb = 1, gloss = 0;
           if (desk === 'wood') {
             const xm = x / k, ym = y / k;
             const bi2 = Math.floor(ym / 40);
@@ -488,13 +526,21 @@
             n1 = 0.9 + 0.3 * (low - 0.5) + 0.16 * (streak - 0.5) + 0.1 * (mid - 0.5) - 0.06 * vein + (ps - 0.5) * 0.16;
             const dseam = Math.abs(((ym + seamY * 55) % 70) - 0.0);
             if (dseam < 0.35 || 70 - dseam < 0.35) n1 *= 0.7;
-          } else n1 = 0.92 + 0.16 * prng.sampleTile(tile, x * 0.5, y * 0.5);
-          const dl = n1 * dark * sh;
+            cr = 1 + 0.1 * (ps - 0.5); cb = 1 - 0.25 * (ps - 0.5);           // teinte légèrement différente d'une lame à l'autre
+            gloss = 0.7;                                                       // vernis : reflet de la fenêtre
+          } else if (desk === 'white') {
+            n1 = 0.975 + 0.04 * prng.sampleTile(tile, x * 2.2, y * 2.2);       // stratifié mat : quasi uniforme
+          } else {
+            n1 = 0.95 + 0.1 * prng.sampleTile(tile, x * 1.6, y * 1.6);
+            gloss = 0.35;
+          }
+          const shd = shadeD[i00] * w00 + shadeD[i10] * w10 + shadeD[i01] * w01 + shadeD[i11] * w11;
+          const dl = n1 * dark * shd;
           let ocv = 0, oc = null;
           for (let oi = 0; oi < objs.length; oi++) { const cvv = objCover(objs[oi], x, y); if (cvv > ocv) { ocv = cvv; oc = objs[oi].col; } }
           const tr = coolT[0] + (warmT[0] - coolT[0]) * wm, tg = coolT[1] + (warmT[1] - coolT[1]) * wm, tb = coolT[2] + (warmT[2] - coolT[2]) * wm;
-          let dr = deskBase[0] * dl * tr, dg = deskBase[1] * dl * tg, db = deskBase[2] * dl * tb;
-          if (ocv > 0.002) { const lk = (0.85 + 0.3 * (1 - y / outH)) * dark * sh; dr += (oc[0] * lk * tr - dr) * ocv; dg += (oc[1] * lk * tg - dg) * ocv; db += (oc[2] * lk * tb - db) * ocv; }
+          let dr = deskBase[0] * dl * tr * cr + gl * 255 * gloss, dg = deskBase[1] * dl * tg + gl * 255 * gloss, db = deskBase[2] * dl * tb * cb + gl * 255 * gloss;
+          if (ocv > 0.002) { const lk = (0.85 + 0.3 * (1 - y / outH)) * dark * shd; dr += (oc[0] * lk * tr - dr) * ocv; dg += (oc[1] * lk * tg - dg) * ocv; db += (oc[2] * lk * tb - db) * ocv; }
           r = r * cov + dr * (1 - cov); g = g * cov + dg * (1 - cov); b = b * cov + db * (1 - cov);
         }
         // vignettage + courbe de tons

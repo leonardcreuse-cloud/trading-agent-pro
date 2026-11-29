@@ -57,6 +57,27 @@
 
   function byId(id) { return STYLES.find((s) => s.id === id) || STYLES[0]; }
 
+  /**
+   * Style « Mon écriture » : le moteur est le même (dérives lentes, bruit, ratés d'encre, variation par occurrence) mais les
+   * lettres viennent du jeu de glyphes extrait de la feuille de l'utilisateur (HW.capture). Lettres détachées : pas de liaison ;
+   * l'inclinaison est déjà dans les glyphes. Le jeu est une propriété NON énumérable (il ne doit pas entrer dans la signature
+   * JSON du cache de mots) ; `customId` (identifiant de contenu) l'invalide quand le jeu change.
+   * @param glyphSet  jeu validé (HW.capture.validateGlyphSet(...).set)
+   * @param meta      { id, penWidthMm? }  penWidthMm = épaisseur de trait mesurée sur la feuille
+   */
+  function customStyle(glyphSet, user, meta) {
+    meta = meta || {};
+    const u = Object.assign({}, USER_DEFAULTS, user || {});
+    const S = resolve('semi', u);
+    S.id = 'custom';
+    S.join = 0;
+    S.slant = u.slantOffset;
+    if (meta.penWidthMm > 0) S.penW = Math.min(1.8, Math.max(0.6, (meta.penWidthMm - 0.07) / 0.46)) * u.penWidth;
+    Object.defineProperty(S, 'custom', { value: { glyphs: glyphSet }, enumerable: false, configurable: true });
+    S.customId = String(meta.id || 'custom');
+    return S;
+  }
+
   /** Résout style + réglages utilisateur → paramètres numériques finaux du moteur. */
   function resolve(styleId, user) {
     const u = Object.assign({}, USER_DEFAULTS, user || {});
@@ -77,6 +98,6 @@
     return S;
   }
 
-  HW.styles = { STYLES, BASE, USER_DEFAULTS, byId, resolve };
+  HW.styles = { STYLES, BASE, USER_DEFAULTS, byId, resolve, customStyle };
   if (typeof module !== 'undefined' && module.exports) module.exports = HW.styles;
 })(typeof window !== 'undefined' ? window : globalThis);

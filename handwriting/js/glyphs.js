@@ -301,6 +301,9 @@
   function forStyle(S) {
     const cache = new Map();
     const base = Object.assign({ loop: 0.4, round: 0.5, asc: 1, desc: 1, cap: 1 }, S);
+    // « Mon écriture » : jeu de glyphes de l'utilisateur (propriété non énumérable de S, voir styles.customStyle). Sans lui, rien ne change.
+    const custom = (S && S.custom && S.custom.glyphs) || null;
+    let curV = 0;
     const styles = VARIANTS.map((v) => Object.assign({}, base, {
       loop: base.loop > 0.25 ? clamp01(base.loop + v.dl) : base.loop,   // les styles « bâton » gardent leurs fûts droits
       asc: base.asc * (1 + v.da), desc: base.desc * (1 + v.dd),
@@ -308,6 +311,7 @@
     let style = styles[0];
 
     function raw(ch) {
+      if (custom) { const c = custom[ch]; if (c && c.length) return c[curV % c.length]; }
       let f = LOWER[ch] || UPPER[ch] || DIG[ch] || SYM[ch];
       return f ? f(style) : null;
     }
@@ -329,6 +333,7 @@
     function get(ch, variant) {
       const v = variant | 0, key = ch + '|' + v;
       if (cache.has(key)) return cache.get(key);
+      curV = v;
       style = styles[v] || styles[0];
       const r = build(ch);
       cache.set(key, r);

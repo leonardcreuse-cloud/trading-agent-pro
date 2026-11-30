@@ -163,6 +163,8 @@ compacte, technique, aérée, brouillon, élégante.
 - **Base Neon `neon-lime-car`** installée par l'utilisateur depuis le tableau de bord (conditions à accepter à la main) et connectée au projet :
   `DATABASE_URL` (poolée), `DATABASE_URL_UNPOOLED` (directe, utilisée par les migrations) et les variables `PG*`/`POSTGRES_*`. L'installation a aussi
   activé **Neon Auth** (`NEON_AUTH_BASE_URL`) : option sérieuse pour l'authentification du jalon J5, à évaluer à ce moment-là.
+- **E-mails (Resend)** : `RESEND_API_KEY` (sensible, ajoutée par l'utilisateur dans Vercel) et `EMAIL_FROM` = `onboarding@resend.dev` (expéditeur de test :
+  n'écrit qu'à l'adresse du compte Resend). **Un domaine vérifié sera nécessaire avant toute ouverture au public** ; les inscriptions de tiers échoueront d'ici là.
 - **Migrations au déploiement** : `vercel-build` exécute `scripts/predeploy.mjs` — migrations puis synchronisation des offres, **production
   seulement** ; les aperçus ne touchent jamais à la base ; un échec interrompt le déploiement. Personne n'a à manipuler la chaîne de connexion.
 

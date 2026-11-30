@@ -134,3 +134,25 @@ Ne comptent ni votre temps, ni le support, ni la publicité, ni l'impôt. Les ta
   intracommunautaire et le droit de rétractation de 14 jours pour services numériques).
 * **Honnêteté de la page de tarifs** : n'afficher que les fonctions livrées ; pas de « illimité » ; pas d'avis clients fictifs.
 * **Prix affichés TTC** ; TVA par pays via Stripe Tax (à activer, coût à vérifier).
+
+## 9. Proposition de grille v2 — EN ATTENTE de la réponse du titulaire (2026-11-30)
+
+Rien n'est appliqué : `plans.ts` garde la grille du §2 tant que le titulaire n'a pas répondu. Si « oui », le changement tient en un fichier (`plans.ts`
++ constante `ANNUAL_MONTHS_CHARGED`) et le site, la FAQ et les tests suivent automatiquement.
+
+| | **Gratuit** | **STARTER** | **PRO** ⭐ | **PREMIUM** |
+|---|---|---|---|---|
+| Prix mensuel TTC | 0 € | 4,99 € | 9,99 € | 19,99 € |
+| Pages | 1 / jour + **5 pages de bienvenue** (valables 30 jours) | **150** / mois (avant : 100) | **600** / mois (avant : 500) | 2 000 / mois |
+| Annuel (**8 mois payés sur 12**, −33 %) | — | **39,90 €** (3,32 €/mois) | **79,90 €** (6,66 €/mois) | **159,90 €** (13,33 €/mois) |
+| Prix par page (mensuel) | — | 3,3 c | 1,7 c | 1,0 c |
+| Marge brute, quota plein (mensuel / annuel) | — | 88 % / 83 % | 77 % / 67 % | 63 % / 45 % |
+| Marge brute à 30 % d'usage (mensuel / annuel) | — | 96 % / 95 % | 93 % / 90 % | 89 % / 83 % |
+
+Marges : hypothèses du §4 (TVA 20 %, Stripe 1,9 % + 0,25 €, 0,003 €/page, pessimiste). Un compte gratuit actif tous les jours coûte au plus 0,09 € / mois
+(1 page/jour) contre 0,18 € (2 pages/jour). Repère concurrent (HandtextAI, relevé par captures) : 150 / 600 / 2 000 pages à 3,99 / 6,49 / 12,99 $ par mois facturés à l'année.
+
+**Coût de réalisation** : Starter, Pro, annuel = `plans.ts` seul (≈ 1 h avec tests). Les **5 pages de bienvenue** (et les **packs de pages** déjà affichés dans `PAGE_PACKS`) exigent
+un **solde de pages** qui n'existe pas encore en base (table de crédits + consommation dans `begin_conversion`) : ≈ 1 jour avec tests concurrents. Tant qu'il n'existe pas, le bloc « packs »
+n'est plus affiché sur la page des tarifs (il l'était par anticipation).
+

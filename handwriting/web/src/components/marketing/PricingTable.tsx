@@ -74,7 +74,7 @@ export function PricingTable() {
         </table>
       </div>
 
-      {pack && (
+      {pack && BILLING_OPEN && (                              /* les packs de pages ne sont annoncés que lorsqu'ils existent (paiement ouvert) */
         <aside className={styles.packs}>
           <h2>{t('packsTitle')}</h2>
           <p>{t('packsBody', { pages: pack.pages, price: money(pack.priceCents / 100), months: pack.validMonths })}</p>

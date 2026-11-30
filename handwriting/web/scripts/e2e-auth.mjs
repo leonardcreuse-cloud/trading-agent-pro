@@ -75,8 +75,9 @@ try {
   check(verifyMail.to === EMAIL, 'e-mail de confirmation envoyé à la bonne adresse');
   await page.goto(linkIn(verifyMail));
   await page.waitForURL(/\/fr\/account/);
-  check((await page.textContent('[data-testid="plan"]')) === 'Free', 'après confirmation : connecté, offre Free');
-  check((await page.textContent('[data-testid="usage"]')).includes('0 page sur 2'), 'quota du jour affiché (0 sur 2)');
+  check((await page.textContent('[data-testid="plan"]')) === 'Gratuite', 'après confirmation : connecté, offre Gratuite');
+  check((await page.textContent('[data-testid="usage"]')).includes('Pages de bienvenue utilisées : 0 sur 3'), 'pages de bienvenue affichées (0 sur 3)');
+  check((await page.locator('[data-testid="see-plans"]').count()) === 1, 'compte gratuit : lien vers les offres');
   await page.screenshot({ path: path.join(OUT, 'e2e-account.png') });
 
   // préférences (écriture sous RLS)
@@ -96,6 +97,12 @@ try {
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/fr\/account/);
   check(true, 'connexion avec le bon mot de passe');
+  // déjà connecté : les pages d'inscription et de connexion renvoient vers le compte (le lien « Me prévenir » des offres payantes y mène)
+  for (const p of ['signup', 'login']) {
+    await page.goto(`${BASE}/fr/${p}`);
+    await page.waitForURL(/\/fr\/account/);
+    check(true, `déjà connecté : /${p} renvoie vers le compte`);
+  }
 
   // mot de passe oublié
   await page.click('button:has-text("Se déconnecter")');
@@ -126,7 +133,7 @@ try {
   await page.waitForSelector('[data-testid="verified"]');
   await page.click('[data-testid="tab-export"]');
   await page.waitForSelector('[data-testid="export-panel"]');
-  check((await page.textContent('[data-testid="export-panel"]')).includes('0 page sur 2'), 'Atelier : offre et quota du compte affichés');
+  check((await page.textContent('[data-testid="export-panel"]')).includes('Pages de bienvenue utilisées : 0 sur 3'), 'Atelier : offre et quota du compte affichés');
   const generate = async (timeout = 60_000) => {
     await page.waitForFunction(() => { const b = document.querySelector('[data-testid="generate"]'); return b && !b.disabled; }, null, { timeout });
     await page.click('[data-testid="generate"]');
@@ -138,8 +145,8 @@ try {
   const bytes = await pdf.body();
   check(pdf.status() === 200 && bytes.subarray(0, 5).toString() === '%PDF-' && bytes.length > 20_000, 'le PDF généré se télécharge et est un vrai PDF', `${bytes.length} octets`);
   check((await page.locator('[data-testid="downloads"] a').count()) === 1, 'offre Free : PDF seulement (ni PNG, ni ZIP)');
-  await page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('1 page sur 2'), null, { timeout: 30_000 });
-  check(true, 'le quota du jour est décompté (1 sur 2) après la génération');
+  await page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('utilisées : 1 sur 3'), null, { timeout: 30_000 });
+  check(true, 'les pages de bienvenue sont décomptées (1 sur 3) après la génération');
   await page.waitForSelector('[data-testid="history"] li', { timeout: 30_000 });
   check((await page.locator('[data-testid="history"] li').count()) >= 1, 'l’historique liste le document généré');
   // changer d'onglet pendant/après une génération ne détruit pas le résultat
@@ -147,12 +154,20 @@ try {
   await page.click('[data-testid="tab-export"]');
   check((await page.locator('[data-testid="downloads"]').count()) === 1, 'le lien de téléchargement survit à un changement d’onglet');
   await page.screenshot({ path: path.join(OUT, 'e2e-export.png') });
-  // 2e page puis dépassement du quota
-  for (let i = 0; i < 2; i++) {
-    await generate();
-    await Promise.race([page.waitForSelector('[data-testid="alert"]:has-text("toutes les pages")', { timeout: 180_000 }), i === 0 ? page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('2 pages sur 2'), null, { timeout: 180_000 }) : new Promise(() => {})]);
+  // 2e et 3e pages : les pages de bienvenue sont épuisées ; le bandeau l'annonce et le bouton se désactive (sans appel au serveur)
+  for (const n of [2, 3]) {
+    await generate(180_000);
+    await page.waitForFunction((k) => document.querySelector('[data-testid="export-panel"]').textContent.includes(`utilisées : ${k} sur 3`), n, { timeout: 180_000 });
   }
-  check((await db.query(`select coalesce(sum(used), 0)::int as n from public.usage_tracking`)).rows[0].n === 2, 'quota : 2 pages consommées, la 3e demande est refusée sans rien facturer');
+  await page.waitForSelector('[data-testid="welcome-spent"]');
+  check((await page.textContent('[data-testid="welcome-spent"]')).includes('Vos 3 pages de bienvenue sont utilisées'), 'pages de bienvenue épuisées : bandeau explicite');
+  check(await page.locator('[data-testid="generate"]').isDisabled(), 'pages de bienvenue épuisées : le bouton de génération est désactivé');
+  check((await page.locator('[data-testid="welcome-spent"] a[href$="/fr/pricing"]').count()) === 1, 'pages de bienvenue épuisées : lien vers les offres');
+  check((await db.query(`select coalesce(sum(used), 0)::int as n from public.usage_tracking`)).rows[0].n === 3, 'quota : 3 pages consommées au total');
+  // un appel direct à l'API (contournement de l'interface) est refusé par le serveur : 402, rien n'est facturé
+  const direct = await page.evaluate(async () => (await fetch('/api/convert', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'Encore une page.', style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', dpi: 100, marks: true, markdown: false, settings: {} }) })).status);
+  check(direct === 402, 'contournement de l\'interface : le serveur refuse (402)', String(direct));
+  check((await db.query(`select coalesce(sum(used), 0)::int as n from public.usage_tracking`)).rows[0].n === 3, 'quota : la demande directe refusée n\'a rien consommé');
 
   // suppression du compte
   await page.goto(`${BASE}/fr/account`, { waitUntil: 'networkidle' });

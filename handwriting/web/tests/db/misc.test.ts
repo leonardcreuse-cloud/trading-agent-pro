@@ -18,9 +18,9 @@ describe('offres : la base reflète EXACTEMENT src/config/plans.ts', () => {
     expect(rows).toHaveLength(PLAN_LIST.length);
     plansForSync().forEach((want, i) => {
       const got = rows[i]!;
-      expect({ id: got.id, name: got.name, price_cents: got.price_cents, currency: got.currency, pages_per_day: got.pages_per_day, pages_per_month: got.pages_per_month,
+      expect({ id: got.id, name: got.name, price_cents: got.price_cents, currency: got.currency, pages_per_day: got.pages_per_day, pages_per_month: got.pages_per_month, pages_total: got.pages_total,
         max_pages_per_document: got.max_pages_per_document, history_days: got.history_days, priority: got.priority, max_custom_handwritings: got.max_custom_handwritings, features: got.features })
-        .toEqual({ id: want.id, name: want.name, price_cents: want.price_cents, currency: want.currency, pages_per_day: want.pages_per_day, pages_per_month: want.pages_per_month,
+        .toEqual({ id: want.id, name: want.name, price_cents: want.price_cents, currency: want.currency, pages_per_day: want.pages_per_day, pages_per_month: want.pages_per_month, pages_total: want.pages_total,
           max_pages_per_document: want.max_pages_per_document, history_days: want.history_days, priority: want.priority, max_custom_handwritings: want.max_custom_handwritings, features: JSON.parse(JSON.stringify(want.features)) });
     });
   });
@@ -39,8 +39,10 @@ describe('offres : la base reflète EXACTEMENT src/config/plans.ts', () => {
   it('une offre incohérente est refusée par la base (une seule fenêtre de quota, valeurs bornées)', async () => {
     const base = plansForSync()[1]!;
     const bad: [string, Json][] = [
-      ['deux fenêtres', { ...base, id: 'x1', pages_per_day: 5 }],
-      ['aucune fenêtre', { ...base, id: 'x2', pages_per_month: null, pages_per_day: null }],
+      ['deux fenêtres (mois + jour)', { ...base, id: 'x1', pages_per_day: 5 }],
+      ['deux fenêtres (mois + total offert)', { ...base, id: 'x1b', pages_total: 3 }],
+      ['aucune fenêtre', { ...base, id: 'x2', pages_per_month: null, pages_per_day: null, pages_total: null }],
+      ['total offert nul', { ...base, id: 'x2b', pages_per_month: null, pages_total: 0 }],
       ['identifiant invalide', { ...base, id: 'Bad Id!' }],
       ['prix négatif', { ...base, id: 'x3', price_cents: -1 }],
       ['document de 9999 pages', { ...base, id: 'x4', max_pages_per_document: 9999 }],

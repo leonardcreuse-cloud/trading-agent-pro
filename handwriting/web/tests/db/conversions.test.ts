@@ -25,7 +25,7 @@ describe('démarrage d’une conversion : atomique (quota + historique + tâches
   it('scénario 11 — crée la conversion et ses pages, décompte le quota, et l’historique est visible de l’utilisateur', async () => {
     const u = await starter(), id = uuid();
     const r = await begin(u, { id, pages: 3, title: 'Cours de droit' });
-    expect(r).toMatchObject({ ok: true, conversion_id: id, status: 'queued', used: 3, limit: 100 });
+    expect(r).toMatchObject({ ok: true, conversion_id: id, status: 'queued', used: 3, limit: 150 });
     const c = await row(id);
     expect(c).toMatchObject({ user_id: u, status: 'queued', pages: 3, title: 'Cours de droit', engine_version: 'engine-test', priority: 0 });
     expect(new Date(c.expires_at as string).toISOString()).toBe('2026-04-14T12:00:00.000Z');     // + 30 jours (STARTER)
@@ -48,17 +48,17 @@ describe('démarrage d’une conversion : atomique (quota + historique + tâches
 
   it('quota dépassé : AUCUNE conversion, AUCUNE tâche, quota intact (tout ou rien)', async () => {
     const u = await db.newUser();
-    await begin(u, { pages: 2 });
+    await begin(u, { pages: 3 });                                       // les 3 pages de bienvenue de l'offre gratuite
     const id = uuid();
-    expect(await begin(u, { id, pages: 1 })).toMatchObject({ ok: false, reason: 'quota_exceeded' });
+    expect(await begin(u, { id, pages: 1 })).toMatchObject({ ok: false, reason: 'quota_exceeded', window_kind: 'lifetime' });
     expect(await row(id)).toBeUndefined();
     expect(await pagesOf(id)).toEqual([]);
-    expect(await usedOf(u)).toBe(2);
+    expect(await usedOf(u)).toBe(3);
   });
 
   it('document trop long : refusé sans trace', async () => {
     const u = await db.newUser(), id = uuid();
-    expect(await begin(u, { id, pages: 3 })).toMatchObject({ ok: false, reason: 'document_too_long' });
+    expect(await begin(u, { id, pages: 4 })).toMatchObject({ ok: false, reason: 'document_too_long' });
     expect(await row(id)).toBeUndefined();
   });
 
@@ -246,10 +246,10 @@ describe('historique : expiration sans fichier orphelin, suppression sans remise
 
   it('supprimer une conversion de son historique ne rend JAMAIS de crédit', async () => {
     const u = await db.newUser(), id = uuid();
-    await begin(u, { id, pages: 2 });
+    await begin(u, { id, pages: 3 });
     await db.service((c) => c.query(`delete from public.conversions where id = $1`, [id]));
     expect(await row(id)).toBeUndefined();
-    expect(await usedOf(u)).toBe(2);
+    expect(await usedOf(u)).toBe(3);
     expect(await db.rpc('consume_pages', [u, 1, uuid(), NOW])).toMatchObject({ ok: false, reason: 'quota_exceeded' });
   });
 });

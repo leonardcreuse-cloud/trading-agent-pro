@@ -286,6 +286,8 @@ summary.ghostBtn::-webkit-details-marker { display: none; }
   .railItem { width: 44px; }
   .desk { padding: 12px; }
   .iconBtn { width: 40px; height: 40px; }
+  .tools { padding-inline: 6px; }
+  .tools .iconBtn { width: 38px; }                /* les 9 outils de l'éditeur tiennent sur une ligne à 390 px */
   .segBtn { min-height: 38px; }
   .toast { bottom: 12px; }
   .popover { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(var(--nav-h) + 12px); max-width: none; }

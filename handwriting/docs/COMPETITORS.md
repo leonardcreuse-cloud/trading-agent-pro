@@ -37,9 +37,9 @@ Business avec publipostage, traceur et API, et un éditeur riche.
 3. **Texte exact garanti** (contrôle d'intégrité affiché), rien envoyé au serveur pour l'aperçu, texte supprimé après rendu : argument de confiance.
 4. **Design** et rapidité de l'aperçu ; aperçu multi-pages, galeries visuelles.
 
-## Conséquences sur le plan tarifaire (à décider)
-- Leur Starter (≈ 6 $ mensuel, 150 pages) est plus généreux que le nôtre (100 pages) : passer à **150 pages**.
-- Remise annuelle **33–35 %** chez eux contre 17 % proposés : l'aligner (≈ 2 mois offerts ne suffit pas ; viser « 8 mois payés sur 12 »).
+## Conséquences sur le plan tarifaire (décidées le 2026-11-30, voir `PRICING.md`)
+- Leur Starter (≈ 6 $ mensuel, 150 pages) est plus généreux que le nôtre (100 pages) : passer à **150 pages**. → **Fait** : 150 / 600 / 2 000 pages, mêmes volumes.
+- Remise annuelle **33–35 %** chez eux contre 17 % proposés : l'aligner (≈ 2 mois offerts ne suffit pas ; viser « 8 mois payés sur 12 »). → **Fait** : montants annuels explicites, −30 % à −33 %, équivalents mensuels sous les leurs.
 - Gratuit : 5 pages **une fois** chez eux ; **2 pages/jour** chez nous (≈ 60/mois) = trop généreux face à un Starter à 100 pages ; envisager un plafond mensuel
-  ou un quota de bienvenue + 1 page/jour.
+  ou un quota de bienvenue + 1 page/jour. → **Décidé par le titulaire : 3 pages de bienvenue, une seule fois** (pas de renouvellement).
 - Leur différenciation par formats (JPG seul en Starter, PDF en Pro, police personnelle en Premium) : notre grille est plus généreuse en bas ; à reconsidérer.

@@ -82,7 +82,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         </div>
       </section>
 
-      <section className={`container ${styles.showcase}`} aria-label={t('featuresTitle')}>
+      <section className={`container ${styles.showcase}`}>
         {showcase.map((s, i) => (
           <article key={s.title} className={styles.show} data-flip={i % 2 === 1}>
             <div>

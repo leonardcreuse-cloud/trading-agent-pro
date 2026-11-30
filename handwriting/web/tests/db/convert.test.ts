@@ -73,18 +73,17 @@ describe('création : droits, pagination, quota', () => {
     expect(r).toMatchObject({ ok: false, status: 403 });
   });
 
-  it('quota du jour : 2 pages pour FREE ; au-delà, 402 et rien n’est consommé ni créé', async () => {
+  it('pages de bienvenue : 3 pages pour FREE, une seule fois ; au-delà, 402 et rien n’est consommé ni créé', async () => {
     const u = await db.newUser('quota@x.test');
-    expect((await svc.createConversion(u, req())).ok).toBe(true);
-    expect((await svc.createConversion(u, req())).ok).toBe(true);
+    for (let i = 0; i < 3; i++) { expect((await svc.createConversion(u, req())).ok).toBe(true); await drain(); }     // rendues une à une : au plus 3 conversions actives à la fois
     const n0 = (await db.pool.query(`select count(*)::int as n from public.conversions where user_id = $1`, [u])).rows[0].n;
-    const third = await svc.createConversion(u, req());
-    expect(third).toMatchObject({ ok: false, status: 402, code: 'quota_exceeded' });
-    expect(await used(u)).toBe(2);
+    const fourth = await svc.createConversion(u, req());
+    expect(fourth).toMatchObject({ ok: false, status: 402, code: 'quota_exceeded', details: { window_kind: 'lifetime', used: 3, limit: 3, remaining: 0 } });
+    expect(await used(u)).toBe(3);
     expect((await db.pool.query(`select count(*)::int as n from public.conversions where user_id = $1`, [u])).rows[0].n).toBe(n0);
   });
 
-  it('plafond de pages par document de l’offre : FREE 2 pages max', async () => {
+  it('plafond de pages par document de l’offre : FREE 3 pages max', async () => {
     const u = await db.newUser('doc@x.test');
     const r = await svc.createConversion(u, req({ text: long(12) }));
     expect(r).toMatchObject({ ok: false, status: 403, code: 'document_too_long' });

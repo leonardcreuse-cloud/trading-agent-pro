@@ -1,32 +1,40 @@
-# Plan tarifaire proposé — Calamo
+# Plan tarifaire — Calamo
 
-> **Statut : VALIDÉ (P1 à P6 : « oui », 2026-11-30) et appliqué dans `web/src/config/plans.ts`** : filigrane sur FREE, usage commercial
-> dès PRO, aperçu « Mon écriture » pour tous, annuel (−17 %), pack +50 pages à 2,99 €. Les prix mensuels restent 0 / 4,99 / 9,99 / 19,99 €.
-> **Phase 2 (non construite) : offre BUSINESS, publipostage, API.** Les chiffres ci-dessous sont **calculés** à partir d'hypothèses
+> **Statut : grille v2 DÉCIDÉE par le titulaire et appliquée dans `web/src/config/plans.ts` (2026-11-30).** Gratuit = **3 pages de bienvenue**, une
+> seule fois (jamais renouvelées) ; abonnements **alignés sur la concurrence, « un poil moins cher »** ; le titulaire **reste en
+> micro-entreprise** (franchise en base de TVA : les prix affichés sont des prix nets, sans TVA — voir §8).
+> **Phase 2 (non construite) : offre BUSINESS, publipostage, API, packs de pages.** Les chiffres ci-dessous sont **calculés** à partir d'hypothèses
 > explicites ; celles marquées « à mesurer » ou « à vérifier » doivent l'être avant lancement.
 
-## 1. Ce que la proposition change par rapport au cahier des charges
+## 1. Ce que la grille change par rapport au cahier des charges
 
-La grille de prix reste la même (0 / 4,99 / 9,99 / 19,99 €, mensuel, TTC) : elle est cohérente avec le marché relevé (voir §6) et avec
-l'achat d'impulsion. Ce qui change, c'est **ce qui pousse à payer** :
+| | Cahier des charges | **Grille v2 (appliquée)** |
+|---|---|---|
+| Gratuit | 2 pages par jour | **3 pages de bienvenue, une seule fois** |
+| STARTER | 4,99 € · 100 p/mois | 4,99 € · **150** p/mois |
+| PRO | 9,99 € · 500 p/mois | **8,99 €** · **600** p/mois |
+| PREMIUM | 19,99 € · 2 000 p/mois | **17,99 €** · 2 000 p/mois |
+| Annuel | 10 mois payés sur 12 (−17 %) | montants **explicites** : 41,90 / 71,90 / 143,90 € (**−30 à −33 %**) |
 
-1. **Filigrane discret sur l'offre gratuite** (pied de page) — le levier de conversion n°1 des outils de génération. Le gratuit reste
-   utile pour essayer, mais pas pour produire un rendu « propre ».
-2. **« Mon écriture » devient la raison d'acheter PRO** : voir sa propre écriture générée est l'argument le plus fort de l'outil, et
+Ce qui pousse à payer :
+
+1. **Filigrane discret sur l'offre gratuite** (pied de page) — le levier de conversion n°1 des outils de génération.
+2. **Un gratuit qui se goûte puis s'arrête** : 3 pages pour juger la qualité, puis le choix d'une offre. Aucun renouvellement quotidien : un
+   étudiant qui veut continuer s'abonne (4,99 €, soit moins de 3,4 centimes la page).
+3. **« Mon écriture » devient la raison d'acheter PRO** : voir sa propre écriture générée est l'argument le plus fort de l'outil, et
    l'**aperçu** (1 paragraphe, filigrané, calculé dans le navigateur donc sans coût serveur) est offert aux visiteurs gratuits.
-3. **Abonnement annuel** (−17 % : 2 mois offerts) : meilleure trésorerie, moins de résiliations.
-4. **Packs de pages ponctuels** (+50 pages, 2,99 €) pour les pics (révisions, rentrée) sans forcer un changement d'offre.
-5. **Une offre BUSINESS (≈ 49 €/mois) en phase 2**, quand le publipostage et l'API existeront : c'est là que se trouve la plus grande
-   valeur perçue (un service concurrent de cartes manuscrites facture 3 à 4 $ **par carte**).
+4. **Abonnement annuel** (jusqu'à −33 %) : meilleure trésorerie, moins de résiliations.
+5. **Une offre BUSINESS (≈ 49 €/mois) en phase 2**, quand le publipostage et l'API existeront (un service concurrent de cartes manuscrites
+   facture 3 à 4 $ **par carte**).
 6. **Accès aux fonctions par offre** (déjà codé et testé) : stylos, annotations, couleurs de surligneur, styles, papiers, DPI, formats.
 
-## 2. Offres recommandées
+## 2. Offres
 
-| | **FREE** 0 € | **STARTER** 4,99 € | **PRO** 9,99 € ⭐ | **PREMIUM** 19,99 € |
+| | **FREE** 0 € | **STARTER** 4,99 € | **PRO** 8,99 € ⭐ | **PREMIUM** 17,99 € |
 |---|---|---|---|---|
 | Public visé | essayer | étudiants, usage ponctuel | créateurs, enseignants, particuliers exigeants | gros volumes, petites entreprises |
-| Pages | 2 / jour | 100 / mois | 500 / mois | 2 000 / mois |
-| Pages max par document | 2 | 20 | 60 | 120 |
+| Pages | **3 au total (une seule fois)** | 150 / mois | 600 / mois | 2 000 / mois |
+| Pages max par document | 3 | 20 | 60 | 120 |
 | Filigrane | **oui** | non | non | non |
 | Styles d'écriture | 3 | 10 | 12 (tous) | 12 (tous) |
 | Stylos | bille | bille, gel, feutre | + plume, crayon | + plume, crayon |
@@ -39,11 +47,13 @@ l'achat d'impulsion. Ce qui change, c'est **ce qui pousse à payer** :
 | Réglages | de base | étendus | avancés (graine, irrégularité…) | avancés |
 | File de rendu | normale | normale | normale | **prioritaire** |
 | Usage commercial | non | non | **oui** | oui |
-| Annuel (−17 %) | — | 49,90 € | 99,90 € | 199,90 € |
+| Annuel (payé en une fois) | — | **41,90 €** = 3,49 €/mois (−30 %) | **71,90 €** = 5,99 €/mois (−33 %) | **143,90 €** = 11,99 €/mois (−33 %) |
+| Prix par page (mensuel) | — | 3,3 c | 1,5 c | 0,9 c |
 
-Statut de chaque ligne : tout ce qui concerne styles, stylos, annotations, papiers, photo/scan, DPI, formats, « Mon écriture »
-(moteur) est **déjà construit et testé** côté moteur. L'interface, les comptes, le paiement, l'historique, le ZIP côté serveur
-et la file de rendu sont les jalons J4–J6 (voir `SAAS.md` §6). Une page de tarifs ne doit annoncer que ce qui est livré.
+Statut de chaque ligne : tout ce qui concerne styles, stylos, annotations, papiers, photo/scan, DPI, formats, formules, tableaux,
+imperfections est **construit et testé**. « Mon écriture » (assistant d'enregistrement), le paiement (J6), l'espace admin (J8) et le
+durcissement (J9) restent à faire (voir `SAAS.md` §6). Une page de tarifs ne doit annoncer que ce qui est livré : **les offres payantes
+affichent « Me prévenir » tant que `BILLING_OPEN` est faux** (`src/config/site.ts`).
 
 ## 3. Les fonctions « qui donnent envie de payer »
 
@@ -54,105 +64,139 @@ Classées par valeur perçue ÷ coût de réalisation. **Statut** : ✔ construi
 | 1 | **Mon écriture** (votre propre écriture, depuis une feuille photographiée) | effet « waouh » ; verrou naturel (le profil vit dans le compte) | PRO ×1, PREMIUM ×5 | ◐ | assistant UI 3–4 j |
 | 2 | **Rendu photo réaliste** (bureau, lumière, perspective) | rendu indiscernable d'une vraie photo | PRO+ | ✔ | — |
 | 3 | **Stylos** (gel, feutre, plume, crayon) et **12 styles** | personnalisation visible dès l'aperçu | par offre | ✔ | — |
-| 4 | **Surligneurs 5 couleurs, souligné/ondulé, barré, entouré, encadré** | « un vrai cahier annoté » ; très partageable | par offre | ✔ | barre d'outils 1–2 j |
+| 4 | **Surligneurs 5 couleurs, souligné/ondulé, barré, entouré, encadré** | « un vrai cahier annoté » ; très partageable | par offre | ✔ | — |
 | 5 | **PNG à fond transparent (encre seule)** | les créateurs superposent l'écriture à leurs planners, cartes, visuels | PRO+ | ○ | ≈ 1 j (la couche d'encre existe déjà) |
-| 6 | **Import DOCX / PDF (texte) / Markdown** | gain de temps immédiat sur les longs documents | STARTER+ | ○ | 2–3 j |
-| 7 | **Modèles** (lettre, fiche de révision, carte de remerciement, copie d'examen) | démarrage en un clic | tous (certains verrouillés) | ○ | 2 j |
+| 6 | **Import DOCX / Markdown / texte** et **collage intelligent** | gain de temps immédiat sur les longs documents | tous | ✔ | — |
+| 7 | **Modèles** (lettre, fiche de révision, carte de remerciement, copie d'examen) | démarrage en un clic | tous (certains verrouillés) | ✔ | — |
 | 8 | **Publipostage CSV** (« Cher {prénom}, … » → N lettres personnalisées, en ZIP) | **la fonction la plus rentable** : remplace un service à 3–4 $ la carte | PREMIUM / BUSINESS | ○ | 3–4 j |
 | 9 | **API REST** (clé, quotas, webhooks) | intégrations d'agences et de développeurs | BUSINESS | ○ | 1 sem. |
 | 10 | **Préréglages** (style + papier + stylo + encre enregistrés) | rapidité, fidélité de marque | PRO+ | ○ | 1 j |
 | 11 | **Plusieurs utilisateurs** (enseignants / équipes) | achats groupés | BUSINESS | ○ | 1 sem. |
+| 12 | **Formules mathématiques et tableaux manuscrits**, **imperfections naturelles** | cours de maths, sciences, comptabilité : le cas d'usage étudiant n°1 | selon l'offre | ✔ | — |
 
-Ordre conseillé après l'interface de base : **1 → 4 → 5 → 6 → 8** (les trois premiers sont déjà à moitié faits).
+Ordre conseillé : **1 → 5 → 8** (« Mon écriture », PNG transparent, publipostage).
 
-## 4. Économie unitaire (calculée)
+## 4. Économie unitaire (calculée, micro-entreprise)
 
-Hypothèses : TVA 20 % (France ; la TVA des autres pays de l'UE varie) ; frais Stripe 1,9 % + 0,25 € (cartes européennes standard
-1,5 % + 0,25 €, plus une marge pour les cartes premium/hors UE — **à vérifier** sur la page tarifaire Stripe) ; coût variable
+Hypothèses : **franchise en base de TVA** (le prix affiché est le revenu : aucune TVA à reverser) ; frais Stripe 1,9 % + 0,25 € (cartes européennes
+standard 1,5 % + 0,25 €, plus une marge pour les cartes premium/hors UE — **à vérifier** sur la page tarifaire Stripe) ; coût variable
 **0,003 €/page** (calcul ≈ 1,8 s mesuré + stockage + téléchargements, volontairement pessimiste — **à mesurer en production**) ;
 coûts fixes ≈ 80 €/mois (Vercel Pro, Neon (Postgres), Blob, e-mail, domaine, surveillance — **à vérifier**, Vercel Pro est requis pour un usage commercial).
+La marge ci-dessous est **avant cotisations sociales** (voir plus bas).
 
-| Offre | Prix TTC | Net après TVA et Stripe | Infra, quota plein | Marge au pire | Marge à 30 % d'usage |
-|---|---|---|---|---|---|
-| STARTER | 4,99 € | 3,81 € | 0,30 € | 92 % | 98 % |
-| PRO | 9,99 € | 7,89 € | 1,50 € | 81 % | 94 % |
-| PREMIUM | 19,99 € | 16,03 € | 6,00 € | 63 % | 89 % |
+**Abonnement mensuel**
 
-* **Le coût n'est pas la contrainte ; l'acquisition l'est.** À ces tarifs, 14 abonnés couvrent les coûts fixes.
-* **Point de vigilance** : PREMIUM au quota plein est l'offre la moins rentable (63 %). Le publipostage et l'API ne doivent donc **pas**
+| Offre | Prix | Net après Stripe | Infra, quota plein | Marge au pire | Marge à 30 % d'usage | Valeur vie* |
+|---|---|---|---|---|---|---|
+| STARTER | 4,99 € | 4,65 € | 0,45 € | 90 % | 97 % | ≈ 56 € |
+| PRO | 8,99 € | 8,57 € | 1,80 € | 79 % | 94 % | ≈ 100 € |
+| PREMIUM | 17,99 € | 17,40 € | 6,00 € | 66 % | 90 % | ≈ 195 € |
+
+**Abonnement annuel** (un seul paiement, donc un seul prélèvement de frais fixes Stripe)
+
+| Offre | Prix annuel | Équivalent mensuel net | Marge au pire | Marge à 30 % d'usage |
+|---|---|---|---|---|
+| STARTER | 41,90 € | 3,40 € | 87 % | 96 % |
+| PRO | 71,90 € | 5,86 € | 69 % | 91 % |
+| PREMIUM | 143,90 € | 11,74 € | **49 %** | 85 % |
+
+\* Valeur vie = (net − infra à 30 % d'usage) ÷ attrition mensuelle de 8 %.
+
+* **Le coût n'est pas la contrainte ; l'acquisition l'est.** À ces tarifs, une quinzaine d'abonnés couvrent les coûts fixes.
+* **Point de vigilance** : PREMIUM annuel au quota plein est l'offre la moins rentable (49 %). Le publipostage et l'API ne doivent donc **pas**
   y être inclus sans limite : ils vont dans BUSINESS.
-* **Valeur vie** (marge nette ÷ attrition mensuelle 8 %) : STARTER ≈ 46 €, PRO ≈ 96 €, PREMIUM ≈ 194 €.
-* Pack +50 pages : 2,18 € net pour 0,15 € de coût.
+* **Compte gratuit** : 3 pages **une seule fois** coûtent au plus **0,009 €** par compte (l'ancien « 2 pages par jour » coûtait jusqu'à 0,18 € par
+  mois et par compte actif). Même 10 000 faux comptes ne coûteraient que 90 € : le risque est la charge, pas la facture, d'où l'e-mail
+  vérifié obligatoire et les limites par IP (J9 : Turnstile).
+* **Cotisations de micro-entrepreneur** : proportionnelles au chiffre d'affaires **encaissé** (de l'ordre de 21 à 26 % selon la catégorie d'activité —
+  **taux à vérifier** sur autoentrepreneur.urssaf.fr, y compris la catégorie exacte d'un abonnement logiciel) ; aucune charge n'est déductible (abattement
+  forfaitaire). Les frais Stripe et l'hébergement restent à votre charge sans réduire l'assiette : la marge réelle est donc plus basse que ci-dessus.
 
 ### Scénarios (illustratifs, pas des prévisions)
 
-Hypothèses : visiteurs → inscrits 8 % → payants 4 % des inscrits ; mix 60 % STARTER / 33 % PRO / 7 % PREMIUM (ARPU net 6,01 € par abonné) ;
-attrition 8 %/mois ; régime établi.
+Hypothèses : visiteurs → inscrits 8 % → payants 4 % des inscrits ; mix 60 % STARTER / 33 % PRO / 7 % PREMIUM (prix moyen 7,22 €, net Stripe 6,83 € par abonné) ;
+attrition 8 %/mois ; régime établi ; paiement mensuel.
 
-| Scénario | Visiteurs/mois | Abonnés | MRR net | Résultat/mois |
+| Scénario | Visiteurs/mois | Abonnés | CA encaissé / an | Résultat/mois avant cotisations |
 |---|---|---|---|---|
-| Prudent | 3 000 | ≈ 120 | ≈ 720 € | ≈ 590 € |
-| Base | 10 000 | ≈ 400 | ≈ 2 400 € | ≈ 2 160 € |
-| Ambitieux | 30 000 | ≈ 1 200 | ≈ 7 200 € | ≈ 6 650 € |
+| Prudent | 3 000 | ≈ 120 | ≈ 10 400 € | ≈ 690 € |
+| Base | 10 000 | ≈ 400 | ≈ 34 700 € | ≈ 2 500 € |
+| Ambitieux | 30 000 | ≈ 1 200 | ≈ 104 000 € | ≈ 7 650 € |
 
-Ne comptent ni votre temps, ni le support, ni la publicité, ni l'impôt. Les taux de conversion sont des ordres de grandeur courants du
-« freemium » : **ils sont à mesurer** dès les premières semaines (tableau de bord admin, jalon J8) et le plan à ajuster.
+Ne comptent ni votre temps, ni le support, ni la publicité, ni les cotisations, ni l'impôt. Les taux de conversion sont des ordres de grandeur
+courants du « freemium » : **ils sont à mesurer** dès les premières semaines (tableau de bord admin, jalon J8) et le plan à ajuster.
+
+### Seuils de la micro-entreprise (à surveiller)
+
+Avec le prix moyen ci-dessus (≈ 86,6 € par abonné et par an) :
+
+| Seuil | Montant | Atteint vers… | Conséquence |
+|---|---|---|---|
+| Franchise en base de TVA (prestations de services) | ≈ 37 500 € (tolérance ≈ 41 250 €) — **sources divergentes, à vérifier sur impots.gouv.fr** | ≈ 430–475 abonnés | Facturer la TVA (20 % en France) : les prix affichés deviendraient TTC ou la marge baisserait de 17 % |
+| Ventes à des consommateurs d'autres pays de l'UE (services numériques) | 10 000 € par an au total dans l'UE — **à confirmer avec un comptable** | ≈ 115 abonnés hors de France | TVA du pays du client (guichet unique OSS), même en franchise en France |
+| Plafond de chiffre d'affaires micro (services, 2026) | 83 600 € (ventes : 203 100 €) | ≈ 965 abonnés | Passer au régime réel / société (EURL, SASU) |
+
+La grille actuelle fonctionne en micro-entreprise jusqu'à environ **400 abonnés** sans rien changer ; au-delà, un comptable doit décider du passage au régime
+réel (ou d'une société). Le code est prêt : `LEGAL.vatRegime` (`src/config/legal.ts`) passe de `'franchise'` à `'standard'` et les textes de prix suivent.
 
 ## 5. Mécanismes de conversion et de rétention
 
-* **Mur « quota atteint »** : message clair + comparaison d'offres + bouton d'achat (jamais de facturation surprise : arrêt net).
-* **Fonctions visibles mais verrouillées** dans le convertisseur (stylo plume, cadre, photo…), avec aperçu basse résolution filigrané.
+* **Mur « pages de bienvenue utilisées »** ✔ : le compteur « Pages de bienvenue utilisées : 1 sur 3 » est affiché dans l'Atelier et dans le compte ; une fois les 3 pages
+  utilisées, un bandeau l'annonce, le bouton de génération se désactive et un lien mène aux offres ; le serveur refuse (402) tout appel direct. Jamais de
+  facturation surprise : arrêt net.
+* **Fonctions visibles mais verrouillées** dans le convertisseur (stylo plume, cadre, photo…), avec le nom de l'offre qui les débloque.
 * **Aperçu « Mon écriture » gratuit** (calculé dans le navigateur) : coût serveur nul, effet commercial maximal.
 * **Rétention** : historique long, profils d'écriture et préréglages (ce qu'on perd en résiliant) ; après résiliation, profils conservés
   90 jours en lecture seule pour faciliter le retour ; export de ses propres données possible.
-* **Pas d'essai gratuit** : l'offre gratuite en tient lieu (moins d'abus). Annulation en un clic depuis le portail Stripe.
-* **Anti-abus** (le gratuit coûte presque rien mais attire les faux comptes) : e-mail vérifié, Turnstile, limites par IP (jalon J9).
+* **Pas d'essai gratuit** : les 3 pages de bienvenue en tiennent lieu. Annulation en un clic depuis le portail Stripe.
+* **Anti-abus** : e-mail vérifié (✔), limitation de débit par compte et par IP (✔), Turnstile (jalon J9). Les pages de bienvenue déjà utilisées **ne reviennent pas**
+  après un abonnement résilié (compteur « à vie » distinct du compteur de période, testé).
 
-## 6. Repères de marché relevés (à revérifier avant publication)
+## 6. Repères de marché (à revérifier avant publication)
 
+* **HandtextAI** (captures du titulaire, 2026-11-30) : 150 / 600 / 2 000 pages à **3,99 / 6,49 / 12,99 $ par mois facturés à l'année** (remises annoncées de 33 à 35 %) ;
+  **5 pages gratuites, une seule fois**. Les prix mensuels sans engagement ne sont pas affichés (estimation ≈ 5,99 / 9,99 / 19,99 $).
 * Outil de conversion texte → écriture, 3 niveaux : gratuit (5 conversions/mois), 9 $/mois (100), 19 $/mois (illimité) — [ink-written](https://ink-written.vercel.app/faq).
-* HandtextAI : premium ≈ 5,99 $/mois en annuel, 7,99 $/mois au mois — [aidirectory](https://aidirectory.com/handtextai).
 * Cartes manuscrites postales (autre produit, mêmes arguments de valeur) : ≈ 3,25 $ la carte + port, abonnements à partir de ≈ 449 $/mois — [G2](https://www.g2.com/products/handwrytten/pricing), [Simply Noted](https://simplynoted.com/blogs/news/handwritten-note-service-cost-pricing-guide-2026).
 * Calligraphr (polices à partir de son écriture) : paiement unique ou abonnement ; prix non confirmé par ma recherche — [calligraphr.com/pricing](https://www.calligraphr.com/pricing).
 * Frais Stripe cartes européennes : 1,5 % + 0,25 € (standard) — [support Stripe](https://support.stripe.com/questions/pricing-updates-for-businesses-based-in-the-european-economic-area-(eea)) (page de 2023).
 
-## 7. Décisions à prendre
+### Positionnement : mêmes volumes, prix un peu plus bas
 
-| # | Question | Ma recommandation |
+| Volume | HandtextAI (annuel, par mois) | **Calamo (annuel, par mois)** | Écart affiché | HandtextAI (mensuel, estimé) | **Calamo (mensuel)** |
+|---|---|---|---|---|---|
+| 150 pages | 3,99 $ | **3,49 €** | −12 % | ≈ 5,99 $ | **4,99 €** |
+| 600 pages | 6,49 $ | **5,99 €** | −8 % | ≈ 9,99 $ | **8,99 €** |
+| 2 000 pages | 12,99 $ | **11,99 €** | −8 % | ≈ 19,99 $ | **17,99 €** |
+| Gratuit | 5 pages, une fois | **3 pages, une fois** | | | |
+
+Comparaison **numérique** (un euro vaut en général plus qu'un dollar : l'avantage réel est un peu plus faible, selon le taux de change). Le test
+`tests/plans.test.ts` garantit que l'équivalent mensuel de chaque abonnement annuel reste **sous** le prix de la concurrence relevé ici.
+Le gratuit est volontairement un peu moins généreux (3 pages au lieu de 5) : à vous de décider si l'écart vaut la perte d'inscrits ; passer à 5 pages
+ne coûte qu'une ligne dans `plans.ts` (+ 0,006 € par compte).
+
+## 7. Décisions
+
+| # | Question | Décision |
 |---|---|---|
-| P1 | Filigrane sur FREE ? | **Oui** (pied de page discret) |
-| P2 | Conserver 4,99 / 9,99 / 19,99 € ? | **Oui** ; tester 11,99 € pour PRO après 3 mois de données |
-| P3 | Ajouter l'annuel (−17 %) et les packs de pages ? | **Oui** (deux prix Stripe de plus, aucune complexité de code) |
-| P4 | Ajouter BUSINESS (≈ 49 €) en phase 2 ? | **Oui**, avec publipostage + API + usage commercial |
-| P5 | Aperçu « Mon écriture » gratuit ? | **Oui** (calculé côté navigateur) |
-| P6 | Fonctions à construire en premier ? | « Mon écriture » (UI), PNG transparent, import DOCX, publipostage |
+| P1 | Filigrane sur FREE ? | **Oui** (pied de page discret) — appliqué |
+| P2 | Prix mensuels | **4,99 / 8,99 / 17,99 €**, alignés sur la concurrence, un peu moins chers — appliqué (2026-11-30) |
+| P3 | Annuel et packs de pages | Annuel : **montants explicites 41,90 / 71,90 / 143,90 €** — appliqué. Packs : non construits (pas de table de crédits), **non affichés** |
+| P4 | Ajouter BUSINESS (≈ 49 €) en phase 2 ? | **Oui**, avec publipostage + API + usage commercial (non construit) |
+| P5 | Aperçu « Mon écriture » gratuit ? | **Oui** (calculé côté navigateur) — appliqué |
+| P6 | Fonctions à construire en premier ? | « Mon écriture » (UI), PNG transparent, publipostage |
+| P7 | Offre gratuite | **3 pages de bienvenue, une seule fois** (décision du titulaire, 2026-11-30) — appliqué |
+| P8 | Statut juridique | **Micro-entreprise** conservée : franchise en base de TVA, prix sans TVA — appliqué dans les textes ; à confirmer sur impots.gouv.fr |
 
 ## 8. Points de vigilance (non négociables)
 
 * **Usage et conformité** : l'outil peut être détourné (devoirs « faits main », faux documents). Charte d'utilisation dans les CGU, ne
-  jamais vanter la triche dans le marketing, ne pas viser « faux manuscrit officiel ». À faire relire par un juriste (avec la TVA
-  intracommunautaire et le droit de rétractation de 14 jours pour services numériques).
+  jamais vanter la triche dans le marketing, ne pas viser « faux manuscrit officiel ». À faire relire par un juriste (avec le droit de
+  rétractation de 14 jours pour services numériques).
 * **Honnêteté de la page de tarifs** : n'afficher que les fonctions livrées ; pas de « illimité » ; pas d'avis clients fictifs.
-* **Prix affichés TTC** ; TVA par pays via Stripe Tax (à activer, coût à vérifier).
-
-## 9. Proposition de grille v2 — EN ATTENTE de la réponse du titulaire (2026-11-30)
-
-Rien n'est appliqué : `plans.ts` garde la grille du §2 tant que le titulaire n'a pas répondu. Si « oui », le changement tient en un fichier (`plans.ts`
-+ constante `ANNUAL_MONTHS_CHARGED`) et le site, la FAQ et les tests suivent automatiquement.
-
-| | **Gratuit** | **STARTER** | **PRO** ⭐ | **PREMIUM** |
-|---|---|---|---|---|
-| Prix mensuel TTC | 0 € | 4,99 € | 9,99 € | 19,99 € |
-| Pages | 1 / jour + **5 pages de bienvenue** (valables 30 jours) | **150** / mois (avant : 100) | **600** / mois (avant : 500) | 2 000 / mois |
-| Annuel (**8 mois payés sur 12**, −33 %) | — | **39,90 €** (3,32 €/mois) | **79,90 €** (6,66 €/mois) | **159,90 €** (13,33 €/mois) |
-| Prix par page (mensuel) | — | 3,3 c | 1,7 c | 1,0 c |
-| Marge brute, quota plein (mensuel / annuel) | — | 88 % / 83 % | 77 % / 67 % | 63 % / 45 % |
-| Marge brute à 30 % d'usage (mensuel / annuel) | — | 96 % / 95 % | 93 % / 90 % | 89 % / 83 % |
-
-Marges : hypothèses du §4 (TVA 20 %, Stripe 1,9 % + 0,25 €, 0,003 €/page, pessimiste). Un compte gratuit actif tous les jours coûte au plus 0,09 € / mois
-(1 page/jour) contre 0,18 € (2 pages/jour). Repère concurrent (HandtextAI, relevé par captures) : 150 / 600 / 2 000 pages à 3,99 / 6,49 / 12,99 $ par mois facturés à l'année.
-
-**Coût de réalisation** : Starter, Pro, annuel = `plans.ts` seul (≈ 1 h avec tests). Les **5 pages de bienvenue** (et les **packs de pages** déjà affichés dans `PAGE_PACKS`) exigent
-un **solde de pages** qui n'existe pas encore en base (table de crédits + consommation dans `begin_conversion`) : ≈ 1 jour avec tests concurrents. Tant qu'il n'existe pas, le bloc « packs »
-n'est plus affiché sur la page des tarifs (il l'était par anticipation).
-
+* **Prix et TVA** : tant que le titulaire est en franchise en base, **« TVA non applicable, article 293 B du CGI »** doit figurer près des prix, dans les CGU
+  et sur chaque facture (la page des tarifs, les CGU et les mentions légales l'affichent depuis `LEGAL.vatRegime`). Le jour où la franchise prend fin, passer
+  `vatRegime` à `'standard'` : les textes affichent alors « TVA incluse » et le numéro de TVA devient obligatoire dans les mentions légales. Stripe Tax
+  (TVA par pays) ne sera nécessaire qu'à ce moment-là.
+* **Mentions légales d'un entrepreneur individuel** : nom et prénom, adresse (une adresse de **domiciliation** est possible si l'on ne souhaite pas afficher son
+  domicile), SIRET, e-mail de contact, directeur de la publication (le même nom) : à renseigner dans `src/config/legal.ts`.

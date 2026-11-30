@@ -26,10 +26,12 @@ function grouped<T>(plans: readonly PlanConfig[], loc: Loc, value: (p: PlanConfi
 const firstWith = (plans: readonly PlanConfig[], test: (p: PlanConfig) => boolean, loc: Loc): string => { const p = plans.find(test); return p ? planLabel(p, loc) : '—'; };
 
 function quotaText(p: PlanConfig, loc: Loc): string {
-  const per = 'pagesPerDay' in p.quota;
-  const n = 'pagesPerDay' in p.quota ? p.quota.pagesPerDay : p.quota.pagesPerMonth;
-  if (loc === 'fr') return `${n} page${n > 1 ? 's' : ''} par ${per ? 'jour' : 'mois'}`;
-  return `${n} page${n === 1 ? '' : 's'} per ${per ? 'day' : 'month'}`;
+  if ('pagesTotal' in p.quota) {          // pages de bienvenue : offertes une seule fois, sans renouvellement
+    const n = p.quota.pagesTotal;
+    return loc === 'fr' ? `${n} page${n > 1 ? 's' : ''} de bienvenue (offertes une seule fois, sans renouvellement)` : `${n} welcome page${n === 1 ? '' : 's'} (one-time, no renewal)`;
+  }
+  const n = p.quota.pagesPerMonth;
+  return loc === 'fr' ? `${n} page${n > 1 ? 's' : ''} par mois` : `${n} page${n === 1 ? '' : 's'} per month`;
 }
 
 export function planFacts(loc: Loc, plans: readonly PlanConfig[] = PLAN_LIST): Record<string, string> {

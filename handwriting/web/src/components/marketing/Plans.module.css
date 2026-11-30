@@ -6,7 +6,7 @@
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; align-items: stretch; }
 .plan { position: relative; display: flex; flex-direction: column; gap: 0.35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 1.5rem 1.25rem 1.25rem; }
 .plan[data-popular='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
-.plan h3 { margin: 0; font-size: 1.15rem; }
+.plan h2 { margin: 0; font-size: 1.15rem; }
 .popular { position: absolute; top: -0.75rem; left: 1rem; margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); padding: 0.15rem 0.6rem; border-radius: 999px; }
 .price { margin: 0.25rem 0 0; font-family: var(--font-serif); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.02em; }
 .price small, .sumPrice small { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 400; color: var(--muted); }

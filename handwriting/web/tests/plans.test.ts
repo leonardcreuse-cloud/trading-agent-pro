@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ANNOTATION_KINDS, ANNUAL_MONTHS_CHARGED, PAGE_PACKS, annualPriceCents, INK_IDS, PAPER_IDS, PEN_IDS, PLAN_IDS, PLAN_LIST, PLANS, getPlan, plansForSync, type PlanConfig } from '@/config/plans';
+import { ANNOTATION_KINDS, PAGE_PACKS, annualDiscountPercent, annualPriceCents, INK_IDS, PAPER_IDS, PEN_IDS, PLAN_IDS, PLAN_LIST, PLANS, getPlan, plansForSync, quotaPages, quotaWindow } from '@/config/plans';
 import { loadEngine } from '@/lib/engine';
-
-const pages = (p: PlanConfig) => ('pagesPerDay' in p.quota ? p.quota.pagesPerDay : p.quota.pagesPerMonth);
 
 describe('offres : conformité au cahier des charges', () => {
   it('quatre offres, aux prix et quotas demandés', () => {
     expect(PLAN_IDS).toEqual(['free', 'starter', 'pro', 'premium']);
-    expect(PLAN_LIST.map((p) => p.priceCents)).toEqual([0, 499, 999, 1999]);
-    expect(PLANS.free.quota).toEqual({ pagesPerDay: 2 });
-    expect(PLANS.starter.quota).toEqual({ pagesPerMonth: 100 });
-    expect(PLANS.pro.quota).toEqual({ pagesPerMonth: 500 });
+    expect(PLAN_LIST.map((p) => p.priceCents)).toEqual([0, 499, 899, 1799]);
+    expect(PLANS.free.quota).toEqual({ pagesTotal: 3 });                       // 3 pages de bienvenue, une seule fois
+    expect(PLANS.starter.quota).toEqual({ pagesPerMonth: 150 });
+    expect(PLANS.pro.quota).toEqual({ pagesPerMonth: 600 });
     expect(PLANS.premium.quota).toEqual({ pagesPerMonth: 2000 });
     expect(PLANS.free.features.styleLimit).toBe(3);
     expect(PLANS.starter.features.styleLimit).toBe(10);
@@ -30,9 +28,8 @@ describe('offres : conformité au cahier des charges', () => {
       const lo = PLAN_LIST[i - 1]!, hi = PLAN_LIST[i]!;
       const where = `${hi.id} vs ${lo.id}`;
       expect(hi.priceCents, where).toBeGreaterThan(lo.priceCents);
-      // les fenêtres de quota diffèrent (jour / mois) : on compare en pages par mois de 30 jours
-      const monthly = (p: PlanConfig) => ('pagesPerDay' in p.quota ? p.quota.pagesPerDay * 30 : p.quota.pagesPerMonth);
-      expect(monthly(hi), where).toBeGreaterThanOrEqual(monthly(lo));
+      // les fenêtres de quota diffèrent (total offert / mois) : une offre supérieure ne donne jamais moins de pages
+      expect(quotaPages(hi), where).toBeGreaterThanOrEqual(quotaPages(lo));
       expect(hi.maxPagesPerDocument, where).toBeGreaterThanOrEqual(lo.maxPagesPerDocument);
       expect(hi.historyDays, where).toBeGreaterThanOrEqual(lo.historyDays);
       expect(hi.priority, where).toBeGreaterThanOrEqual(lo.priority);
@@ -59,23 +56,36 @@ describe('offres : conformité au cahier des charges', () => {
     }
   });
 
-  it('annuel : 2 mois offerts (−17 %), rien pour FREE ; pack de 50 pages à 2,99 €', () => {
-    expect(ANNUAL_MONTHS_CHARGED).toBe(10);
-    expect(PLAN_IDS.map((id) => annualPriceCents(id))).toEqual([null, 4990, 9990, 19990]);
+  it('annuel : montants explicites, remise de 30 à 33 %, rien pour FREE', () => {
+    expect(PLAN_IDS.map((id) => annualPriceCents(id))).toEqual([null, 4190, 7190, 14390]);
+    expect(PLAN_IDS.map((id) => annualDiscountPercent(id))).toEqual([null, 30, 33, 33]);
     for (const id of ['starter', 'pro', 'premium'] as const) {
       const yearly = annualPriceCents(id)!;
-      expect(yearly).toBeLessThan(PLANS[id].priceCents * 12);
-      expect(1 - yearly / (PLANS[id].priceCents * 12)).toBeCloseTo(1 / 6, 2);
+      expect(yearly, id).toBeLessThan(PLANS[id].priceCents * 12);
+      expect(yearly, id).toBeGreaterThan(PLANS[id].priceCents * 6);                // jamais une remise absurde (> 50 %)
+      expect(yearly % 10, `${id} : prix psychologique en x,x0 €`).toBe(0);
     }
-    expect(PAGE_PACKS).toEqual([{ id: 'pack50', pages: 50, priceCents: 299, validMonths: 12 }]);
-    // un pack ne doit jamais coûter moins cher par page que l'abonnement le moins cher (sinon on s'abonne pour rien… ou on ne s'abonne plus)
-    expect(PAGE_PACKS[0].priceCents / PAGE_PACKS[0].pages).toBeGreaterThan(PLANS.starter.priceCents / 100);
   });
 
-  it('seule l’offre gratuite a un quota journalier ; les payantes sont mensuelles (période de facturation)', () => {
-    expect('pagesPerDay' in PLANS.free.quota).toBe(true);
-    for (const id of ['starter', 'pro', 'premium'] as const) expect('pagesPerMonth' in PLANS[id].quota).toBe(true);
-    for (const p of PLAN_LIST) expect(pages(p)).toBeGreaterThan(0);
+  it('positionnement : juste sous la concurrence (HandtextAI : 150 / 600 / 2000 pages à 3,99 / 6,49 / 12,99 $ par mois en annuel)', () => {
+    expect(PLAN_LIST.slice(1).map(quotaPages)).toEqual([150, 600, 2000]);        // mêmes volumes que la concurrence
+    const monthlyInAnnual = PLAN_LIST.slice(1).map((p) => p.annualPriceCents! / 12 / 100);
+    [3.99, 6.49, 12.99].forEach((rival, i) => expect(monthlyInAnnual[i], PLAN_LIST[i + 1]!.id).toBeLessThan(rival));
+  });
+
+  it('pack de 50 pages à 2,99 € : jamais moins cher par page que le plus petit abonnement (sinon on ne s\'abonne plus)', () => {
+    expect(PAGE_PACKS).toEqual([{ id: 'pack50', pages: 50, priceCents: 299, validMonths: 12 }]);
+    const perPage = (cents: number, pages: number) => cents / pages;
+    expect(perPage(PAGE_PACKS[0].priceCents, PAGE_PACKS[0].pages)).toBeGreaterThan(perPage(PLANS.starter.priceCents, quotaPages(PLANS.starter)));
+  });
+
+  it('quota : l\'offre gratuite est un total offert une seule fois ; les payantes sont mensuelles (période de facturation)', () => {
+    expect('pagesTotal' in PLANS.free.quota).toBe(true);
+    expect(quotaWindow(PLANS.free)).toBe('lifetime');
+    for (const id of ['starter', 'pro', 'premium'] as const) { expect('pagesPerMonth' in PLANS[id].quota).toBe(true); expect(quotaWindow(PLANS[id])).toBe('period'); }
+    for (const p of PLAN_LIST) expect(quotaPages(p)).toBeGreaterThan(0);
+    // le total offert se dépense en un seul document, sinon la limite par document le rendrait inutilisable
+    expect(PLANS.free.maxPagesPerDocument).toBe(quotaPages(PLANS.free));
   });
 
   it('« Mon écriture » : 1 profil en PRO, 5 en PREMIUM, aucun avant', () => {
@@ -130,7 +140,8 @@ describe('offres : synchronisation vers la base', () => {
     expect(rows).toHaveLength(4);
     for (const r of rows) {
       expect(r.id).toMatch(/^[a-z][a-z0-9_]{1,31}$/);
-      expect((r.pages_per_day === null) !== (r.pages_per_month === null)).toBe(true);
+      expect([r.pages_per_day, r.pages_per_month, r.pages_total].filter((v) => v !== null)).toHaveLength(1);
+      expect(r.pages_per_day).toBeNull();                                         // aucune offre n'a de quota au jour
       expect(Number.isInteger(r.price_cents)).toBe(true);
       expect(JSON.stringify(r.features).length).toBeLessThan(2000);
     }

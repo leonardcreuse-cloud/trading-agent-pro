@@ -50,8 +50,8 @@ describe('offres affichées : tout vient de plans.ts', () => {
     expect([e.pngFrom, e.zipFrom, e.sizesFrom]).toEqual(['Starter', 'Pro', 'Starter']);
     expect(e.dpiList).toBe('150 dpi (Free), 200 dpi (Starter), 300 dpi (Pro, Premium)');
     expect(f.retention).toBe('7 jours (Gratuite), 30 jours (Starter), 365 jours (Pro, Premium)');
-    expect(e.freeQuota).toBe('2 pages per day');
-    expect(f.freeQuota).toBe('2 pages par jour');
+    expect(e.freeQuota).toBe('3 welcome pages (one-time, no renewal)');
+    expect(f.freeQuota).toBe('3 pages de bienvenue (offertes une seule fois, sans renouvellement)');
     expect(e.freeInks).toBe('black or blue');
     expect(f.freeInks).toBe('noir ou bleu');
     expect([e.styleCount, e.paperCount, e.penCount, e.inkCount, e.highlighterCount]).toEqual(['12', '6', '5', '3', '5']);
@@ -110,9 +110,18 @@ describe('référencement', () => {
 });
 
 describe('informations légales', () => {
+  const filled = { publisher: 'X', address: 'Y', registration: 'Z', director: 'W', email: 'a@b.c' };
+
   it('rien n\'est inventé : tant que l\'éditeur n\'a rien renseigné, tout est signalé comme manquant', () => {
     expect(missingLegalFields(LEGAL).sort()).toEqual(['address', 'director', 'email', 'publisher', 'registration']);
-    expect(legalComplete({ publisher: 'X', address: 'Y', registration: 'Z', director: 'W', email: 'a@b.c' })).toBe(true);
-    expect(legalComplete({ publisher: 'X', address: ' ', registration: 'Z', director: 'W', email: 'a@b.c' })).toBe(false);
+    expect(legalComplete({ ...filled, vatRegime: 'franchise' })).toBe(true);
+    expect(legalComplete({ ...filled, address: ' ', vatRegime: 'franchise' })).toBe(false);
+  });
+
+  it('micro-entreprise : franchise en base de TVA par défaut (aucun numéro de TVA exigé) ; assujetti : numéro de TVA obligatoire', () => {
+    expect(LEGAL.vatRegime).toBe('franchise');
+    expect(missingLegalFields({ ...filled, vatRegime: 'franchise' })).toEqual([]);
+    expect(missingLegalFields({ ...filled, vatRegime: 'standard' })).toEqual(['vat']);
+    expect(legalComplete({ ...filled, vatRegime: 'standard', vat: 'FR00123456789' })).toBe(true);
   });
 });

@@ -9,8 +9,8 @@ Document vivant. Le détail du moteur est dans `ARCHITECTURE.md` ; l'historique 
 | D1 | Où vit le SaaS | `handwriting/web/` (extractible plus tard dans un dépôt dédié) |
 | D2 | Rendu | fonctions serverless, une page par appel, file prioritaire en base ; worker dédié seulement si le volume l'exige |
 | D3 | Nom / domaine | **Calamo** (choisi le 2026-11-30 ; du latin *calamus*, roseau taillé pour écrire). Marque (INPI, TMview, OMPI : classes 9, 41, 42) et domaines (.com, .fr, .app) **à vérifier avant lancement** ; nom centralisé dans `web/src/config/brand.ts` |
-| D4 | Offres | FREE 0 € · STARTER 4,99 € · PRO 9,99 € · PREMIUM 19,99 € — grille dans `web/src/config/plans.ts` (source unique) |
-| D5 | Comptage | 1 page A4 rendue = 1 crédit ; pagination calculée par le serveur ; échec = remboursement automatique ; re-téléchargement et PNG gratuits ; FREE : jour UTC ; payants : période de facturation Stripe |
+| D4 | Offres | FREE 0 € (**3 pages de bienvenue, une seule fois**) · STARTER 4,99 € (150 p/mois) · PRO 8,99 € (600) · PREMIUM 17,99 € (2 000) ; annuel 41,90 / 71,90 / 143,90 € — grille dans `web/src/config/plans.ts` (source unique), justification dans `PRICING.md` ; **micro-entreprise** (franchise en base de TVA : prix sans TVA) |
+| D5 | Comptage | 1 page A4 rendue = 1 crédit ; pagination calculée par le serveur ; échec = remboursement automatique ; re-téléchargement et PNG gratuits ; FREE : total « à vie » (jamais renouvelé) ; payants : période de facturation Stripe |
 | D6 | Paiement échoué | accès conservé pendant les relances Stripe (~7 j) puis retour à FREE |
 | D7 | Conservation | historique : FREE 7 j · STARTER 30 j · PRO/PREMIUM 12 mois ; suppression à tout moment |
 | D8 | Visiteurs | aperçu seul (1 page, basse résolution) ; export après inscription gratuite |
@@ -86,7 +86,8 @@ Migrations dans `web/db/migrations/` (6 fichiers, `…110000_platform.sql` en pr
 **Quotas (`consume_pages`)** : atomique (UPDATE conditionnel `used + n <= limite`, verrou de ligne), idempotent (journal `usage_events`
 unique par conversion, inséré *avant* le compteur), remboursement automatique en cas d'échec (jamais sous zéro), identifiant remboursé
 non rejouable gratuitement. Les limites viennent de la table `plans`, jamais d'un paramètre de l'appelant.
-Fenêtres : offre gratuite = jour UTC ; offres payantes = période de facturation Stripe. Tolérance de renouvellement : 2 jours ;
+Fenêtres : offre gratuite = total « à vie » (`lifetime` : 3 pages de bienvenue, jamais remises à zéro, copie unique de l'usage passé par la migration `20261130120000`) ;
+offres payantes = période de facturation Stripe (`period`) ; la base sait aussi gérer un quota au jour (`day`, testé) mais aucune offre n'en utilise. Tolérance de renouvellement : 2 jours ;
 impayé : 7 jours de relance puis retour à FREE (D6).
 
 **`begin_conversion`** : quota + ligne d'historique + tâches de rendu dans UNE transaction ; demandes d'un même utilisateur sérialisées
@@ -155,8 +156,8 @@ compacte, technique, aérée, brouillon, élégante.
 
 ## 5quater. Hébergement Vercel (créé le 2026-11-30)
 
-- **Projet Vercel `manuscrit`** (`prj_PDXyyNbmbYPAWF8KjVQhdJuyd2Tk`), **distinct** du projet `allo-nuisibles` (jamais modifié), dans la même équipe
-  (formule Pro). Root Directory `handwriting/web`, Node 22, fichiers hors racine inclus. **Non relié à git, aucun déploiement** : rien
+- **Projet Vercel `manuscrit`** (`prj_PDXyyNbmbYPAWF8KjVQhdJuyd2Tk`), hébergé provisoirement dans une équipe de transition (formule Pro) : **à déplacer dans une équipe
+  dédiée à Calamo** (marche à suivre et liste de contrôle : `DEPLOY.md`). Root Directory `handwriting/web`, Node 22, fichiers hors racine inclus. **Non relié à git, aucun déploiement** : rien
   n'est public. **Dépôt GitHub relié le 2026-11-30** (application Vercel limitée au seul dépôt) ; branche de production encore `main` (qui contient
   autre chose) : à régler sur la branche de développement tant qu'il n'y a pas de branche de production dédiée.
 - **Store Blob privé `manuscrit-conversions`** (Francfort), connecté au projet (`BLOB_READ_WRITE_TOKEN` en production, preview, development).

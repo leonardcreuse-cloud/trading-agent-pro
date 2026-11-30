@@ -85,7 +85,7 @@ export function AuthForm({ mode, token }: { mode: Mode; token?: string }) {
           <input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'login' ? undefined : PASSWORD_MIN} maxLength={128} />
         </label>
       )}
-      {mode === 'signup' && <label className={styles.check}><input type="checkbox" required /><span>{t('consent')}</span></label>}
+      {mode === 'signup' && <label className={styles.check}><input type="checkbox" required /><span>{t.rich('consent', { terms: (c) => <Link href="/legal/terms" target="_blank" rel="noopener">{c}</Link>, privacy: (c) => <Link href="/legal/privacy" target="_blank" rel="noopener">{c}</Link> })}</span></label>}
       {error && <p role="alert" data-testid="auth-error" className={styles.error}>{error}</p>}
       <button type="submit" className={styles.button} disabled={busy}>
         {busy ? t('working') : mode === 'signup' ? t('signup') : mode === 'login' ? t('login') : mode === 'forgot' ? t('sendLink') : t('savePassword')}

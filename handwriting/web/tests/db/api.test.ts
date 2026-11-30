@@ -102,11 +102,13 @@ describe('parcours complet via l’API', () => {
     const u = await db.newUser('q@x.test');
     asUser(u);
     const route = await import('@/app/api/convert/route');
-    expect((await route.POST(post('/api/convert', body()))).status).toBe(201);
-    expect((await route.POST(post('/api/convert', body()))).status).toBe(201);
+    const work = await import('@/app/api/convert/work/route');
+    for (let i = 0; i < 3; i++) { expect((await route.POST(post('/api/convert', body()))).status).toBe(201); await work.POST(post('/api/convert/work')); }     // les 3 pages de bienvenue, rendues une à une
     const q = await route.POST(post('/api/convert', body()));
     expect(q.status).toBe(402);
-    expect((await q.json()).error).toBe('quota_exceeded');
+    const refused = await q.json();
+    expect(refused.error).toBe('quota_exceeded');
+    expect(refused.details).toMatchObject({ window_kind: 'lifetime', used: 3, limit: 3, remaining: 0 });      // le client choisit le message « pages de bienvenue »
     const forbidden = await route.POST(post('/api/convert', body({ pen: 'fountain' })));
     expect(forbidden.status).toBe(403);
     expect((await forbidden.json()).violations[0].code).toBe('pen_locked');

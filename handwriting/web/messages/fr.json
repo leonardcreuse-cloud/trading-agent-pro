@@ -13,6 +13,13 @@
     "body": "Cette page n'existe pas ou a été déplacée.",
     "home": "Retour à l'accueil"
   },
+  "Errors": {
+    "title": "Une erreur est survenue",
+    "body": "Une erreur inattendue s'est produite. Rien n'a été facturé. Vous pouvez réessayer ou revenir à l'accueil.",
+    "reference": "Référence : {code}",
+    "retry": "Réessayer",
+    "home": "Retour à l'accueil"
+  },
   "Converter": {
     "title": "Convertisseur",
     "lead": "Tapez ou collez votre texte. L'aperçu est calculé dans votre navigateur : votre texte n'est envoyé nulle part.",
@@ -122,38 +129,11 @@
       }
     },
     "markLocked": "Non disponible avec votre offre : {marks} (à partir de l'offre {plan}). Les marqueurs restent du texte simple tant que vous n'avez pas changé d'offre.",
-    "optionLocked": "Une des options choisies n'est pas disponible avec votre offre. Choisissez-en une autre.",
-    "export": {
-      "title": "Export",
-      "usageDay": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) aujourd'hui",
-      "usageMonth": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) sur la période",
-      "quality": "Qualité d'export",
-      "generate": "Générer le document ({pages, plural, one {# page} other {# pages}})",
-      "working": "Génération…",
-      "progress": "Rendu : {done} page(s) sur {pages} terminée(s)",
-      "ready": "Votre document est prêt ({pages, plural, one {# page} other {# pages}}).",
-      "pngPage": "Page du PNG",
-      "pageN": "Page {n}",
-      "visitor": "Créez un compte gratuit pour exporter votre document en PDF (2 pages par jour, gratuit).",
-      "signup": "Créer un compte gratuit",
-      "login": "Connexion",
-      "errors": {
-        "generic": "Le document n'a pas pu être généré. Rien n'a été facturé.",
-        "quota_exceeded": "Vous avez utilisé toutes les pages de votre offre pour cette période.",
-        "document_too_long": "Ce document est plus long que ce que votre offre permet.",
-        "too_many_active": "Plusieurs documents sont déjà en cours de génération. Attendez qu'un document se termine.",
-        "not_in_plan": "Une des options choisies n'est pas incluse dans votre offre.",
-        "rate_limited": "Trop de requêtes. Réessayez dans quelques minutes.",
-        "unauthenticated": "Veuillez vous reconnecter.",
-        "text_missing": "Le document n'a pas pu être généré. Rien n'a été facturé.",
-        "pagination_changed": "Le document n'a pas pu être généré. Rien n'a été facturé.",
-        "render_timeout": "Le document a mis trop de temps à se générer. Rien n'a été facturé."
-      }
-    }
+    "optionLocked": "Une des options choisies n'est pas disponible avec votre offre. Choisissez-en une autre."
   },
   "Auth": {
     "signupTitle": "Créer votre compte",
-    "signupLead": "Gratuit pour commencer : 2 pages par jour. Confirmez votre e-mail pour activer le compte.",
+    "signupLead": "Gratuit pour commencer : {n, plural, one {# page de bienvenue offerte} other {# pages de bienvenue offertes}}. Confirmez votre e-mail pour activer le compte.",
     "loginTitle": "Connexion",
     "loginLead": "Content de vous revoir.",
     "forgotTitle": "Mot de passe oublié ?",
@@ -173,7 +153,7 @@
     "noAccount": "Pas encore de compte ?",
     "forgot": "Mot de passe oublié ?",
     "backToLogin": "Retour à la connexion",
-    "consent": "J'accepte les conditions d'utilisation et la politique de confidentialité (documents bientôt disponibles).",
+    "consent": "J'accepte les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
     "checkInboxTitle": "Consultez votre boîte mail",
     "checkInboxBody": "Si cette adresse peut être utilisée, un e-mail de confirmation est en route. Le lien est valable une heure. Pensez à regarder vos courriers indésirables.",
     "resetSentTitle": "Consultez votre boîte mail",
@@ -202,7 +182,6 @@
     "account": {
       "title": "Votre compte",
       "plan": "Offre",
-      "usageDay": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) aujourd'hui",
       "usageMonth": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) sur la période",
       "emailLabel": "E-mail",
       "verifiedYes": "confirmé",
@@ -214,7 +193,9 @@
       "dangerTitle": "Supprimer mon compte",
       "dangerBody": "Cela supprime définitivement votre compte, votre historique et vos écritures enregistrées. Les pièces de paiement exigées par la loi sont conservées sans votre identité. Action irréversible.",
       "dangerPassword": "Confirmez avec votre mot de passe",
-      "dangerButton": "Supprimer mon compte définitivement"
+      "dangerButton": "Supprimer mon compte définitivement",
+      "usageTotal": "Pages de bienvenue utilisées : {used} sur {limit}",
+      "seePlans": "Voir les offres"
     }
   },
   "Studio": {
@@ -422,10 +403,9 @@
     },
     "export": {
       "title": "Export",
-      "visitor": "Créez un compte gratuit pour exporter votre document en PDF (2 pages par jour, gratuit).",
+      "visitor": "Créez un compte gratuit pour exporter votre document en PDF : {n, plural, one {# page de bienvenue offerte} other {# pages de bienvenue offertes}}.",
       "signup": "Créer un compte gratuit",
       "login": "Se connecter",
-      "usageDay": "{used, plural, one {# page} other {# pages}} sur {limit} utilisées aujourd'hui",
       "usageMonth": "{used, plural, one {# page} other {# pages}} sur {limit} utilisées cette période",
       "quality": "Qualité d'export",
       "lockedBy": "Offre {plan}",
@@ -446,7 +426,9 @@
         "unauthenticated": "Veuillez vous reconnecter.",
         "text_missing": "Le document n'a pas pu être généré. Rien n'a été débité.",
         "pagination_changed": "Le document n'a pas pu être généré. Rien n'a été débité.",
-        "render_timeout": "La génération a pris trop de temps. Rien n'a été débité."
+        "render_timeout": "La génération a pris trop de temps. Rien n'a été débité.",
+        "welcome_used": "{n, plural, one {Vous avez utilisé votre page de bienvenue.} other {Vous avez utilisé vos # pages de bienvenue.}} Choisissez une offre pour continuer.",
+        "welcome_short": "Il ne vous reste pas assez de pages de bienvenue pour ce document ({remaining}). Raccourcissez le texte ou choisissez une offre."
       },
       "history": "Documents récents",
       "historyHint": "Conservés {days, plural, one {# jour} other {# jours}} avec votre offre, puis supprimés.",
@@ -464,7 +446,12 @@
         "failed": "Échec",
         "canceled": "Annulé",
         "expired": "Expiré"
-      }
+      },
+      "usageTotal": "Pages de bienvenue utilisées : {used} sur {limit}",
+      "welcomeDone": "{n, plural, one {Votre page de bienvenue est utilisée.} other {Vos # pages de bienvenue sont utilisées.}}",
+      "welcomeChoose": "Choisissez une offre pour continuer.",
+      "welcomeSoon": "Les offres payantes ouvrent bientôt.",
+      "seePlans": "Voir les offres"
     },
     "nav": {
       "label": "Sections",
@@ -590,17 +577,15 @@
     "lead": "Commencez gratuitement. Passez à l'offre supérieure pour plus de pages, de stylos et de papiers, une meilleure résolution et l'usage commercial.",
     "monthly": "Mensuel",
     "annual": "Annuel",
-    "annualHint": "{n, plural, one {# mois offert} other {# mois offerts}}",
+    "annualHint": "Jusqu'à −{n} %",
     "perMonth": "/ mois",
     "billedAnnually": "{price} facturés une fois par an",
     "popular": "Le plus choisi",
-    "quotaDay": "{n, plural, one {# page} other {# pages}} par jour",
     "quotaMonth": "{n, plural, one {# page} other {# pages}} par mois",
     "ctaFree": "Commencer gratuitement",
     "ctaPaid": "Choisir {plan}",
     "ctaSoon": "Me prévenir",
     "billingSoon": "Les offres payantes ouvrent bientôt. Créez dès maintenant votre compte gratuit : nous vous préviendrons.",
-    "taxNote": "Prix en euros, par mois, toutes taxes comprises. Résiliation possible à tout moment une fois les offres payantes ouvertes.",
     "includesTitle": "Ce qui est inclus",
     "compareTitle": "Comparer les offres",
     "feature": "Fonction",
@@ -638,11 +623,11 @@
     "faq": [
       {
         "q": "Puis-je essayer avant de payer ?",
-        "a": "Oui. L'aperçu est gratuit et sans compte. L'offre gratuite permet d'exporter quelques pages chaque jour, avec un petit filigrane."
+        "a": "Oui. L'aperçu est gratuit et sans compte. L'offre gratuite vous offre {freeQuota} à exporter, avec un petit filigrane."
       },
       {
         "q": "Que se passe-t-il quand j'atteins ma limite de pages ?",
-        "a": "Rien n'est facturé. Les exports sont suspendus jusqu'au lendemain (offre gratuite) ou à la période suivante (offres payantes), ou vous pouvez changer d'offre."
+        "a": "Rien n'est facturé. Avec une offre payante, les exports sont suspendus jusqu'à la période suivante, ou vous pouvez passer à une offre supérieure. Les pages de bienvenue de l'offre gratuite sont offertes une seule fois et ne se renouvellent pas : choisissez une offre pour continuer."
       },
       {
         "q": "Puis-je résilier ?",
@@ -652,7 +637,10 @@
         "q": "L'usage commercial est-il permis ?",
         "a": "À partir de l'offre {commercialFrom}, oui. Les pages des offres {noncommercial} sont réservées à un usage personnel."
       }
-    ]
+    ],
+    "quotaTotal": "{n, plural, one {# page de bienvenue} other {# pages de bienvenue}}, une seule fois",
+    "taxNoteFranchise": "Prix en euros, par mois. TVA non applicable, article 293 B du CGI. Résiliation possible à tout moment une fois les offres payantes ouvertes.",
+    "taxNoteStandard": "Prix en euros, par mois, TVA incluse. Résiliation possible à tout moment une fois les offres payantes ouvertes."
   },
   "Faq": {
     "metaTitle": "FAQ",
@@ -714,9 +702,9 @@
     "draftBanner": "Version provisoire. Certaines informations de l'éditeur restent à compléter, et ces textes doivent être relus par un juriste avant l'ouverture publique.",
     "missing": "À compléter : {fields}",
     "fieldNames": {
-      "publisher": "nom de l'éditeur",
+      "publisher": "nom et prénom de l'éditeur (ou raison sociale)",
       "address": "adresse",
-      "registration": "numéro d'immatriculation",
+      "registration": "numéro SIRET",
       "director": "directeur de la publication",
       "email": "e-mail de contact"
     },
@@ -750,7 +738,7 @@
         {
           "title": "4. Offres, quotas et prix",
           "body": [
-            "L'offre gratuite et les offres payantes (Starter, Pro, Premium) sont décrites sur la page des tarifs, avec leurs quotas de pages, leurs options et leurs prix en euros toutes taxes comprises. Les quotas sont appliqués par nos serveurs et ne peuvent pas être dépassés.",
+            "L'offre gratuite et les offres payantes (Starter, Pro, Premium) sont décrites sur la page des tarifs, avec leurs quotas de pages, leurs options et leurs prix en euros ({priceTax}). L'offre gratuite comprend un crédit unique de pages de bienvenue ; il ne se renouvelle pas. Les quotas sont appliqués par nos serveurs et ne peuvent pas être dépassés.",
             "Les offres payantes ne sont pas encore ouvertes à la vente. Les conditions de facturation, de renouvellement, de résiliation et de remboursement seront ajoutées à ces conditions avant la première vente."
           ]
         },
@@ -855,9 +843,9 @@
           "body": [
             "{publisher}",
             "Forme juridique : {legalForm}",
-            "Siège : {address}",
-            "Immatriculation : {registration}",
-            "TVA intracommunautaire : {vat}",
+            "Adresse : {address}",
+            "SIRET : {registration}",
+            "{vatLine}",
             "Directeur de la publication : {director}",
             "Contact : {email}"
           ]
@@ -875,6 +863,10 @@
           ]
         }
       ]
-    }
+    },
+    "vatFranchise": "TVA non applicable, article 293 B du CGI.",
+    "vatNumber": "TVA intracommunautaire : {vat}",
+    "priceTaxFranchise": "TVA non applicable, article 293 B du CGI",
+    "priceTaxStandard": "TVA incluse"
   }
 }

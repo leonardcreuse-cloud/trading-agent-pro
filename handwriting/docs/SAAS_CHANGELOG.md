@@ -170,10 +170,10 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - Infrastructure : `BETTER_AUTH_SECRET` (aléatoire, type sensible, jamais affiché) et `MIGRATE_ON_PREVIEW=1` (aperçus) créés dans le projet Vercel ;
   `predeploy` accepte cet interrupteur explicite (123 → 136 tests SQL).
 
-## 2026-11-30 · Infrastructure Vercel créée (nouveau projet, hébergement existant intact)
+## 2026-11-30 · Infrastructure Vercel créée (nouveau projet)
 
-- Sur instruction de l'utilisateur (« nouveau projet, ne touche pas à l'hébergement d'Allo Nuisibles ») : lecture seule d'abord (équipe,
-  projets existants : un seul, `allo-nuisibles`, non touché), puis création du projet `manuscrit` et du store Blob privé
+- Sur instruction de l'utilisateur (« nouveau projet, ne touche pas à l'hébergement existant ») : lecture seule d'abord (équipe,
+  projets existants : un seul, d'une autre activité, non touché), puis création du projet `manuscrit` et du store Blob privé
   `manuscrit-conversions`, connecté au projet. Aucun déploiement, aucun lien git, aucune variable secrète lue par moi.
 - Constat : la plateforme crée le projet avec Node 26 par défaut → épinglé à Node 22 (version testée).
 - La base Neon exige d'accepter ses conditions dans le tableau de bord : vérifié par l'API (« Integration configuration not found »).
@@ -340,3 +340,36 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - **Vérifié** : 16 tests unitaires (messages, offres, SEO, mentions) ; test navigateur `scripts/e2e-site.mjs` (≈ 150 contrôles : 7 pages × 2 langues, structure, SEO, JSON-LD, images, mobile, bascule de langue, mensuel/annuel, sitemap, robots).
 - **Reste à faire pour J7** : page de contact, page « à propos », blog/guides (SEO de longue traîne), consentement si des mesures d'audience sont ajoutées, **textes légaux relus et informations de l'éditeur complétées**.
 
+
+## 2026-11-30 · Gratuit = 3 pages de bienvenue, nouvelle grille, micro-entreprise, chasse aux bugs
+
+Décisions du titulaire (2026-11-30) : « le gratuit : 3 pages de bienvenue », « abonnements alignés sur la concurrence, un poil moins cher », « on reste en micro-entreprise »,
+« Calamo et l'autre activité sont deux choses distinctes ».
+
+- **Quota gratuit « à vie »** : nouvelle fenêtre `lifetime` (3 pages au total, jamais remises à zéro, ni par jour ni par mois). Migration `20261130120000_lifetime_quota.sql` :
+  colonne `plans.pages_total`, contrainte « exactement une fenêtre par offre » élargie, `current_entitlement` et `sync_plans` redéfinis (privilèges conservés),
+  **copie unique de l'usage passé** (les pages déjà consommées au jour comptent dans le total : personne ne regagne des pages). La fenêtre `day` reste gérée par la base
+  (testée avec une offre fictive) mais aucune offre n'en utilise. Les pages de bienvenue déjà utilisées **ne reviennent pas** après un abonnement résilié (compteur distinct de
+  celui de la période) ; 16 requêtes simultanées avec 3 pages de quota : exactement 3 réussissent.
+- **Interface** : « Pages de bienvenue utilisées : 1 sur 3 » (Atelier et compte) ; quand elles sont épuisées, bandeau explicite + lien « Voir les offres » + bouton de génération
+  désactivé ; le serveur refuse tout appel direct (402, avec `window_kind: 'lifetime'` et `remaining`), et le client distingue « toutes utilisées » de « pas assez pour ce document ».
+- **Grille** (`plans.ts`, source unique) : STARTER 4,99 € · 150 p/mois, PRO **8,99 €** · **600** p/mois, PREMIUM **17,99 €** · 2 000 p/mois ; annuel **explicite** 41,90 / 71,90 / 143,90 €
+  (−30 % / −33 % / −33 %, badge « jusqu'à −33 % » **calculé**) ; `ANNUAL_MONTHS_CHARGED` supprimé. Un test garantit que l'équivalent mensuel de l'annuel reste sous le prix de la
+  concurrence relevé (HandtextAI : 3,99 / 6,49 / 12,99 $). Économie recalculée en micro-entreprise dans `PRICING.md` (marges, seuils de TVA et de chiffre d'affaires).
+- **Micro-entreprise** : `LEGAL.vatRegime` (`'franchise'` par défaut, à confirmer) ; mention « TVA non applicable, article 293 B du CGI » près des prix, dans les CGU et les mentions
+  légales (qui parlent désormais d'« adresse » et de « SIRET ») ; numéro de TVA exigé seulement si `'standard'`.
+- **Séparation** : toute mention d'une autre activité retirée des documents ; `DEPLOY.md` décrit l'état de l'hébergement et la marche à suivre pour une équipe Vercel dédiée à Calamo
+  (aucune équipe créée, rien transféré).
+- **Bugs trouvés et corrigés** :
+  1. **Moteur (grave)** : avec les imperfections (Starter et au-dessus) activées, un mot raté puis barré dans une **cellule de tableau** comptait comme un mot vide dans le contrôle
+     d'intégrité → « la page ne contient pas tout votre texte » et **export refusé** (34 graines sur 40 en reproduction). Trouvé par un nouveau fuzzing qui combine annotations, formules,
+     tableaux, alignement, imperfections, formats et marges (`tests/fuzz-features.test.js`, `FUZZ_N=… FUZZ_SEED=…` pour explorer plus longtemps) ; corrigé dans `layout.js` ; 2 tests de non-régression.
+  2. Page d'accueil : deux régions de même nom (`landmark-unique`) ; page des tarifs : titres des offres en `h3` sans `h2` ; zones défilantes (tableau comparatif, aperçu de l'Atelier)
+     non atteignables au clavier → ajout de `role="region"`, d'un nom et de `tabindex="0"` avec indicateur de focus (audit axe-core : 0 violation restante).
+  3. Inscription : la case de consentement disait « documents bientôt disponibles » alors que les conditions et la politique existent → liens réels (nouvel onglet).
+  4. Connexion / inscription affichaient leur formulaire à un utilisateur déjà connecté (le lien « Me prévenir » des offres payantes y menait) → renvoi vers le compte.
+  5. Aucune page d'erreur sobre : une erreur imprévue affichait la page technique de Next → `error.tsx` (traduit, « Réessayer », référence à communiquer) et `global-error.tsx`.
+  6. Test du pack de pages : l'assertion comparait des centimes à des euros → comparaison par page.
+- **Vérifié** : tests unitaires 111, base de données 173 (dont 6 pour le passage de l'ancien quota au quota « à vie » sur une base peuplée), moteur 121, parcours navigateur : site public (≈ 190 contrôles), Atelier
+  visiteur (56), comptes (≈ 35, dont l'épuisement des 3 pages, le bandeau, le refus 402 d'un appel direct et les redirections), audit automatique de 40 pages (aucune erreur console, aucun lien cassé,
+  aucun débordement horizontal, accessibilité).

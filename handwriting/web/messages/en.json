@@ -13,6 +13,13 @@
     "body": "This page does not exist or has moved.",
     "home": "Back to the home page"
   },
+  "Errors": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Nothing was charged. You can try again or go back to the home page.",
+    "reference": "Reference: {code}",
+    "retry": "Try again",
+    "home": "Back to the home page"
+  },
   "Converter": {
     "title": "Converter",
     "lead": "Type or paste your text. The preview is computed in your browser: your text is not sent anywhere.",
@@ -122,38 +129,11 @@
       }
     },
     "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade.",
-    "optionLocked": "One of the selected options is not available on your plan. Pick another option.",
-    "export": {
-      "title": "Export",
-      "usageDay": "{used, plural, one {# page} other {# pages}} of {limit} used today",
-      "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
-      "quality": "Export quality",
-      "generate": "Generate the document ({pages, plural, one {# page} other {# pages}})",
-      "working": "Generating…",
-      "progress": "Rendering: {done} of {pages} pages done",
-      "ready": "Your document is ready ({pages, plural, one {# page} other {# pages}}).",
-      "pngPage": "PNG page",
-      "pageN": "Page {n}",
-      "visitor": "Create a free account to export your document as PDF (2 pages a day, free).",
-      "signup": "Create a free account",
-      "login": "Log in",
-      "errors": {
-        "generic": "The document could not be generated. Nothing was charged.",
-        "quota_exceeded": "You have used all the pages of your plan for this period.",
-        "document_too_long": "This document is longer than your plan allows.",
-        "too_many_active": "Several documents are already being generated. Wait for one to finish.",
-        "not_in_plan": "One of the selected options is not included in your plan.",
-        "rate_limited": "Too many requests. Try again in a few minutes.",
-        "unauthenticated": "Please log in again.",
-        "text_missing": "The document could not be generated. Nothing was charged.",
-        "pagination_changed": "The document could not be generated. Nothing was charged.",
-        "render_timeout": "The document took too long to generate. Nothing was charged."
-      }
-    }
+    "optionLocked": "One of the selected options is not available on your plan. Pick another option."
   },
   "Auth": {
     "signupTitle": "Create your account",
-    "signupLead": "Free to start: 2 pages a day. Confirm your email to activate the account.",
+    "signupLead": "Free to start: {n, plural, one {# welcome page} other {# welcome pages}} included. Confirm your email to activate the account.",
     "loginTitle": "Log in",
     "loginLead": "Welcome back.",
     "forgotTitle": "Forgot your password?",
@@ -173,7 +153,7 @@
     "noAccount": "No account yet?",
     "forgot": "Forgot your password?",
     "backToLogin": "Back to log in",
-    "consent": "I accept the terms of use and the privacy policy (documents coming soon).",
+    "consent": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
     "checkInboxTitle": "Check your inbox",
     "checkInboxBody": "If this address can be used, a confirmation email is on its way. The link is valid for one hour. Check your spam folder too.",
     "resetSentTitle": "Check your inbox",
@@ -202,7 +182,6 @@
     "account": {
       "title": "Your account",
       "plan": "Plan",
-      "usageDay": "{used, plural, one {# page} other {# pages}} of {limit} used today",
       "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
       "emailLabel": "Email",
       "verifiedYes": "confirmed",
@@ -214,7 +193,9 @@
       "dangerTitle": "Delete my account",
       "dangerBody": "This permanently deletes your account, your history and your saved handwriting. Payment records required by law are kept without your identity. This cannot be undone.",
       "dangerPassword": "Confirm with your password",
-      "dangerButton": "Delete my account permanently"
+      "dangerButton": "Delete my account permanently",
+      "usageTotal": "Welcome pages used: {used} of {limit}",
+      "seePlans": "See the plans"
     }
   },
   "Studio": {
@@ -422,10 +403,9 @@
     },
     "export": {
       "title": "Export",
-      "visitor": "Create a free account to export your document as PDF (2 pages a day, free).",
+      "visitor": "Create a free account to export your document as PDF: {n, plural, one {# welcome page} other {# welcome pages}} included.",
       "signup": "Create a free account",
       "login": "Log in",
-      "usageDay": "{used, plural, one {# page} other {# pages}} of {limit} used today",
       "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
       "quality": "Export quality",
       "lockedBy": "{plan} plan",
@@ -446,7 +426,9 @@
         "unauthenticated": "Please log in again.",
         "text_missing": "The document could not be generated. Nothing was charged.",
         "pagination_changed": "The document could not be generated. Nothing was charged.",
-        "render_timeout": "The document took too long to generate. Nothing was charged."
+        "render_timeout": "The document took too long to generate. Nothing was charged.",
+        "welcome_used": "{n, plural, one {You have used your # welcome page.} other {You have used your # welcome pages.}} Choose a plan to keep creating.",
+        "welcome_short": "Not enough welcome pages left for this document ({remaining} remaining). Shorten the text or choose a plan."
       },
       "history": "Recent documents",
       "historyHint": "Kept for {days, plural, one {# day} other {# days}} on your plan, then deleted.",
@@ -464,7 +446,12 @@
         "failed": "Failed",
         "canceled": "Canceled",
         "expired": "Expired"
-      }
+      },
+      "usageTotal": "Welcome pages used: {used} of {limit}",
+      "welcomeDone": "{n, plural, one {Your # welcome page is used up.} other {Your # welcome pages are used up.}}",
+      "welcomeChoose": "Choose a plan to keep creating.",
+      "welcomeSoon": "Paid plans open soon.",
+      "seePlans": "See the plans"
     },
     "nav": {
       "label": "Sections",
@@ -590,17 +577,15 @@
     "lead": "Start for free. Upgrade for more pages, more pens and papers, higher resolution and commercial use.",
     "monthly": "Monthly",
     "annual": "Annual",
-    "annualHint": "{n, plural, one {# month free} other {# months free}}",
+    "annualHint": "Save up to {n}%",
     "perMonth": "/ month",
     "billedAnnually": "{price} billed once a year",
     "popular": "Most popular",
-    "quotaDay": "{n, plural, one {# page} other {# pages}} per day",
     "quotaMonth": "{n, plural, one {# page} other {# pages}} per month",
     "ctaFree": "Start for free",
     "ctaPaid": "Choose {plan}",
     "ctaSoon": "Notify me",
     "billingSoon": "Paid plans open soon. Create your free account now and we will let you know.",
-    "taxNote": "Prices in euros, per month, taxes included. Cancel any time once paid plans open.",
     "includesTitle": "What is included",
     "compareTitle": "Compare the plans",
     "feature": "Feature",
@@ -638,11 +623,11 @@
     "faq": [
       {
         "q": "Can I try it before paying?",
-        "a": "Yes. The preview is free and needs no account. The free plan lets you export a few pages every day, with a small watermark."
+        "a": "Yes. The preview is free and needs no account. The free plan gives you {freeQuota} to export, with a small watermark."
       },
       {
         "q": "What happens when I reach my page limit?",
-        "a": "Nothing is charged. Exports are paused until the next day (free plan) or the next period (paid plans), or you can upgrade."
+        "a": "Nothing is charged. On a paid plan, exports pause until the next period, or you can switch to a higher plan. The welcome pages of the free plan are given once and do not renew: choose a plan to keep going."
       },
       {
         "q": "Can I cancel?",
@@ -652,7 +637,10 @@
         "q": "Is commercial use allowed?",
         "a": "From the {commercialFrom} plan, yes. Pages from {noncommercial} are for personal use."
       }
-    ]
+    ],
+    "quotaTotal": "{n, plural, one {# welcome page} other {# welcome pages}}, once",
+    "taxNoteFranchise": "Prices in euros, per month. VAT not applicable (art. 293 B of the French tax code). Cancel any time once paid plans open.",
+    "taxNoteStandard": "Prices in euros, per month, VAT included. Cancel any time once paid plans open."
   },
   "Faq": {
     "metaTitle": "FAQ",
@@ -714,9 +702,9 @@
     "draftBanner": "Provisional version. Some publisher details are still to be completed, and these texts must be reviewed by a legal professional before public launch.",
     "missing": "To complete: {fields}",
     "fieldNames": {
-      "publisher": "publisher name",
+      "publisher": "publisher name (your full name for a sole proprietorship)",
       "address": "address",
-      "registration": "company registration number",
+      "registration": "SIRET number",
       "director": "publication director",
       "email": "contact e-mail"
     },
@@ -750,7 +738,7 @@
         {
           "title": "4. Plans, quotas and prices",
           "body": [
-            "The free plan and the paid plans (Starter, Pro, Premium) are described on the pricing page, with their page quotas, options and prices in euros, taxes included. Quotas are applied by our servers and cannot be exceeded.",
+            "The free plan and the paid plans (Starter, Pro, Premium) are described on the pricing page, with their page quotas, options and prices in euros ({priceTax}). The free plan includes a one-time allowance of welcome pages; it does not renew. Quotas are applied by our servers and cannot be exceeded.",
             "Paid plans are not open for sale yet. The billing, renewal, cancellation and refund conditions will be added to these terms before the first sale."
           ]
         },
@@ -855,9 +843,9 @@
           "body": [
             "{publisher}",
             "Legal form: {legalForm}",
-            "Registered office: {address}",
-            "Registration number: {registration}",
-            "VAT number: {vat}",
+            "Address: {address}",
+            "SIRET: {registration}",
+            "{vatLine}",
             "Publication director: {director}",
             "Contact: {email}"
           ]
@@ -875,6 +863,10 @@
           ]
         }
       ]
-    }
+    },
+    "vatFranchise": "VAT not applicable, art. 293 B of the French tax code.",
+    "vatNumber": "VAT number: {vat}",
+    "priceTaxFranchise": "VAT not applicable, art. 293 B of the French tax code",
+    "priceTaxStandard": "VAT included"
   }
 }

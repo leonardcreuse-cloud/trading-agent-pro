@@ -41,7 +41,7 @@ describe('messages EN / FR', () => {
   });
 
   it('les textes du site n\'emploient que des repères que l\'application sait remplir (offres, mentions légales)', () => {
-    const legalTokens = ['publisher', 'legalForm', 'address', 'registration', 'vat', 'director', 'email', 'law', 'host', 'hostUrl'];
+    const legalTokens = ['publisher', 'legalForm', 'address', 'registration', 'vat', 'vatLine', 'priceTax', 'director', 'email', 'law', 'host', 'hostUrl'];
     for (const [loc, M] of [['en', E], ['fr', F]] as const) {
       const known = new Set([...Object.keys(planFacts(loc)), ...legalTokens]);
       for (const [k, v] of Object.entries(M)) {
@@ -53,7 +53,7 @@ describe('messages EN / FR', () => {
 
   it('chaque repère d\'un message ICU de page est fourni par la page (arguments connus)', () => {
     // les messages ICU du site ne dépendent que de ces arguments (passés par les composants)
-    const allowed = new Set(['brand', 'n', 'price', 'plan', 'pages', 'months', 'fields', 'date', 'language']);
+    const allowed = new Set(['brand', 'n', 'price', 'plan', 'pages', 'months', 'fields', 'date', 'language', 'vat']);
     for (const [k, v] of Object.entries(E)) {
       if (!/^(Landing|Pricing|Legal|Nav|Footer|Meta)\./.test(k) || /\.(steps|features|showcase|audience|items|faq|sections)\./.test(k)) continue;
       for (const a of args(v)) expect(allowed.has(a), `${k} : argument {${a}}`).toBe(true);

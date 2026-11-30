@@ -89,6 +89,6 @@ describe('posture de sécurité de la base', () => {
     await expect(db.anon((c) => c.query('select public.my_usage()'))).rejects.toThrow(/permission denied/);
     const u = await db.newUser();
     const r = await db.asUser(u, async (c) => (await c.query('select public.my_usage() as r')).rows[0].r as Record<string, unknown>);
-    expect(r).toMatchObject({ plan: 'free', used: 0, limit: 2, remaining: 2, window_kind: 'day' });
+    expect(r).toMatchObject({ plan: 'free', used: 0, limit: 3, remaining: 3, window_kind: 'lifetime', window_end: null });
   });
 });

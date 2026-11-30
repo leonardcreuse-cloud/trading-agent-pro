@@ -5,7 +5,9 @@ import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { getSessionUser } from '@/lib/auth';
 import { withUser } from '@/lib/db';
-import { getPlan } from '@/config/plans';
+import { getPlan, type QuotaWindow } from '@/config/plans';
+import { planLabel } from '@/lib/planFacts';
+import { Link } from '@/i18n/navigation';
 import { AccountActions } from '@/components/AccountActions';
 import { setMarketing } from './actions';
 import styles from '@/components/Auth.module.css';
@@ -16,7 +18,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = 'force-dynamic';
 
-interface Usage { plan: string; window_kind: 'day' | 'period'; used: number; limit: number }
+interface Usage { plan: string; window_kind: QuotaWindow; used: number; limit: number }
 
 export default async function AccountPage({ params }: PageProps<'/[locale]/account'>) {
   const { locale } = await params;
@@ -35,8 +37,9 @@ export default async function AccountPage({ params }: PageProps<'/[locale]/accou
       <h1>{t('title')}</h1>
       <div className={styles.card}>
         <div className={styles.row}><span>{t('emailLabel')}</span><strong>{user.email} {user.emailVerified ? `(${t('verifiedYes')})` : ''}</strong></div>
-        <div className={styles.row}><span>{t('plan')}</span><strong data-testid="plan">{plan?.name ?? usage.plan}</strong></div>
-        <p data-testid="usage">{usage.window_kind === 'day' ? t('usageDay', { used: usage.used, limit: usage.limit }) : t('usageMonth', { used: usage.used, limit: usage.limit })}</p>
+        <div className={styles.row}><span>{t('plan')}</span><strong data-testid="plan">{plan ? planLabel(plan, locale === 'fr' ? 'fr' : 'en') : usage.plan}</strong></div>
+        <p data-testid="usage">{t(usage.window_kind === 'lifetime' ? 'usageTotal' : 'usageMonth', { used: usage.used, limit: usage.limit })}</p>
+        {usage.window_kind === 'lifetime' && <p><Link href="/pricing" data-testid="see-plans">{t('seePlans')}</Link></p>}
       </div>
       <form action={setMarketing} className={styles.card} style={{ marginTop: '1rem' }}>
         <h2>{t('preferences')}</h2>

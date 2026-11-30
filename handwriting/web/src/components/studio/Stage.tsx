@@ -52,7 +52,7 @@ export function Stage({ bitmap, dpi, info, busy, zoom, onZoom, page, onPage, thu
             ))}
           </ol>
         )}
-        <div className={styles.desk} data-zoom={String(zoom)}>
+        <div className={styles.desk} data-zoom={String(zoom)} role="region" aria-label={t('title')} tabIndex={0}>
           <div className={styles.sheet} data-busy={busy} style={{ width }}>
             <BitmapCanvas bitmap={bitmap} className={styles.pageCanvas} label={t('page')} />
             {!bitmap && <p className={styles.sheetMsg}>{t('loading')}</p>}

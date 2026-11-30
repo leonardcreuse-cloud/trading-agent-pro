@@ -12,9 +12,13 @@ export async function LegalDoc({ doc }: { doc: 'terms' | 'privacy' | 'notice' })
   const locale = await getLocale();
   const placeholder = t('placeholder');
   const facts = planFacts(locale === 'fr' ? 'fr' : 'en');
+  const franchise = LEGAL.vatRegime === 'franchise';
   const vars: Record<string, string | undefined> = {
     ...facts, brand: BRAND.name, publisher: LEGAL.publisher, legalForm: LEGAL.legalForm, address: LEGAL.address, registration: LEGAL.registration, vat: LEGAL.vat, director: LEGAL.director, email: LEGAL.email,
     law: LEGAL.law ?? (locale === 'fr' ? 'le droit français' : 'French law'), host: HOST.name, hostUrl: HOST.url,
+    // mention de TVA selon le régime de l'éditeur (franchise en base : aucun numéro de TVA, prix sans TVA) ; vide → repère « à compléter »
+    vatLine: franchise ? t('vatFranchise') : LEGAL.vat ? t('vatNumber', { vat: LEGAL.vat }) : undefined,
+    priceTax: t(franchise ? 'priceTaxFranchise' : 'priceTaxStandard'),
   };
   const render = (text: string) => text.split(/(\{[a-zA-Z]+\})/g).map((part, i) => {
     const m = /^\{([a-zA-Z]+)\}$/.exec(part);

@@ -87,10 +87,13 @@ try {
   // ---- tarifs : mensuel / annuel, boutons, tableau accessible
   await page.goto(`${BASE}/fr/pricing`);
   const price = (id) => page.textContent(`[data-testid="plan-${id}"] [class*="price"]`);
-  check((await price('pro')).includes('9,99') && (await price('starter')).includes('4,99') && (await price('premium')).includes('19,99'), 'tarifs mensuels affichés depuis plans.ts');
+  check((await price('pro')).includes('8,99') && (await price('starter')).includes('4,99') && (await price('premium')).includes('17,99'), 'tarifs mensuels affichés depuis plans.ts');
+  check((await page.textContent('[data-testid="plan-free"]')).includes('3 pages de bienvenue') && (await page.textContent('[data-testid="plan-starter"]')).includes('150 pages par mois'), 'quotas affichés : 3 pages de bienvenue (une fois) ; 150 pages par mois');
+  check((await page.textContent('[data-testid="billing-annual"]')).includes('Jusqu\'à −33 %'), 'remise annuelle affichée : calculée (jusqu\'à −33 %)', (await page.textContent('[data-testid="billing-annual"]')).trim());
   await page.click('[data-testid="billing-annual"]');
-  check((await price('pro')).includes('8,33') && (await price('premium')).includes('16,66'), 'tarifs annuels : prix mensuel équivalent (10 mois payés sur 12)', (await price('pro')).trim());
-  check((await page.textContent('[data-testid="plan-pro"]')).includes('99,90'), 'tarifs annuels : montant facturé une fois par an');
+  check((await price('starter')).includes('3,49') && (await price('pro')).includes('5,99') && (await price('premium')).includes('11,99'), 'tarifs annuels : prix mensuel équivalent', (await price('pro')).trim());
+  check((await page.textContent('[data-testid="plan-pro"]')).includes('71,90') && (await page.textContent('[data-testid="plan-premium"]')).includes('143,90'), 'tarifs annuels : montant facturé une fois par an');
+  check((await page.textContent('main')).includes('TVA non applicable'), 'micro-entreprise : mention « TVA non applicable » près des prix');
   check((await page.locator('[data-testid="plan-free"] a[href$="/fr/convert"]').count()) === 1, 'offre gratuite : lien vers le convertisseur');
   check((await page.locator('[data-testid="plan-pro"] a').textContent()).includes('Me prévenir'), 'offres payantes : « Me prévenir » tant que le paiement n\'est pas ouvert');
   const heads = await page.locator('table th[scope="col"]').allTextContents();
@@ -112,6 +115,10 @@ try {
   for (const f of ['/og-en.jpg', '/og-fr.jpg', '/icon.svg', '/samples/hero-fr.jpg', '/samples/math.jpg']) { const r = await fetch(BASE + f); check(r.status === 200, `ressource ${f}`, r.headers.get('content-type') ?? ''); }
   const nf = await fetch(`${BASE}/fr/inexistant`);
   check(nf.status === 404, 'page inconnue : 404');
+  // erreur serveur (ici : pas de configuration d'authentification) : page d'erreur sobre dans la langue du visiteur, jamais la page technique de Next
+  const boom = await fetch(`${BASE}/fr/account`);
+  const boomHtml = await boom.text();
+  check(boom.status === 500 && boomHtml.includes('Une erreur est survenue') && boomHtml.includes('Réessayer') && !boomHtml.includes('Application error'), 'erreur serveur : page d\'erreur sobre et traduite, avec « Réessayer »', String(boom.status));
 
   // ---- téléphone : menu déroulant, pas de défilement horizontal
   const m = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

@@ -1,8 +1,8 @@
 import type { PlanConfig } from '@/config/plans';
 
-type T = (key: 'quotaDay' | 'quotaMonth', values: { n: number }) => string;
+type T = (key: 'quotaTotal' | 'quotaMonth', values: { n: number }) => string;
 
-/** « 2 pages par jour » / « 100 pages par mois », depuis la configuration de l'offre. */
+/** « 3 pages de bienvenue, une seule fois » / « 150 pages par mois », depuis la configuration de l'offre. */
 export function quotaLabel(p: PlanConfig, t: T): string {
-  return 'pagesPerDay' in p.quota ? t('quotaDay', { n: p.quota.pagesPerDay }) : t('quotaMonth', { n: p.quota.pagesPerMonth });
+  return 'pagesTotal' in p.quota ? t('quotaTotal', { n: p.quota.pagesTotal }) : t('quotaMonth', { n: p.quota.pagesPerMonth });
 }

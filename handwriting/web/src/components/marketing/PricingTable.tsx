@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { ANNUAL_MONTHS_CHARGED, PAGE_PACKS, PLAN_LIST } from '@/config/plans';
+import { PAGE_PACKS, PLAN_LIST, annualDiscountPercent } from '@/config/plans';
 import { planLabel } from '@/lib/planFacts';
 import { BILLING_OPEN } from '@/config/site';
+import { LEGAL } from '@/config/legal';
 import { CellView } from './PlanCells';
 import { CARD_ROWS, annualEuros, monthlyEuros, planRows } from './planData';
 import { quotaLabel } from './quota';
@@ -20,11 +21,12 @@ export function PricingTable() {
   const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
   const rows = planRows();
   const pack = PAGE_PACKS[0];
+  const maxDiscount = Math.max(0, ...PLAN_LIST.map((p) => annualDiscountPercent(p.id) ?? 0));      // « jusqu'à −33 % » : calculé, jamais saisi
   return (
     <div>
       <div className={styles.toggle} role="group" aria-label={t('title')}>
         <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)} data-testid="billing-monthly">{t('monthly')}</button>
-        <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)} data-testid="billing-annual">{t('annual')} <span className={styles.badge}>{t('annualHint', { n: 12 - ANNUAL_MONTHS_CHARGED })}</span></button>
+        <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)} data-testid="billing-annual">{t('annual')} <span className={styles.badge}>{t('annualHint', { n: maxDiscount })}</span></button>
       </div>
 
       <ul className={styles.cards}>
@@ -34,7 +36,7 @@ export function PricingTable() {
           return (
             <li key={p.id} className={styles.plan} data-popular={p.id === 'pro'} data-testid={`plan-${p.id}`}>
               {p.id === 'pro' && <p className={styles.popular}>{t('popular')}</p>}
-              <h3>{planLabel(p, loc)}</h3>
+              <h2>{planLabel(p, loc)}</h2>
               <p className={styles.price}>
                 {money(shown)} <small>{t('perMonth')}</small>
               </p>
@@ -56,10 +58,10 @@ export function PricingTable() {
         })}
       </ul>
       {!BILLING_OPEN && <p className={styles.soon} role="note">{t('billingSoon')}</p>}
-      <p className={styles.tax}>{t('taxNote')}</p>
+      <p className={styles.tax}>{t(LEGAL.vatRegime === 'franchise' ? 'taxNoteFranchise' : 'taxNoteStandard')}</p>
 
       <h2 className={styles.h2}>{t('compareTitle')}</h2>
-      <div className={styles.tableWrap}>
+      <div className={styles.tableWrap} role="region" aria-label={t('compareTitle')} tabIndex={0}>
         <table className={styles.table}>
           <caption className="sr-only">{t('compareTitle')}</caption>
           <thead>

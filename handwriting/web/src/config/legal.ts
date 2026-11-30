@@ -2,7 +2,14 @@
  * Informations légales de l'éditeur — à COMPLÉTER par le titulaire (rien n'est inventé ici).
  * Tant qu'un champ obligatoire manque, les pages légales affichent un bandeau « version provisoire » et sont exclues des moteurs de recherche.
  * Les textes (messages `Legal.*`) sont un PROJET de rédaction à faire relire par un juriste avant l'ouverture publique.
+ *
+ * Édité en entreprise individuelle (micro-entreprise) : `publisher` = nom et prénom de l'entrepreneur, `legalForm` = « Entrepreneur
+ * individuel (micro-entreprise) », `registration` = numéro SIRET, `address` = adresse de l'entreprise (une adresse de domiciliation est
+ * possible), `director` = le même nom.
  */
+/** Régime de TVA : franchise en base (micro-entreprise sous les seuils : « TVA non applicable, art. 293 B du CGI », aucun numéro de TVA) ou assujetti (prix TTC, numéro de TVA affiché). */
+export type VatRegime = 'franchise' | 'standard';
+
 export interface LegalInfo {
   /** Raison sociale, ou nom et prénom pour un entrepreneur individuel. */
   publisher?: string;
@@ -11,8 +18,10 @@ export interface LegalInfo {
   address?: string;
   /** SIREN / SIRET. */
   registration?: string;
-  /** Numéro de TVA intracommunautaire (ou mention « TVA non applicable »). */
+  /** Numéro de TVA intracommunautaire — seulement si l'éditeur est assujetti à la TVA (`vatRegime: 'standard'`). */
   vat?: string;
+  /** Régime de TVA de l'éditeur : il détermine la mention de TVA affichée près des prix, dans les CGU et dans les mentions légales. */
+  vatRegime: VatRegime;
   /** Directeur de la publication. */
   director?: string;
   /** Adresse e-mail de contact (et de la protection des données). */
@@ -27,6 +36,9 @@ export const LEGAL: LegalInfo = {
   address: undefined,
   registration: undefined,
   vat: undefined,
+  // Hypothèse micro-entreprise : franchise en base de TVA tant que les seuils ne sont pas dépassés. À CONFIRMER auprès de l'administration
+  // (impots.gouv.fr) avant l'ouverture de la facturation ; passer à 'standard' dès l'assujettissement (et renseigner `vat`).
+  vatRegime: 'franchise',
   director: undefined,
   email: undefined,
   law: undefined,
@@ -36,5 +48,7 @@ export const LEGAL: LegalInfo = {
 export const HOST = { name: 'Vercel Inc.', url: 'https://vercel.com' } as const;
 
 const REQUIRED: (keyof LegalInfo)[] = ['publisher', 'address', 'registration', 'director', 'email'];
-export const missingLegalFields = (info: LegalInfo = LEGAL): (keyof LegalInfo)[] => REQUIRED.filter((k) => !info[k]?.trim());
+/** Champs obligatoires encore vides ; le numéro de TVA n'est exigé que d'un éditeur assujetti. */
+export const missingLegalFields = (info: LegalInfo = LEGAL): (keyof LegalInfo)[] =>
+  [...REQUIRED, ...(info.vatRegime === 'standard' ? (['vat'] as const) : [])].filter((k) => !String(info[k] ?? '').trim());
 export const legalComplete = (info: LegalInfo = LEGAL): boolean => missingLegalFields(info).length === 0;

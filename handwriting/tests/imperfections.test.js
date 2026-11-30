@@ -97,8 +97,22 @@ test('taches d\'encre : par page selon le niveau, dans la page, sous la ligne d\
   assert.deepStrictEqual(toks, items(doc(LONG, 0)).filter((i) => !i.deco).map((i) => i.tok));
 });
 
-test('tableaux : les mots d\'une cellule peuvent aussi être raturés sans casser la grille ni l\'intégrité', () => {
+test('tableaux : les mots d\'une cellule peuvent aussi être raturés sans casser la grille ni l\'intégrité (20 graines)', () => {
   const t = '| ' + 'Premièrement '.repeat(6) + ' | ' + 'Deuxièmement '.repeat(6) + ' |\n| ' + 'maintenant '.repeat(8) + ' | ' + 'également '.repeat(8) + ' |';
-  const d = doc(t, 3, { tables: true });
-  assert.ok(d.integrity.ok, JSON.stringify(d.integrity));
+  let inCells = 0;
+  for (let i = 0; i < 20; i++) {
+    const d = doc(t, 3, { tables: true, seed: 's' + i });
+    assert.ok(d.integrity.ok, `graine s${i} : ${JSON.stringify(d.integrity)}`);          // régression : le mot barré d'une cellule comptait comme un mot vide
+    inCells += items(d).filter((x) => x.word.struck && x.tcell).length;
+  }
+  assert.ok(inCells > 0, 'le test doit réellement exercer des mots barrés DANS des cellules');
+});
+
+test('tableau à cellule vide ou à une colonne + imperfections : intégrité préservée (cas trouvé par le fuzzing)', () => {
+  for (const text of ['|seul|\n||', '| seul |\n| |\n| autre |', '| a | b |\n| |  | tableau |']) {
+    for (let i = 0; i < 10; i++) {
+      const d = doc(text, 3, { tables: true, marks: true, seed: 'v' + i });
+      assert.ok(d.integrity.ok, `${JSON.stringify(text)} graine v${i} : ${JSON.stringify(d.integrity)}`);
+    }
+  }
 });

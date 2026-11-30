@@ -7,7 +7,9 @@
  * Modifier une offre = modifier CE fichier, puis synchroniser. Un test (tests/plans.test.ts) vérifie la cohérence interne
  * (une offre supérieure n'a jamais moins de droits qu'une offre inférieure) et la correspondance avec la base.
  *
- * Prix : par mois, TTC, en centimes d'euro. Les identifiants de prix Stripe sont dans l'environnement (jamais ici).
+ * Prix : tels qu'affichés au client, en centimes d'euro (mensuel : `priceCents` ; annuel : `annualPriceCents`, un montant explicite et non un
+ * multiple du mensuel). Le régime de TVA de l'éditeur est décrit dans `src/config/legal.ts`. Les identifiants de prix Stripe sont dans
+ * l'environnement (jamais ici).
  */
 
 export const PLAN_IDS = ['free', 'starter', 'pro', 'premium'] as const;
@@ -74,9 +76,16 @@ export interface PlanFeatures {
 export interface PlanConfig {
   id: PlanId;
   name: string;
+  /** Prix mensuel, en centimes. */
   priceCents: number;
+  /** Prix de la facturation annuelle (payée en une fois), en centimes ; null = pas d'annuel (offre gratuite). */
+  annualPriceCents: number | null;
   currency: 'eur';
-  quota: { pagesPerDay: number } | { pagesPerMonth: number };
+  /**
+   * Quota de pages : `pagesTotal` = pages de bienvenue, une seule fois, sans renouvellement (offre gratuite) ; `pagesPerMonth` = par période
+   * de facturation (offres payantes). La base sait aussi gérer un quota au jour (`pages_per_day`), mais aucune offre n'en utilise.
+   */
+  quota: { pagesTotal: number } | { pagesPerMonth: number };
   maxPagesPerDocument: number;
   historyDays: number;
   /** Priorité de traitement dans la file de rendu (plus grand = servi d'abord). */
@@ -88,17 +97,17 @@ export interface PlanConfig {
 
 export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
   free: {
-    id: 'free', name: 'Free', priceCents: 0, currency: 'eur',
-    quota: { pagesPerDay: 2 },
-    maxPagesPerDocument: 2, historyDays: 7, priority: 0, maxCustomHandwritings: 0,
+    id: 'free', name: 'Free', priceCents: 0, annualPriceCents: null, currency: 'eur',
+    quota: { pagesTotal: 3 },
+    maxPagesPerDocument: 3, historyDays: 7, priority: 0, maxCustomHandwritings: 0,
     features: {
       styleLimit: 3, papers: ['blank', 'ruled', 'grid'], inks: ['noir', 'bleu'], modes: ['scan'], formats: ['pdf'],
       maxDpi: 150, settings: 'basic', watermark: true, commercialUse: false, customHandwritingPreview: true, pens: ['ballpoint'], pageSizes: ['a4'], maxImperfections: 0, annotations: ['hl'], highlighterColors: 1,
     },
   },
   starter: {
-    id: 'starter', name: 'Starter', priceCents: 499, currency: 'eur',
-    quota: { pagesPerMonth: 100 },
+    id: 'starter', name: 'Starter', priceCents: 499, annualPriceCents: 4190, currency: 'eur',
+    quota: { pagesPerMonth: 150 },
     maxPagesPerDocument: 20, historyDays: 30, priority: 0, maxCustomHandwritings: 0,
     features: {
       styleLimit: 10, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan'],
@@ -106,8 +115,8 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     },
   },
   pro: {
-    id: 'pro', name: 'Pro', priceCents: 999, currency: 'eur',
-    quota: { pagesPerMonth: 500 },
+    id: 'pro', name: 'Pro', priceCents: 899, annualPriceCents: 7190, currency: 'eur',
+    quota: { pagesPerMonth: 600 },
     maxPagesPerDocument: 60, historyDays: 365, priority: 0, maxCustomHandwritings: 1,
     features: {
       styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
@@ -115,7 +124,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     },
   },
   premium: {
-    id: 'premium', name: 'Premium', priceCents: 1999, currency: 'eur',
+    id: 'premium', name: 'Premium', priceCents: 1799, annualPriceCents: 14390, currency: 'eur',
     quota: { pagesPerMonth: 2000 },
     maxPagesPerDocument: 120, historyDays: 365, priority: 10, maxCustomHandwritings: 5,
     features: {
@@ -126,13 +135,26 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
 };
 
 /**
- * Facturation annuelle : 2 mois offerts (−17 %). Seuls les montants vivent ici ; les identifiants de prix Stripe sont dans
- * l'environnement. Pas d'annuel pour FREE.
+ * Facturation annuelle : un montant EXPLICITE par offre (`annualPriceCents`), choisi pour rester juste sous la concurrence ; ce n'est donc
+ * pas un multiple du prix mensuel. Les identifiants de prix Stripe sont dans l'environnement. Pas d'annuel pour l'offre gratuite.
  */
-export const ANNUAL_MONTHS_CHARGED = 10;
 export function annualPriceCents(id: PlanId): number | null {
+  return PLANS[id].annualPriceCents;
+}
+
+/** Remise de l'annuel par rapport à 12 mensualités, en pourcentage entier arrondi à l'inférieur (null si l'offre n'a pas d'annuel). */
+export function annualDiscountPercent(id: PlanId): number | null {
   const p = PLANS[id];
-  return p.priceCents > 0 ? p.priceCents * ANNUAL_MONTHS_CHARGED : null;
+  return p.annualPriceCents === null || p.priceCents === 0 ? null : Math.floor((1 - p.annualPriceCents / (p.priceCents * 12)) * 100);
+}
+
+/** Fenêtre de quota telle que la renvoie `my_usage()` : « lifetime » = pages de bienvenue (une seule fois), « period » = période de facturation. */
+export type QuotaWindow = 'lifetime' | 'period';
+export const quotaWindow = (p: PlanConfig): QuotaWindow => ('pagesTotal' in p.quota ? 'lifetime' : 'period');
+
+/** Nombre de pages du quota d'une offre, quelle que soit sa fenêtre (total offert ou par période). */
+export function quotaPages(p: PlanConfig): number {
+  return 'pagesTotal' in p.quota ? p.quota.pagesTotal : p.quota.pagesPerMonth;
 }
 
 /**
@@ -155,8 +177,9 @@ export function planToDbRow(p: PlanConfig, sort: number) {
     name: p.name,
     price_cents: p.priceCents,
     currency: p.currency,
-    pages_per_day: 'pagesPerDay' in p.quota ? p.quota.pagesPerDay : null,
+    pages_per_day: null,
     pages_per_month: 'pagesPerMonth' in p.quota ? p.quota.pagesPerMonth : null,
+    pages_total: 'pagesTotal' in p.quota ? p.quota.pagesTotal : null,
     max_pages_per_document: p.maxPagesPerDocument,
     history_days: p.historyDays,
     priority: p.priority,

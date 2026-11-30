@@ -833,7 +833,7 @@
     const got = [];
     const tcells = new Map();                                 // tableaux : mots regroupés par cellule (ordre de lecture : ligne par ligne, cellule par cellule)
     for (const pg of pagesOut) for (const it of pg.items) {
-      if (!it.tcell) continue;
+      if (!it.tcell || it.deco) continue;                     // le mot raté puis barré (imperfections) est un décor : jamais un mot du texte
       let arr = tcells.get(it.tcell);
       if (!arr) tcells.set(it.tcell, (arr = []));
       if (it.cont && arr.length) arr[arr.length - 1] += it.tok; else arr.push(it.tok);

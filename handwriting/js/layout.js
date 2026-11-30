@@ -100,6 +100,22 @@
     return { text, spans };
   }
 
+  /**
+   * Annotations employées par un texte, analysées EXACTEMENT comme `buildDocument` le fait (Markdown retiré d'abord, puis marqueurs,
+   * ligne par ligne). Sert au serveur à refuser, avant tout rendu et sans consommer de quota, ce que l'offre n'inclut pas.
+   * @returns [{ type: 'hl'|'ul'|'st'|'ci'|'bx', arg }]  (arg : couleur du surligneur — 'yellow' par défaut —, 'double'/'wavy' du souligné)
+   */
+  function listMarks(text, opt) {
+    opt = opt || {};
+    const out = [];
+    for (const raw of String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n')) {
+      let t = raw;
+      if (opt.markdown) { const mh = MD_HEAD.exec(raw); t = mh ? mdStrip(mh[2]) : mdStrip(raw); }
+      for (const sp of parseMarks(t).spans) out.push({ type: sp.type, arg: sp.arg || (sp.type === 'hl' ? 'yellow' : undefined) });
+    }
+    return out;
+  }
+
   /** Spans d'une sous-chaîne [a, a+len) d'une ligne : décalés et rognés (objets neufs, identité propre à l'unité). */
   function subSpans(spans, a, len) {
     if (!spans || !spans.length) return undefined;
@@ -617,6 +633,6 @@
     };
   }
 
-  HW.layout = { buildDocument, parseUnits, expectedTokens, mdStrip, parseMarks };
+  HW.layout = { buildDocument, parseUnits, expectedTokens, mdStrip, parseMarks, listMarks };
   if (typeof module !== 'undefined' && module.exports) module.exports = HW.layout;
 })(typeof window !== 'undefined' ? window : globalThis);

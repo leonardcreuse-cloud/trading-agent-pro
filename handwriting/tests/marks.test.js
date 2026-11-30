@@ -165,6 +165,35 @@ test('placement : la ponctuation collée qui n\u2019est pas dans le marquage res
   assert.ok(Math.abs(b.x - it.x) < 0.01 && Math.abs(b.x + b.w - end(it)) < 0.01, 'étendue = celle du mot');
 });
 
+test('listMarks : même analyse que le rendu (types et couleurs réellement employés), Markdown compris', () => {
+  const types = (t, md) => layout.listMarks(t, { markdown: !!md }).map((m) => m.type + (m.arg ? ':' + m.arg : ''));
+  assert.deepStrictEqual(types('a ==b== c ++d++ e ~~f~~ g {{h}} i [[j]]'), ['hl:yellow', 'ul', 'st', 'ci', 'bx']);
+  assert.deepStrictEqual(types('==pink:a== ==vert:b== ++wavy:c++ ++double:d++'), ['hl:pink', 'hl:green', 'ul:wavy', 'ul:double']);
+  assert.deepStrictEqual(types('if a == b and c++ ; x==y ==== {{}}'), []);                  // rien de franc : aucune annotation
+  assert.deepStrictEqual(types('# Titre ==mis en valeur==\n\n**gras** et ==surligné==', true), ['hl:yellow', 'hl:yellow']);
+  assert.deepStrictEqual(types('# Titre ==mis en valeur=='), ['hl:yellow'], 'sans Markdown, « # Titre … » est une ligne ordinaire : la paire est quand même trouvée');
+});
+
+test('listMarks : cohérent avec ce que buildDocument peint (500 documents aléatoires)', () => {
+  const r = prng.makeRng('fuzz-list');
+  const words = ['le', 'la', 'Révolution', 'été', '1760', '!', 'x'.repeat(30)];
+  const opens = [['==', '=='], ['==pink:', '=='], ['==blue:', '=='], ['++', '++'], ['++double:', '++'], ['~~', '~~'], ['{{', '}}'], ['[[', ']]']];
+  for (let n = 0; n < 500; n++) {
+    let t = '';
+    for (let i = 0, L = 3 + r.int(40); i < L; i++) {
+      const w = words[r.int(words.length)];
+      if (r.chance(0.2)) { const [o, c] = opens[r.int(opens.length)]; t += o + w + (r.chance(0.85) ? ' ' + words[r.int(words.length)] + c : ''); } else t += w;
+      t += r.chance(0.1) ? '\n' : ' ';
+    }
+    const doc = layout.buildDocument(t, cfg(S, { marks: true }));
+    const bandColors = new Set(doc.pages.flatMap((p) => (p.hl || []).map((b) => b.color)));
+    const decorTypes = new Set(doc.pages.flatMap((p) => p.decor.filter((d) => d.word.mark).map((d) => d.word.mark)));
+    const listed = layout.listMarks(t);
+    assert.deepStrictEqual(new Set(listed.filter((m) => m.type === 'hl').map((m) => m.arg)), bandColors, 'couleurs : ' + JSON.stringify(t));
+    assert.deepStrictEqual(new Set(listed.filter((m) => m.type !== 'hl').map((m) => m.type)), decorTypes, 'traits : ' + JSON.stringify(t));
+  }
+});
+
 test('déterminisme : même graine ⇒ mêmes bandes et mêmes traits', () => {
   const t = 'Un ==surligné== et ++souligné++ et {{entouré}} et [[encadré]] et ~~barré~~.';
   const a = layout.buildDocument(t, cfg(S, { marks: true })), b = layout.buildDocument(t, cfg(S, { marks: true }));

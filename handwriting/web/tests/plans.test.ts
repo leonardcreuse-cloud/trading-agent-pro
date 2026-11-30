@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INK_IDS, PAPER_IDS, PLAN_IDS, PLAN_LIST, PLANS, getPlan, plansForSync, type PlanConfig } from '@/config/plans';
+import { ANNOTATION_KINDS, INK_IDS, PAPER_IDS, PEN_IDS, PLAN_IDS, PLAN_LIST, PLANS, getPlan, plansForSync, type PlanConfig } from '@/config/plans';
 import { loadEngine } from '@/lib/engine';
 
 const pages = (p: PlanConfig) => ('pagesPerDay' in p.quota ? p.quota.pagesPerDay : p.quota.pagesPerMonth);
@@ -39,7 +39,7 @@ describe('offres : conformité au cahier des charges', () => {
       expect(hi.maxCustomHandwritings, where).toBeGreaterThanOrEqual(lo.maxCustomHandwritings);
       expect(hi.features.maxDpi, where).toBeGreaterThanOrEqual(lo.features.maxDpi);
       expect(hi.features.highlighterColors, where).toBeGreaterThanOrEqual(lo.features.highlighterColors);
-      for (const k of ['papers', 'inks', 'modes', 'formats'] as const) {
+      for (const k of ['papers', 'inks', 'modes', 'formats', 'pens', 'annotations'] as const) {
         for (const v of lo.features[k]) expect(hi.features[k] as readonly string[], `${where} : ${k} « ${v} »`).toContain(v);
       }
       const ls = lo.features.styleLimit ?? Infinity, hs = hi.features.styleLimit ?? Infinity;
@@ -71,6 +71,20 @@ describe('offres : cohérence avec le moteur', () => {
     expect(Object.keys(engine.papers.PAPERS).sort()).toEqual([...PAPER_IDS].sort());
     for (const p of PLAN_LIST) for (const paper of p.features.papers) expect(engine.papers.PAPERS[paper], paper).toBeTruthy();
     expect(new Set(INK_IDS).size).toBe(3);
+  });
+
+  it('stylos, annotations et couleurs de surligneur cités par les offres existent dans le moteur', () => {
+    const { engine } = loadEngine();
+    const eng = engine as unknown as { ink: { PEN_IDS: string[] }; marker: { COLORS: Record<string, number[]> } };
+    expect([...eng.ink.PEN_IDS]).toEqual([...PEN_IDS]);
+    expect(Object.keys(eng.marker.COLORS).length).toBe(5);
+    for (const p of PLAN_LIST) {
+      expect(p.features.highlighterColors, p.id).toBeLessThanOrEqual(Object.keys(eng.marker.COLORS).length);
+      for (const k of p.features.annotations) expect(ANNOTATION_KINDS).toContain(k);
+      // le surligneur est la première annotation proposée : sans lui, un nombre de couleurs n'aurait aucun sens
+      expect(p.features.annotations.includes('hl') || p.features.highlighterColors === 0, p.id).toBe(true);
+      expect(p.features.pens[0], p.id).toBe('ballpoint');
+    }
   });
 
   it('FREE : les 3 styles promis existent dans le moteur', () => {

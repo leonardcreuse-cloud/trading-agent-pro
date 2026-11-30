@@ -9,7 +9,8 @@
    * Composition : le stylo « teinte » le papier (multiplication). Les bords sont adoucis (l'encre s'étale un peu
    * dans les fibres), avec un grain d'encre (pores). Renvoie aussi le masque d'encre (0..255) pour le relief.
    */
-  function composite(paperCtx, inkCtx, W, H, tint, rng, wantMask) {
+  function composite(paperCtx, inkCtx, W, H, tint, rng, wantMask, pen) {
+    const pa = pen && pen.pores != null ? pen.pores : 0.34, quad = !!(pen && pen.poresPow === 2);   // défauts = constantes d'origine
     const pi = paperCtx.getImageData(0, 0, W, H), pd = pi.data;
     const id = inkCtx.getImageData(0, 0, W, H).data;
     const t0 = 1 - tint[0], t1 = 1 - tint[1], t2 = 1 - tint[2];
@@ -27,7 +28,7 @@
         if (sc > s) s = s * 0.5 + sc * 0.5;
         h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
         const r = (h & 1023) / 1023;
-        s *= 1 - 0.34 * r * r * r;                       // pores : l'encre accroche mal sur certaines fibres
+        s *= 1 - (quad ? pa * r * r : pa * r * r * r);   // pores : l'encre accroche mal sur certaines fibres (crayon : grain du papier)
         pd[i] *= 1 - s * t0; pd[i + 1] *= 1 - s * t1; pd[i + 2] *= 1 - s * t2;
         if (mask) mask[y * W + x] = s * 255;
       }
@@ -115,7 +116,7 @@
   /**
    * @param doc  document de layout (buildDocument)
    * @param pageIdx index de page
-   * @param o    { pxPerMm, inkColor, seed, age, mode:'photo'|'scan', strength, desk, manip, penMm, yield }
+   * @param o    { pxPerMm, inkColor, pen:'ballpoint'|'gel'|'felt'|'fountain'|'pencil', seed, age, mode:'photo'|'scan', strength, desk, manip, penMm, yield }
    */
   async function renderPage(doc, pageIdx, o) {
     const { prng, paper, ink, photo } = HW;
@@ -132,7 +133,8 @@
     const icv = paper.makeCanvas(W, H);
     const ictx = icv.getContext('2d', { willReadFrequently: true });
     ictx.fillStyle = '#fff'; ictx.fillRect(0, 0, W, H);
-    const env = { pxPerMm: k, S, rng: prng.makeRng(seed + '/ink/' + pageIdx), noise: prng.makeNoise1D(seed + '/ink'), penMm: o.penMm || 0.46 };
+    const pen = ink.penById(o.pen);
+    const env = { pxPerMm: k, S, rng: prng.makeRng(seed + '/ink/' + pageIdx), noise: prng.makeNoise1D(seed + '/ink'), penMm: o.penMm || pen.mm, pen };
     ink.drawItems(ictx, pg.items.concat(pg.decor), env);
     if (Y) await Y();
 
@@ -145,9 +147,9 @@
       hcv.width = 0;
       if (Y) await Y();
     }
-    const tint = (ink.INKS[o.inkColor] || ink.INKS.bleu).tint;
+    const tint = ink.penTint(pen, o.inkColor, (ink.INKS[o.inkColor] || ink.INKS.bleu).tint);
     const wantMask = true;
-    const mask = composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx), wantMask);
+    const mask = composite(pctx, ictx, W, H, tint, prng.makeRng(seed + '/pores/' + pageIdx), wantMask, pen);
     traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0, o.mode !== 'scan');
     if (Y) await Y();
 

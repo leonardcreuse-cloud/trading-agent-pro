@@ -57,9 +57,13 @@ export interface LayoutDoc {
 
 export type InkColor = 'bleu' | 'noir' | 'rouge';
 
+export type PenId = 'ballpoint' | 'gel' | 'felt' | 'fountain' | 'pencil';
+
 export interface RenderOptions {
   pxPerMm: number;
   inkColor: InkColor;
+  /** Type de stylo (défaut : stylo à bille, comportement d'origine inchangé). */
+  pen?: PenId;
   seed: string;
   age: number;
   mode: 'scan' | 'photo';
@@ -104,7 +108,11 @@ export interface Engine {
     customStyle(glyphSet: Record<string, unknown>, user: StyleParams | undefined, meta: { id: string; penWidthMm?: number }): ResolvedStyle;
   };
   papers: { PAPERS: Record<string, PaperDef> };
-  layout: { buildDocument(text: string, cfg: LayoutConfig): LayoutDoc };
+  layout: {
+    buildDocument(text: string, cfg: LayoutConfig): LayoutDoc;
+    /** Annotations employées par un texte (même analyse que le rendu) : sert à appliquer les droits de l'offre avant tout rendu. */
+    listMarks(text: string, opt?: { markdown?: boolean }): { type: 'hl' | 'ul' | 'st' | 'ci' | 'bx'; arg?: string }[];
+  };
   render: { renderPage(doc: LayoutDoc, pageIdx: number, o: RenderOptions): Promise<Canvas> };
   pdf: {
     buildPdf(pages: PdfPageInput[], info?: { title?: string }): Uint8Array;

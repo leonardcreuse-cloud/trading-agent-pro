@@ -92,6 +92,22 @@ describe('moteur : rendus de référence (golden)', () => {
     }
   });
 
+  it('stylos : chaque type laisse sa signature sur la page (gel plus dense, crayon plus clair, plume ≠ bille)', async () => {
+    const lum = async (c: SelftestCase) => {
+      const cv = await renderCaseCanvas(c);
+      const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += 0.299 * (d[i] ?? 0) + 0.587 * (d[i + 1] ?? 0) + 0.114 * (d[i + 2] ?? 0);
+      return s / (d.length / 4);
+    };
+    const [ball, gel, felt, fountain, pencil] = [await lum('scan150'), await lum('gel150'), await lum('felt150'), await lum('fountain150'), await lum('pencil150')];
+    // même papier, même texte : l'écart de luminance moyenne ne vient que de l'encre déposée (plus bas = plus d'encre)
+    expect(gel, 'gel plus chargé que la bille').toBeLessThan(ball);
+    expect(pencil, 'crayon plus pâle que la bille').toBeGreaterThan(ball);
+    expect(Math.abs(fountain - ball), 'plume différente de la bille').toBeGreaterThan(0.05);
+    expect(Math.abs(felt - ball), 'feutre différent de la bille').toBeGreaterThan(0.05);
+  });
+
   it('déterminisme : deux rendus successifs donnent la même empreinte', async () => {
     const a = await renderDigest('scan150');
     const b = await renderDigest('scan150');

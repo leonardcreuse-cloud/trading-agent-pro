@@ -18,6 +18,11 @@ export const PAPER_IDS = ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'] as 
 export type PaperId = (typeof PAPER_IDS)[number];
 export const INK_IDS = ['noir', 'bleu', 'rouge'] as const;
 export type InkId = (typeof INK_IDS)[number];
+/** Types de stylo (engine/ink.js, PEN_IDS) et annotations en ligne (engine/layout.js : hl surligneur, ul souligné, st barré, ci entouré, bx encadré). */
+export const PEN_IDS = ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'] as const;
+export type PenId = (typeof PEN_IDS)[number];
+export const ANNOTATION_KINDS = ['hl', 'ul', 'st', 'ci', 'bx'] as const;
+export type AnnotationKind = (typeof ANNOTATION_KINDS)[number];
 
 export type RenderMode = 'scan' | 'photo';
 export type ExportFormat = 'pdf' | 'png' | 'zip';
@@ -34,7 +39,11 @@ export interface PlanFeatures {
   formats: readonly ExportFormat[];
   maxDpi: Dpi;
   settings: SettingsLevel;
-  /** Nombre de couleurs de surligneur (jalon J3 : fonction pas encore livrée, ne pas l'annoncer avant). */
+  /** Stylos disponibles. */
+  pens: readonly PenId[];
+  /** Annotations autorisées (le serveur refuse, avant tout rendu et sans consommer de quota, un texte qui en emploie d'autres). */
+  annotations: readonly AnnotationKind[];
+  /** Nombre de couleurs de surligneur = les N premières de `marker.COLORS` (jaune, rose, vert, bleu, orange). */
   highlighterColors: number;
 }
 
@@ -60,7 +69,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 2, historyDays: 7, priority: 0, maxCustomHandwritings: 0,
     features: {
       styleLimit: 3, papers: ['blank', 'ruled', 'grid'], inks: ['noir', 'bleu'], modes: ['scan'], formats: ['pdf'],
-      maxDpi: 150, settings: 'basic', highlighterColors: 1,
+      maxDpi: 150, settings: 'basic', pens: ['ballpoint'], annotations: ['hl'], highlighterColors: 1,
     },
   },
   starter: {
@@ -69,7 +78,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 20, historyDays: 30, priority: 0, maxCustomHandwritings: 0,
     features: {
       styleLimit: 10, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan'],
-      formats: ['pdf', 'png'], maxDpi: 200, settings: 'extended', highlighterColors: 3,
+      formats: ['pdf', 'png'], maxDpi: 200, settings: 'extended', pens: ['ballpoint', 'gel', 'felt'], annotations: ['hl', 'ul', 'st'], highlighterColors: 3,
     },
   },
   pro: {
@@ -78,7 +87,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 60, historyDays: 365, priority: 0, maxCustomHandwritings: 1,
     features: {
       styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
-      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', highlighterColors: 5,
+      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', pens: ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'], annotations: ['hl', 'ul', 'st', 'ci', 'bx'], highlighterColors: 5,
     },
   },
   premium: {
@@ -87,7 +96,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 120, historyDays: 365, priority: 10, maxCustomHandwritings: 5,
     features: {
       styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
-      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', highlighterColors: 5,
+      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', pens: ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'], annotations: ['hl', 'ul', 'st', 'ci', 'bx'], highlighterColors: 5,
     },
   },
 };

@@ -149,6 +149,27 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   (l'aperçu restait bloqué), texte d'exemple utilisant des annotations interdites, code d'erreur brut affiché.
 - Pas encore : export (PDF/PNG), rendu serveur avec quota, comptes — le texte de la page le dit sans bouton mort.
 
+## 2026-11-30 · J5 (1/2) — comptes : Better Auth sur Neon
+
+- **Choix** : Neon Auth (recommandé dans ma proposition) n'a pas pu être vérifié (documentation Neon injoignable depuis l'environnement) ;
+  j'ai utilisé directement Better Auth, dont je lis le code installé, sur les tables du schéma `auth` (migration `…130000_auth_tables`, sans aucun
+  droit pour anon/authenticated/service_role). Le déclencheur existant crée le profil avec le nom saisi.
+- Serveur : `src/lib/auth/` (fabrique injectable, expéditeur Resend, singleton), route `/api/auth/*` **précédée d'une limitation de débit en base** :
+  60 requêtes d'écriture / 10 min par IP, 8 connexions ou demandes de réinitialisation / 10 min **par compte visé** (empreinte de l'e-mail) — une
+  première version limitait à 8 par IP, trop strict pour un campus ou un bureau, et a bloqué mon propre parcours de test. Base ou secret absents : 503 propre.
+- Règles vérifiées en base réelle (14 tests d'intégration) : confirmation d'e-mail **obligatoire** avant toute session ; mots de passe 10–128 caractères
+  stockés en empreinte ; mêmes réponses pour compte inconnu et mauvais mot de passe ; doublon d'inscription sans création ; réinitialisation à usage
+  unique qui **révoque les anciennes sessions** (réglage manquant par défaut, trouvé par le test) ; suppression du compte avec mot de passe, en cascade
+  (profil, sessions, usage), paiements conservés sans identité ; aucun rôle d'application ne peut lire les tables d'authentification.
+- Mutation : 8 réglages de sécurité retirés un à un, 7 détectés ; 1 survivant équivalent (ids UUID générés aussi par la base) et 1 lacune réelle
+  (secret court accepté) comblée par un test.
+- Pages EN/FR : inscription, connexion, mot de passe oublié, réinitialisation, compte (offre, quota du jour, préférences sous RLS, déconnexion,
+  suppression). En-tête commun. **Inscription fermée tant qu'aucun envoi d'e-mail n'est configuré en production** (message « bientôt ouvertes »).
+- **Test e2e dans un vrai Chromium + vrai Postgres + vrai serveur Next** (`scripts/e2e-auth.mjs`, 18 contrôles). Il a révélé un défaut de sécurité
+  de ma page : un formulaire soumis avant l'hydratation partait en GET et plaçait le **mot de passe dans l'URL** → `method="post"` partout.
+- Infrastructure : `BETTER_AUTH_SECRET` (aléatoire, type sensible, jamais affiché) et `MIGRATE_ON_PREVIEW=1` (aperçus) créés dans le projet Vercel ;
+  `predeploy` accepte cet interrupteur explicite (123 → 136 tests SQL).
+
 ## 2026-11-30 · Infrastructure Vercel créée (nouveau projet, hébergement existant intact)
 
 - Sur instruction de l'utilisateur (« nouveau projet, ne touche pas à l'hébergement d'Allo Nuisibles ») : lecture seule d'abord (équipe,

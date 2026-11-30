@@ -131,6 +131,19 @@ describe('predeploy (déploiement Vercel)', () => {
     expect((await full.pool.query(`select to_regclass('migrations.applied') as t`)).rows[0].t).toBeNull();   // `full` est migrée par le banc, pas par ce script
   });
 
+  it('MIGRATE_ON_PREVIEW=1 autorise explicitement la migration depuis un aperçu (et seulement avec ce « 1 »)', async () => {
+    const fresh = await createTestDb({ empty: true });
+    try {
+      for (const v of ['0', 'true', '']) {
+        const r = await run(PRE, { VERCEL_ENV: 'preview', MIGRATE_ON_PREVIEW: v, DATABASE_URL: fresh.url() });
+        expect(r.out, 'MIGRATE_ON_PREVIEW=' + v).toContain('ignoré');
+      }
+      const ok = await run(PRE, { VERCEL_ENV: 'preview', MIGRATE_ON_PREVIEW: '1', DATABASE_URL: fresh.url() });
+      expect(ok.status, ok.out).toBe(0);
+      expect(ok.out).toContain('migration(s) appliquée(s)');
+    } finally { await fresh.destroy(); }
+  });
+
   it('en production : migre puis synchronise ; une erreur interrompt le déploiement (code ≠ 0)', async () => {
     const fresh = await createTestDb({ empty: true });
     try {

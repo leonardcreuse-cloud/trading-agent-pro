@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/**
+ * Parcours de comptes dans un VRAI navigateur, contre un VRAI Postgres local et un serveur Next en développement (envoi d'e-mails : boîte
+ * d'envoi fichier, jamais en production) : inscription, confirmation obligatoire, connexion, compte, mot de passe oublié, limitation de débit,
+ * suppression du compte. Usage : node scripts/e2e-auth.mjs   (Playwright requis ; Postgres local lancé par scripts/pg-local.mjs)
+ */
+import { execFileSync, spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const pg = require('pg');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = Number(process.env.E2E_PORT ?? 3996);
+const BASE = `http://127.0.0.1:${PORT}`;
+const OUT = process.env.E2E_OUT ?? os.tmpdir();
+let failures = 0;
+const check = (ok, label, detail = '') => { console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ' — ' + detail : ''}`); if (!ok) failures++; };
+
+const sock = execFileSync(process.execPath, [path.join(root, 'scripts', 'pg-local.mjs'), 'start'], { encoding: 'utf8' }).trim();
+const dbName = 'e2e_' + Math.random().toString(36).slice(2, 10);
+const admin = new pg.Client({ host: sock, user: 'postgres', database: 'postgres' });
+await admin.connect();
+await admin.query(`create database ${dbName}`);
+const DATABASE_URL = `postgresql://postgres@localhost/${dbName}?host=${encodeURIComponent(sock)}`;
+const env = { ...process.env, DATABASE_URL, BETTER_AUTH_SECRET: 'e2e-'.padEnd(48, 'x'), NEXT_PUBLIC_SITE_URL: BASE, MAIL_OUTBOX_DIR: mkdtempSync(path.join(os.tmpdir(), 'outbox-')), NODE_ENV: 'development' };
+for (const s of ['db-migrate.mjs', 'db-sync-plans.mjs']) execFileSync(process.execPath, [path.join(root, 'scripts', s)], { env, stdio: 'ignore' });
+const db = new pg.Client({ host: sock, user: 'postgres', database: dbName });
+await db.connect();
+
+const server = spawn(process.execPath, [path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'dev', '-p', String(PORT)], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
+let serverLog = '';
+server.stdout.on('data', (d) => (serverLog += d));
+server.stderr.on('data', (d) => (serverLog += d));
+for (let i = 0; i < 120; i++) { try { if ((await fetch(`${BASE}/api/health`)).status === 200) break; } catch { /* attente */ } await new Promise((r) => setTimeout(r, 500)); }
+
+const lastMail = async (n) => { for (let i = 0; i < 40; i++) { const f = readdirSync(env.MAIL_OUTBOX_DIR).sort(); if (f.length >= n) return JSON.parse(readFileSync(path.join(env.MAIL_OUTBOX_DIR, f[n - 1]), 'utf8')); await new Promise((r) => setTimeout(r, 250)); } throw new Error('e-mail non reçu'); };
+const linkIn = (m) => /https?:\/\/\S+/.exec(m.text)[0];
+const EMAIL = 'alice@example.test', PW = 'un-mot-de-passe-solide', PW2 = 'nouveau-mot-de-passe-2';
+
+const browser = await chromium.launch();
+try {
+  const page = await (await browser.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
+  page.setDefaultTimeout(60_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+
+  // inscription
+  await page.goto(`${BASE}/fr/signup`, { waitUntil: 'networkidle' });
+  await page.fill('input[name="name"]', 'Alice');
+  await page.fill('input[name="email"]', EMAIL);
+  await page.fill('input[name="password"]', PW);
+  await page.check('input[type="checkbox"]');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-testid="auth-done"]');
+  check((await page.textContent('[data-testid="auth-done"]')).includes('boîte mail'), 'inscription : message « consultez votre boîte mail »');
+  check((await db.query(`select email_verified from auth.users where email = $1`, [EMAIL])).rows[0]?.email_verified === false, 'compte créé, adresse non confirmée');
+  check((await db.query(`select display_name from public.profiles`)).rows[0]?.display_name === 'Alice', 'profil créé avec le nom saisi');
+
+  // connexion impossible avant confirmation
+  await page.goto(`${BASE}/fr/login`);
+  await page.fill('input[name="email"]', EMAIL);
+  await page.fill('input[name="password"]', PW);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-testid="auth-error"]');
+  check((await page.textContent('[data-testid="auth-error"]')).includes('Confirmez'), 'connexion refusée avant confirmation de l’adresse');
+
+  // confirmation par le lien de l'e-mail → connecté sur /account
+  const verifyMail = await lastMail(1);
+  check(verifyMail.to === EMAIL, 'e-mail de confirmation envoyé à la bonne adresse');
+  await page.goto(linkIn(verifyMail));
+  await page.waitForURL(/\/fr\/account/);
+  check((await page.textContent('[data-testid="plan"]')) === 'Free', 'après confirmation : connecté, offre Free');
+  check((await page.textContent('[data-testid="usage"]')).includes('0 pages sur 2'), 'quota du jour affiché (0 sur 2)');
+  await page.screenshot({ path: path.join(OUT, 'e2e-account.png') });
+
+  // préférences (écriture sous RLS)
+  await page.check('input[name="marketing"]');
+  await page.click('button:has-text("Enregistrer")');
+  await page.waitForTimeout(1500);
+  check((await db.query(`select marketing_opt_in from public.profiles`)).rows[0]?.marketing_opt_in === true, 'préférence enregistrée en base (sous RLS)');
+
+  // déconnexion puis connexion
+  await page.click('button:has-text("Se déconnecter")');
+  await page.waitForURL(`${BASE}/fr`);
+  await page.goto(`${BASE}/fr/account`);
+  await page.waitForURL(/\/fr\/login/);
+  check(true, '/account sans session redirige vers la connexion');
+  await page.fill('input[name="email"]', EMAIL);
+  await page.fill('input[name="password"]', PW);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/fr\/account/);
+  check(true, 'connexion avec le bon mot de passe');
+
+  // mot de passe oublié
+  await page.click('button:has-text("Se déconnecter")');
+  await page.goto(`${BASE}/fr/forgot-password`);
+  await page.fill('input[name="email"]', EMAIL);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-testid="auth-done"]');
+  const resetMail = await lastMail(2);
+  await page.goto(linkIn(resetMail));
+  await page.waitForSelector('input[name="password"]');
+  await page.fill('input[name="password"]', PW2);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-testid="auth-done"]');
+  check((await page.textContent('[data-testid="auth-done"]')).includes('mis à jour'), 'mot de passe réinitialisé');
+  await page.goto(`${BASE}/fr/login`);
+  await page.fill('input[name="email"]', EMAIL);
+  await page.fill('input[name="password"]', PW);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-testid="auth-error"]');
+  check(true, 'l’ancien mot de passe est refusé');
+  await page.fill('input[name="password"]', PW2);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/fr\/account/);
+  check(true, 'le nouveau mot de passe fonctionne');
+
+  // suppression du compte
+  await page.fill('form:has(h2:has-text("Supprimer")) input[name="password"]', 'mauvais-mot-de-passe');
+  await page.click('button:has-text("Supprimer mon compte définitivement")');
+  await page.waitForSelector('[data-testid="auth-error"]');
+  check((await db.query(`select count(*)::int as n from auth.users`)).rows[0].n === 1, 'suppression refusée avec un mauvais mot de passe');
+  await page.fill('form:has(h2:has-text("Supprimer")) input[name="password"]', PW2);
+  await page.click('button:has-text("Supprimer mon compte définitivement")');
+  await page.waitForURL(`${BASE}/fr`);
+  check((await db.query(`select (select count(*) from auth.users)::int as u, (select count(*) from public.profiles)::int as p, (select count(*) from auth.sessions)::int as s`)).rows[0].u === 0, 'compte, profil et sessions supprimés en base');
+
+  // limitation de débit par compte visé : au-delà de 8 tentatives de connexion par adresse et par 10 minutes
+  let limited = false;
+  for (let i = 0; i < 12 && !limited; i++) {
+    const r = await page.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email: 'x@example.test', password: 'mauvais-mot-de-passe' }, headers: { origin: BASE } });
+    limited = r.status() === 429;
+  }
+  check(limited, 'limitation de débit : 429 après 8 tentatives sur le même compte');
+  const other = await page.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email: 'autre@example.test', password: 'mauvais-mot-de-passe' }, headers: { origin: BASE } });
+  check(other.status() !== 429, 'un autre compte, même IP : pas bloqué', String(other.status()));
+  check(errors.length === 0, 'aucune erreur JavaScript dans le navigateur', errors.slice(0, 2).join(' | '));
+} catch (e) {
+  check(false, 'exception', String(e).slice(0, 400));
+  if (process.env.E2E_DEBUG) { console.log('--- journal du serveur ---\n' + serverLog.slice(-2500)); try { console.log('--- texte de la page ---\n' + (await browser.contexts()[0].pages()[0].innerText('body')).slice(0, 800)); } catch { /* page fermée */ } }
+} finally {
+  await browser.close();
+  server.kill('SIGTERM');
+  await db.end().catch(() => {});
+  await admin.query(`drop database if exists ${dbName} with (force)`).catch(() => {});
+  await admin.end().catch(() => {});
+  console.log(failures ? `\n${failures} échec(s)` : '\nTout est vert');
+  process.exit(failures ? 1 : 0);
+}

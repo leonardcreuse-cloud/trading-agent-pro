@@ -28,7 +28,9 @@ try {
   const page = await (await browser.newContext({ viewport: { width: 1360, height: 1000 }, deviceScaleFactor: 1 })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  // l'API de session (appelée par l'en-tête) n'a pas de base dans ce test : elle peut répondre 503 sans que le convertisseur en souffre
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push(m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/api/auth/')) errors.push(`HTTP ${r.status()} ${r.url()}`); });
 
   await page.goto(`${BASE}/fr/convert`);
   await page.waitForSelector('[data-testid="verified"]', { timeout: 60_000 });

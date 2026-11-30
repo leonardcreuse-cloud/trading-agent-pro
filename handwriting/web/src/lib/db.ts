@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const g = globalThis as unknown as { __manuscritPool?: Pool };
 
-function pool(): Pool {
+export function getPool(): Pool {
   const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
   if (!url) throw new Error('DATABASE_URL (ou POSTGRES_URL) est requis.');
   // réutilisé entre les invocations d'une même instance serverless ; petit : le pooleur de l'hébergeur multiplexe
@@ -23,8 +23,9 @@ function pool(): Pool {
   return g.__manuscritPool;
 }
 
+
 async function tx<T>(setup: ((c: PoolClient) => Promise<void>) | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
-  const c = await pool().connect();
+  const c = await getPool().connect();
   try {
     await c.query('begin');
     if (setup) await setup(c);

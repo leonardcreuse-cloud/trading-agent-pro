@@ -17,6 +17,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  allowedDevOrigins: ['127.0.0.1'],            // tests de bout en bout en développement (jamais utilisé en production)
   poweredByHeader: false,
   // Le rendu serveur utilise un canvas natif (Skia) : il doit rester un `require` Node, pas un module empaqueté.
   serverExternalPackages: ['@napi-rs/canvas'],

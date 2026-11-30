@@ -103,8 +103,10 @@ refusée), puis `DATABASE_URL=… npm run db:sync-plans` (synchronise `src/confi
 
 **Accès depuis l'application** (`src/lib/db.ts`) : une seule connexion serveur ; `withUser(id, …)` ouvre une transaction, bascule vers le rôle
 `authenticated` et pose `app.user_id` (`set local` : rien ne survit à la transaction, compatible avec le pooleur de Neon) ; `withService(…)`
-pour les opérations du serveur. **Authentification** (J5) : bibliothèque Next.js (Better Auth ou Auth.js, à valider en J5) écrivant dans
-`auth.users` ; vérification d'e-mail et réinitialisation par un fournisseur d'e-mails (Resend via Marketplace Vercel).
+pour les opérations du serveur. **Authentification** (J5) : **Better Auth 1.7** (bibliothèque open source, la même que celle gérée par Neon Auth) branchée directement sur vos
+tables `auth.users / sessions / accounts / verifications` (migration `…130000_auth_tables`, aucun droit pour les rôles d'application) ; e-mails
+transactionnels par Resend (API HTTP). Neon Auth lui-même n'a pas été retenu : la documentation de Neon n'est pas joignable depuis l'environnement
+de développement, donc son API n'a pas pu être vérifiée.
 **Fichiers** : Vercel Blob en store privé (le mode d'accès est fixé à la création du store).
 
 
@@ -178,7 +180,8 @@ compacte, technique, aérée, brouillon, élégante.
 | J4 (1/3) | convertisseur : droits côté serveur, aperçu dans le navigateur (Worker), page `/convert` EN/FR, test e2e Chromium | ✔ en ligne |
 | J4 (2/3) | API de rendu serveur + quotas, exports PDF/PNG/ZIP, historique | à faire (après J5 : comptes) |
 | J4 (3/3) | import de fichiers (TXT/MD/DOCX/PDF-texte), préréglages | à faire |
-| J5 | comptes | à faire (base Neon + e-mails requis) |
+| J5 (1/2) | comptes : inscription + confirmation d'e-mail obligatoire, connexion, mot de passe oublié, page de compte, préférences, suppression RGPD, limitation de débit | ✔ 14 tests d'intégration, e2e navigateur 18 contrôles ; **inscriptions fermées en ligne tant que l'envoi d'e-mails (Resend) n'est pas configuré** |
+| J5 (2/2) | historique des conversions, profil avancé, journal d'audit | à faire (dépend de J4 2/3) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |
 | J7 | site, SEO | à faire |
 | J8 | admin | à faire |

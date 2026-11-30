@@ -314,3 +314,12 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   Aperçu et export utilisent les mêmes réglages (l'aperçu avait auparavant 0,2 de pliures contre 0,3 à l'export : harmonisé à 0,3). Défauts inchangés (bois, 0,7, 0,3) : golden identique.
 - Validation serveur (bornes) ; sans effet en mode scan. **Vérifié** : 3 tests (validation, modèle, rendu réel : bureau sombre plus sombre que bois, blanc plus clair que sombre, l'intensité change le rendu).
 
+
+## 2026-11-30 · Nom du produit : Calamo
+
+- Choix de l'utilisateur après une présélection (Calamo, Plumeo, Handly, Fichtre…). Écartés après recherche : Scribo (police d'écriture manuscrite), Penly, Pluma, Penna, Graphia, Encrio (trop proche d'Encyro).
+- Le nom est centralisé dans `web/src/config/brand.ts` (en-tête, titres, e-mails, noms de fichiers, filigrane, accroche de l'accueil via `{brand}`) ; le moteur est renommé (PDF, feuille de capture, filigrane par défaut).
+  Seule la bascule du filigrane par défaut modifie un test de référence pixel (`wm150`), régénéré et relu.
+- **Identifiants techniques conservés exprès** : clés de stockage local, noms de paquets, projet d'hébergement (les renommer effacerait les brouillons des utilisateurs sans rien apporter).
+- **À faire avant le lancement** : disponibilité de la marque (INPI, TMview, base de l'OMPI ; classes 9, 41, 42) et des domaines (.com, .fr, .app) ; réservation des comptes sociaux. Non vérifiable depuis l'environnement de développement (DNS bloqué).
+

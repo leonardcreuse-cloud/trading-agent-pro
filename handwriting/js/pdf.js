@@ -37,7 +37,7 @@
     obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${nPages} >>`);
     const now = new Date();
     const pd = 'D:' + now.getUTCFullYear() + String(now.getUTCMonth() + 1).padStart(2, '0') + String(now.getUTCDate()).padStart(2, '0') + String(now.getUTCHours()).padStart(2, '0') + String(now.getUTCMinutes()).padStart(2, '0') + String(now.getUTCSeconds()).padStart(2, '0') + 'Z';
-    obj(3, `<< /Title (${esc((info && info.title) || 'Document manuscrit')}) /Producer (Manuscrit) /Creator (Manuscrit) /CreationDate (${pd}) >>`);
+    obj(3, `<< /Title (${esc((info && info.title) || 'Document manuscrit')}) /Producer (Calamo) /Creator (Calamo) /CreationDate (${pd}) >>`);
     pages.forEach((p, i) => {
       const pn = 4 + i * 3, cn = pn + 1, im = pn + 2;
       obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.wPt.toFixed(2)} ${p.hPt.toFixed(2)}] /Resources << /XObject << /Im0 ${im} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${cn} 0 R >>`);

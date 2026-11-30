@@ -1,13 +1,12 @@
 {
   "Meta": {
-    "siteName": "Manuscrit",
     "title": "Du texte à l'écriture manuscrite, indiscernable du réel",
     "description": "Transformez du texte tapé en pages manuscrites réalistes : vrai trait de stylo bille, vrai papier, rendu scan ou photo de téléphone. Export PDF ou PNG."
   },
   "Home": {
     "eyebrow": "En construction",
     "title": "Une écriture qui se lit comme la vôtre.",
-    "lead": "Manuscrit transforme du texte tapé en pages écrites à la main : des lettres uniques, de l'encre de stylo bille, du vrai papier, et le rendu d'un scan ou d'une photo de téléphone.",
+    "lead": "{brand} transforme du texte tapé en pages écrites à la main : des lettres uniques, de l'encre de stylo bille, du vrai papier, et le rendu d'un scan ou d'une photo de téléphone.",
     "soon": "Le convertisseur, les comptes et les offres sont en cours de construction. Rien sur cette page ne remplace une fonctionnalité qui n'existe pas encore.",
     "cta": "Essayer le convertisseur"
   },

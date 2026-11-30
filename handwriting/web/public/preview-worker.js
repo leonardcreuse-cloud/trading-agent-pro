@@ -65,7 +65,7 @@ self.onmessage = async (e) => {
     const idx = Math.min(Math.max(0, page | 0), doc.pages.length - 1);
     let cv = await HW.render.renderPage(doc, idx, {
       pxPerMm: req.dpi / 25.4, inkColor: req.ink, pen: req.pen, seed: req.seed || 'preview', age: 0, mode: req.mode, strength: req.photoStrength == null ? 0.7 : req.photoStrength, desk: req.scene === 'white' || req.scene === 'dark' ? req.scene : 'wood', lid: 'white',
-      showThrough: 0.4, manip: req.photoManip == null ? 0.3 : req.photoManip, watermark: !!req.watermark, yield: false,
+      showThrough: 0.4, manip: req.photoManip == null ? 0.3 : req.photoManip, watermark: req.watermark || false, yield: false,
     });
     if (crop) {
       const sx = Math.round(crop.x * cv.width), sy = Math.round(crop.y * cv.height), sw = Math.max(1, Math.round(crop.w * cv.width)), sh = Math.max(1, Math.round(crop.h * cv.height));

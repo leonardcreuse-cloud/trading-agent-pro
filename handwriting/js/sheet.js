@@ -35,12 +35,12 @@
 
   const TEXTS = {
     fr: {
-      title: 'MANUSCRIT · Ma feuille d’écriture',
+      title: 'CALAMO · Ma feuille d’écriture',
       l1: 'Écrivez chaque caractère dans sa case, au stylo foncé (noir ou bleu), à votre taille naturelle, sans toucher les bords.',
       l2: 'Lettres séparées. Posez la feuille bien à plat, photographiez-la entière (les 4 carrés noirs visibles) ou scannez-la.',
     },
     en: {
-      title: 'MANUSCRIT · My handwriting sheet',
+      title: 'CALAMO · My handwriting sheet',
       l1: 'Write each character inside its box with a dark pen (black or blue), at your natural size, without touching the edges.',
       l2: 'Separate letters. Lay the sheet flat and photograph it whole (all 4 black squares visible) or scan it.',
     },
@@ -85,7 +85,7 @@
     ctx.fillStyle = '#666'; ctx.font = Math.round(2.55 * k) + 'px "DejaVu Sans","Helvetica Neue",Arial,sans-serif';
     ctx.fillText(tx.l1, 24 * k, 21.3 * k); ctx.fillText(tx.l2, 24 * k, 25.2 * k);
     ctx.fillStyle = '#aaa'; ctx.font = Math.round(2.2 * k) + 'px "DejaVu Sans","Helvetica Neue",Arial,sans-serif';
-    ctx.fillText('manuscrit · sheet v' + VERSION, 24 * k, 289.5 * k);
+    ctx.fillText('calamo · sheet v' + VERSION, 24 * k, 289.5 * k);
     ctx.restore();
   }
 

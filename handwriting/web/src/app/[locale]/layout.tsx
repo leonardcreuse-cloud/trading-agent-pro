@@ -3,6 +3,7 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { BRAND } from '@/config/brand';
 import { SiteHeader } from '@/components/SiteHeader';
 import '../globals.css';
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'Meta' });
   return {
-    title: { default: t('title'), template: `%s · ${t('siteName')}` },
+    title: { default: t('title'), template: `%s · ${BRAND.name}` },
     description: t('description'),
   };
 }

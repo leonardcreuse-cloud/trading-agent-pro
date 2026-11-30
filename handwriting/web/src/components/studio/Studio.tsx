@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { BRAND } from '@/config/brand';
 import { PLANS, getPlan } from '@/config/plans';
 import { capabilities } from '@/lib/converter/policy';
 import { EngineContext } from './context';
@@ -103,7 +104,7 @@ export function Studio({ account }: { account: Account | null }) {
     if (!req || !meta) return;
     const id = ++seq.current;
     const h = setTimeout(() => {
-      renderScene({ ...req, watermark: plan.features.watermark }, page, allow).then((out) => {
+      renderScene({ ...req, watermark: plan.features.watermark ? BRAND.watermark : false }, page, allow).then((out) => {
         if (id !== seq.current) { out.bitmap.close(); return; }
         const prev = bitmapRef.current;
         bitmapRef.current = out.bitmap;

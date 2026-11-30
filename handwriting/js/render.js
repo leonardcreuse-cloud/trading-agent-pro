@@ -123,7 +123,7 @@
     const k = o.pxPerMm, W = cv.width, H = cv.height;
     const S = styles.resolve('script', {});
     const Wr = synth.createWriter(S, seed + '/wm');
-    const txt = String(o.watermark === true ? 'Fait avec Manuscrit · version gratuite' : o.watermark).slice(0, 60);
+    const txt = String(o.watermark === true ? 'Fait avec Calamo · version gratuite' : o.watermark).slice(0, 60);
     const words = txt.split(/\s+/).filter(Boolean).map((t, i) => synth.synthWord(Wr, t, i, 0));
     const sc = 2.1, gap = 0.9;                                       // mm par x-height : petit mais lisible
     const total = words.reduce((a, w) => a + w.w + gap, -gap), wMm = total * sc;

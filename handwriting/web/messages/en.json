@@ -1,13 +1,12 @@
 {
   "Meta": {
-    "siteName": "Manuscrit",
     "title": "Text to handwriting, indistinguishable from the real thing",
     "description": "Turn typed text into realistic handwritten pages — real ballpoint strokes, real paper, scanner or phone-photo look. Export to PDF or PNG."
   },
   "Home": {
     "eyebrow": "Under construction",
     "title": "Handwriting that reads like yours.",
-    "lead": "Manuscrit turns typed text into pages written by hand: unique letters, ballpoint ink, real paper, and the look of a scan or a phone photo.",
+    "lead": "{brand} turns typed text into pages written by hand: unique letters, ballpoint ink, real paper, and the look of a scan or a phone photo.",
     "soon": "The converter, accounts and plans are being built. Nothing on this page is a placeholder for features that do not exist yet.",
     "cta": "Try the converter"
   },

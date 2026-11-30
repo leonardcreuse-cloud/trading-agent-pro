@@ -1,4 +1,4 @@
-# Manuscrit en SaaS — architecture cible, décisions et état
+# Calamo en SaaS — architecture cible, décisions et état
 
 Document vivant. Le détail du moteur est dans `ARCHITECTURE.md` ; l'historique des modifications dans `SAAS_CHANGELOG.md`.
 
@@ -8,7 +8,7 @@ Document vivant. Le détail du moteur est dans `ARCHITECTURE.md` ; l'historique 
 |---|---|---|
 | D1 | Où vit le SaaS | `handwriting/web/` (extractible plus tard dans un dépôt dédié) |
 | D2 | Rendu | fonctions serverless, une page par appel, file prioritaire en base ; worker dédié seulement si le volume l'exige |
-| D3 | Nom / domaine | « Manuscrit » provisoire (marque et domaine à vérifier avant lancement) |
+| D3 | Nom / domaine | **Calamo** (choisi le 2026-11-30 ; du latin *calamus*, roseau taillé pour écrire). Marque (INPI, TMview, OMPI : classes 9, 41, 42) et domaines (.com, .fr, .app) **à vérifier avant lancement** ; nom centralisé dans `web/src/config/brand.ts` |
 | D4 | Offres | FREE 0 € · STARTER 4,99 € · PRO 9,99 € · PREMIUM 19,99 € — grille dans `web/src/config/plans.ts` (source unique) |
 | D5 | Comptage | 1 page A4 rendue = 1 crédit ; pagination calculée par le serveur ; échec = remboursement automatique ; re-téléchargement et PNG gratuits ; FREE : jour UTC ; payants : période de facturation Stripe |
 | D6 | Paiement échoué | accès conservé pendant les relances Stripe (~7 j) puis retour à FREE |

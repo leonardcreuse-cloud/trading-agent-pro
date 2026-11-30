@@ -21,12 +21,13 @@ export interface AuthDeps {
 }
 
 import { PASSWORD_MIN } from './constants';
+import { BRAND } from '@/config/brand';
 export { PASSWORD_MIN };
 
 export function createAuth(d: AuthDeps) {
   if (d.secret.length < 32) throw new Error('BETTER_AUTH_SECRET doit faire au moins 32 caractères.');
   return betterAuth({
-    appName: 'Manuscrit',
+    appName: BRAND.name,
     baseURL: d.baseURL,
     secret: d.secret,
     database: d.pool,
@@ -67,7 +68,7 @@ export function createAuth(d: AuthDeps) {
       sendResetPassword: async ({ user, url }) => {
         await d.mailer({
           to: user.email,
-          subject: 'Manuscrit — réinitialisation du mot de passe / password reset',
+          subject: `${BRAND.name} — réinitialisation du mot de passe / password reset`,
           text: `Pour choisir un nouveau mot de passe (lien valable 1 h) :\n${url}\n\nTo choose a new password (link valid for 1 hour):\n${url}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message. / If you did not request this, ignore this message.`,
         });
       },
@@ -79,7 +80,7 @@ export function createAuth(d: AuthDeps) {
       sendVerificationEmail: async ({ user, url }) => {
         await d.mailer({
           to: user.email,
-          subject: 'Manuscrit — confirmez votre adresse / confirm your address',
+          subject: `${BRAND.name} — confirmez votre adresse / confirm your address`,
           text: `Bienvenue ! Confirmez votre adresse (lien valable 1 h) :\n${url}\n\nWelcome! Confirm your address (link valid for 1 hour):\n${url}`,
         });
       },

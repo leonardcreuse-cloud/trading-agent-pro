@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { BRAND } from '@/config/brand';
 import { authClient } from '@/lib/auth/client';
 import styles from './Auth.module.css';
 
@@ -12,7 +13,7 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <nav className={`container ${styles.nav}`} aria-label="Principal">
-        <Link href="/" className={styles.brand}>Manuscrit</Link>
+        <Link href="/" className={styles.brand}>{BRAND.name}</Link>
         <Link href="/convert">{t('converter')}</Link>
         {isPending ? null : data ? (
           <Link href="/account">{t('account')}</Link>

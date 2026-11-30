@@ -1,4 +1,4 @@
-# Plan tarifaire proposé — Manuscrit
+# Plan tarifaire proposé — Calamo
 
 > **Statut : VALIDÉ (P1 à P6 : « oui », 2026-11-30) et appliqué dans `web/src/config/plans.ts`** : filigrane sur FREE, usage commercial
 > dès PRO, aperçu « Mon écriture » pour tous, annuel (−17 %), pack +50 pages à 2,99 €. Les prix mensuels restent 0 / 4,99 / 9,99 / 19,99 €.

@@ -1,4 +1,4 @@
-# Manuscrit — application web (SaaS)
+# Calamo — application web (SaaS)
 
 Application Next.js 16 (App Router, TypeScript, next-intl EN/FR) qui commercialise le moteur d'écriture manuscrite du dossier
 parent. Le moteur (`../js`) n'est **pas** réécrit : il tourne tel quel côté serveur avec un canvas natif, et dans un Worker

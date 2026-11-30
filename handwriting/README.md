@@ -1,4 +1,4 @@
-# Manuscrit
+# Calamo
 
 Convertit **n'importe quel texte numérique** en pages qui semblent écrites **à la main, au stylo à bille**, sur une vraie feuille photographiée au smartphone — puis exporte en **PDF**, **PNG** ou **ZIP**.
 

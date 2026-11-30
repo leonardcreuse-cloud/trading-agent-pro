@@ -73,8 +73,10 @@ try {
   for (const [tid, label] of [['align-center', 'alignement centré'], ['margins-wide', 'marges larges'], ['page-numbers', 'numéros de page']]) {
     const b4 = await sig();
     await page.click(`[data-testid="${tid}"]`);
+    // l'aperçu est recalculé dans un Worker : on attend que l'image change (au plus 20 s) au lieu d'une durée fixe
+    const changed = await page.waitForFunction(([sel, before]) => { const c = document.querySelector(sel); return c.toDataURL().length + ':' + c.toDataURL().slice(-400) !== before; }, [SHEET, b4], { timeout: 20_000 }).then(() => true, () => false);
     await settle(page);
-    check((await sig()) !== b4 && (await page.locator('[data-testid="verified"]').count()) === 1, `${label} : la page est redessinée, texte toujours vérifié`);
+    check(changed && (await page.locator('[data-testid="verified"]').count()) === 1, `${label} : la page est redessinée, texte toujours vérifié`);
   }
   await page.click('[data-testid="align-left"]');
   await page.click('[data-testid="margins-normal"]');

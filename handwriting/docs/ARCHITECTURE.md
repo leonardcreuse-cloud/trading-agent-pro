@@ -1,4 +1,4 @@
-# Manuscrit — Convertisseur de texte en écriture manuscrite réaliste
+# Calamo — Convertisseur de texte en écriture manuscrite réaliste
 
 Document d'architecture et de décision. Il suit la méthode demandée :
 analyser → choisir → identifier les limites → prototyper → tester → comparer → optimiser.

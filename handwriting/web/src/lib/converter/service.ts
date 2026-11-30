@@ -7,6 +7,7 @@ import { engineVersion, loadEngine, renderPageToJpeg } from '@/lib/engine';
 import type { LayoutConfig, LayoutDoc, RenderOptions } from '@/lib/engine/types';
 import type { PageStore } from '@/lib/storage';
 import { checkRequest, type ConvertRequest, type Violation } from './policy';
+import { BRAND } from '@/config/brand';
 
 /**
  * Conversions côté serveur : le serveur ne fait JAMAIS confiance au navigateur. Il revalide la demande contre l'offre RÉELLE de l'utilisateur,
@@ -33,7 +34,7 @@ function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: Stored
 function renderOptions(p: StoredParams, seed: string): RenderOptions {
   return {
     pxPerMm: p.dpi / 25.4, inkColor: p.ink as RenderOptions['inkColor'], pen: p.pen as RenderOptions['pen'], seed, age: 0, mode: p.mode, strength: p.photoStrength ?? 0.7,
-    desk: p.scene === 'white' || p.scene === 'dark' ? p.scene : 'wood', lid: 'white', showThrough: 0.4, manip: p.photoManip ?? 0.3, watermark: p.watermark,
+    desk: p.scene === 'white' || p.scene === 'dark' ? p.scene : 'wood', lid: 'white', showThrough: 0.4, manip: p.photoManip ?? 0.3, watermark: p.watermark ? BRAND.watermark : false,
   };
 }
 
@@ -160,19 +161,19 @@ export async function buildExport(userId: string, id: string, format: ExportForm
         ? { jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: A4H, imgW: W_PT, imgH, x: 0, y: (A4H - imgH) / 2, bg: [255, 255, 255] as [number, number, number] }
         : { jpeg: p.jpeg, w: p.w, h: p.h, wPt: W_PT, hPt: imgH };
     });
-    return { ok: true, data: engine.pdf.buildPdf(pdfPages, { title: 'Document manuscrit' }), contentType: 'application/pdf', filename: `manuscrit-${stamp}.pdf` };
+    return { ok: true, data: engine.pdf.buildPdf(pdfPages, { title: 'Document manuscrit' }), contentType: 'application/pdf', filename: `${BRAND.slug}-${stamp}.pdf` };
   }
   if (format === 'png') {
     // PNG = UNE page à la fois (le ZIP regroupe toutes les pages) : jamais une page silencieusement omise
     const idx = page ?? (jpegs.length === 1 ? 0 : -1);
     if (!Number.isInteger(idx) || idx < 0 || idx >= jpegs.length) return { ok: false, status: 403, code: 'page_required' };
     const png = engine.pdf.pngWithDpi(await jpegToPng(jpegs[idx]!.jpeg), found.conv.params.dpi);
-    return { ok: true, data: png, contentType: 'image/png', filename: `manuscrit-${stamp}-page-${String(idx + 1).padStart(2, '0')}.png` };
+    return { ok: true, data: png, contentType: 'image/png', filename: `${BRAND.slug}-${stamp}-page-${String(idx + 1).padStart(2, '0')}.png` };
   }
   const pngs: Uint8Array[] = [];
   for (const p of jpegs) pngs.push(engine.pdf.pngWithDpi(await jpegToPng(p.jpeg), found.conv.params.dpi));
   const files = pngs.map((data, i) => ({ name: `page-${String(i + 1).padStart(2, '0')}.png`, data }));
-  return { ok: true, data: engine.pdf.buildZip(files), contentType: 'application/zip', filename: `manuscrit-${stamp}.zip` };
+  return { ok: true, data: engine.pdf.buildZip(files), contentType: 'application/zip', filename: `${BRAND.slug}-${stamp}.zip` };
 }
 
 /** Suppression volontaire d'une conversion par son propriétaire : fichiers d'abord, ligne ensuite (jamais de fichier orphelin). Le quota n'est pas rendu. */

@@ -80,7 +80,7 @@ describe('parcours complet via l’API', () => {
     const pdf = await dl.GET(get(`/api/convert/${id}/download?format=pdf`), ctx({ id }));
     expect(pdf.status).toBe(200);
     expect(pdf.headers.get('content-type')).toBe('application/pdf');
-    expect(pdf.headers.get('content-disposition')).toMatch(/attachment; filename="manuscrit-\d{4}-\d\d-\d\d\.pdf"/);
+    expect(pdf.headers.get('content-disposition')).toMatch(/attachment; filename="calamo-\d{4}-\d\d-\d\d\.pdf"/);
     expect(pdf.headers.get('cache-control')).toContain('no-store');
     expect(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString()).toBe('%PDF-');
     expect((await dl.GET(get(`/api/convert/${id}/download?format=exe`), ctx({ id }))).status).toBe(400);

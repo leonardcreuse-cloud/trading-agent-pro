@@ -323,3 +323,20 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - **Identifiants techniques conservés exprès** : clés de stockage local, noms de paquets, projet d'hébergement (les renommer effacerait les brouillons des utilisateurs sans rien apporter).
 - **À faire avant le lancement** : disponibilité de la marque (INPI, TMview, base de l'OMPI ; classes 9, 41, 42) et des domaines (.com, .fr, .app) ; réservation des comptes sociaux. Non vérifiable depuis l'environnement de développement (DNS bloqué).
 
+
+## 2026-11-30 · J7 (1/n) — Site public : accueil, tarifs, FAQ, pages légales, référencement
+
+- **Accueil** : accroche, 3 étapes, fonctions, trois démonstrations (formules, tableaux, photo) en **vrais rendus du moteur** (`tools/make-site-samples.sh`, jamais des maquettes), publics (étudiants, entreprises),
+  confidentialité, résumé des offres, appel à l'action. **Aucune fausse preuve sociale** : pas de témoignages ni de chiffres d'utilisateurs inventés. Mobile : menu déroulant, pas de défilement horizontal.
+- **Tarifs** : cartes mensuel/annuel et tableau comparatif accessible, **entièrement calculés depuis `plans.ts`** (le tableau ne peut pas diverger des droits réels) ; offres payantes en « Me prévenir » tant que le paiement n'est pas ouvert
+  (`BILLING_OPEN` à passer à `true` avec Stripe). **FAQ** (12 questions) + JSON-LD FAQPage.
+- **Textes sans faits en dur** : « à partir de l'offre {commercialFrom} », « {dpiList} », « {retention} »… sont calculés par `planFacts()` depuis `plans.ts` ; un test vérifie que chaque repère des messages est connu, que EN et FR ont les mêmes clés et
+  arguments, et que l'ancien nom n'apparaît plus.
+- **Pages légales** (conditions d'utilisation, confidentialité, mentions légales) : **projet de rédaction à faire relire par un juriste**. Les informations de l'éditeur ne sont **jamais inventées** : `src/config/legal.ts` est vide, les pages affichent un bandeau
+  « version provisoire », des repères rouges « [à compléter] », sont en `noindex` et exclues du plan du site tant que les 5 champs obligatoires manquent.
+- **SEO** : lien canonique, hreflang en/fr/x-default, Open Graph et Twitter (images 1200×630 générées par `tools/make-og.js`, nom écrit par le moteur), JSON-LD (Organization, WebSite, SoftwareApplication, Product, FAQPage), `sitemap.xml` avec alternates,
+  `robots.txt` (API et comptes interdits), pages de compte en noindex, un seul `h1` et un seul `main` par page (l'Atelier avait ni l'un ni l'autre : corrigé), icône du site.
+- **Défauts trouvés par le test navigateur et corrigés** : débordement horizontal mobile de la page des tarifs (texte masqué `sr-only` hors du conteneur défilant), Atelier sans repère `main` ni `h1`, descriptions de pages légales trop courtes.
+- **Vérifié** : 16 tests unitaires (messages, offres, SEO, mentions) ; test navigateur `scripts/e2e-site.mjs` (≈ 150 contrôles : 7 pages × 2 langues, structure, SEO, JSON-LD, images, mobile, bascule de langue, mensuel/annuel, sitemap, robots).
+- **Reste à faire pour J7** : page de contact, page « à propos », blog/guides (SEO de longue traîne), consentement si des mesures d'audience sont ajoutées, **textes légaux relus et informations de l'éditeur complétées**.
+

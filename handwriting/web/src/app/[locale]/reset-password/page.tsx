@@ -5,6 +5,10 @@ import { routing } from '@/i18n/routing';
 import { AuthForm } from '@/components/AuthForm';
 import { PASSWORD_MIN } from '@/lib/auth/constants';
 import styles from '@/components/Auth.module.css';
+import type { Metadata } from 'next';
+
+/** Pages de compte : jamais indexées (voir aussi robots.ts). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ResetPage({ params, searchParams }: PageProps<'/[locale]/reset-password'>) {
   const { locale } = await params;

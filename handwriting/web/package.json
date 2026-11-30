@@ -45,6 +45,9 @@
     "test:db": "vitest run --config vitest.db.config.mts",
     "db:sync-plans": "node scripts/db-sync-plans.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "vercel-build": "npm run sync-engine && node scripts/predeploy.mjs && next build"
+    "vercel-build": "npm run sync-engine && node scripts/predeploy.mjs && next build",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:site": "node scripts/e2e-site.mjs",
+    "e2e:auth": "node scripts/e2e-auth.mjs"
   }
 }

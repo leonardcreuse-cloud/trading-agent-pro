@@ -1,0 +1,44 @@
+.toggle { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); margin-bottom: 1.5rem; }
+.toggle button { font: inherit; border: 0; background: transparent; padding: 0.45rem 1rem; border-radius: 999px; cursor: pointer; color: var(--text); }
+.toggle button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.badge { font-size: 0.72rem; margin-left: 0.3rem; padding: 0.1rem 0.4rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.toggle button[aria-pressed='true'] .badge { background: rgba(255, 255, 255, 0.22); color: inherit; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; align-items: stretch; }
+.plan { position: relative; display: flex; flex-direction: column; gap: 0.35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 1.5rem 1.25rem 1.25rem; }
+.plan[data-popular='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
+.plan h3 { margin: 0; font-size: 1.15rem; }
+.popular { position: absolute; top: -0.75rem; left: 1rem; margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); padding: 0.15rem 0.6rem; border-radius: 999px; }
+.price { margin: 0.25rem 0 0; font-family: var(--font-serif); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.02em; }
+.price small, .sumPrice small { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.billed { margin: 0; font-size: 0.8rem; color: var(--muted); min-height: 1.2em; }
+.quota { margin: 0.5rem 0; font-weight: 600; }
+.facts { margin: 0 0 1rem; display: grid; gap: 0.35rem; font-size: 0.9rem; flex: 1; }
+.facts div { display: flex; justify-content: space-between; gap: 0.75rem; border-bottom: 1px dashed var(--line); padding-bottom: 0.3rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; text-align: right; }
+.cta, .ctaGhost { display: block; text-align: center; padding: 0.7rem 1rem; border-radius: var(--r); font-weight: 600; text-decoration: none; }
+.cta { background: var(--accent); color: var(--accent-ink); }
+.cta:hover { filter: brightness(1.08); }
+.ctaGhost { border: 1px solid var(--line-strong); color: var(--text); background: var(--surface-2); }
+.ctaGhost:hover { border-color: var(--accent); color: var(--accent); }
+.soon { margin: 1.25rem 0 0; padding: 0.75rem 1rem; background: var(--accent-soft); border-radius: var(--r); }
+.tax { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.h2 { margin: 3rem 0 1rem; font-family: var(--font-serif); font-size: 1.6rem; }
+.tableWrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; min-width: 36rem; font-size: 0.92rem; }
+.table th, .table td { padding: 0.65rem 0.85rem; text-align: left; border-bottom: 1px solid var(--line); }
+.table thead th { background: var(--surface-2); position: sticky; top: 0; }
+.table tbody th { font-weight: 500; color: var(--muted); }
+.table td { text-align: left; font-variant-numeric: tabular-nums; }
+.table tr:last-child th, .table tr:last-child td { border-bottom: 0; }
+.packs { margin-top: 2rem; padding: 1.25rem; border: 1px dashed var(--line-strong); border-radius: var(--r); }
+.packs h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+.packs p { margin: 0; color: var(--muted); }
+/* résumé de l'accueil */
+.summary { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
+.summary li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.1rem; }
+.summary li[data-popular='true'] { border-color: var(--accent); }
+.summary h3 { margin: 0; font-size: 1rem; }
+.sumPrice { margin: 0.25rem 0 0; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; }
+.sumQuota { margin: 0.2rem 0 0; font-size: 0.88rem; color: var(--muted); }
+.sumLink { display: grid; place-items: center; background: transparent !important; border-style: dashed !important; font-weight: 600; }

@@ -1,14 +1,7 @@
 {
   "Meta": {
-    "title": "Text to handwriting, indistinguishable from the real thing",
-    "description": "Turn typed text into realistic handwritten pages — real ballpoint strokes, real paper, scanner or phone-photo look. Export to PDF or PNG."
-  },
-  "Home": {
-    "eyebrow": "Under construction",
-    "title": "Handwriting that reads like yours.",
-    "lead": "{brand} turns typed text into pages written by hand: unique letters, ballpoint ink, real paper, and the look of a scan or a phone photo.",
-    "soon": "The converter, accounts and plans are being built. Nothing on this page is a placeholder for features that do not exist yet.",
-    "cta": "Try the converter"
+    "title": "Text to realistic handwriting",
+    "description": "Turn typed text into pages written by hand: unique letters, real pens and paper, formulas, tables, scan or phone-photo look. Free preview, PDF export."
   },
   "Common": {
     "language": "Language",
@@ -488,6 +481,400 @@
       "s3": "Download",
       "s3d": "A free account exports your PDF.",
       "close": "Got it"
+    }
+  },
+  "Nav": {
+    "main": "Main navigation",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "menu": "Menu",
+    "switchTo": "Switch language to {language}"
+  },
+  "Footer": {
+    "tagline": "Text turned into handwriting: each letter drawn, never copy-pasted.",
+    "product": "Product",
+    "converter": "Converter",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "legal": "Legal",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "notice": "Legal notice",
+    "language": "Language",
+    "rights": "All rights reserved."
+  },
+  "Landing": {
+    "eyebrow": "Text to handwriting converter",
+    "title": "Your text, written by hand. Really.",
+    "lead": "{brand} turns typed text into handwritten pages: every letter is drawn stroke by stroke, never copy-pasted. Real pens, real paper, formulas, tables, scan or phone-photo look.",
+    "ctaPrimary": "Try it for free",
+    "ctaSecondary": "See pricing",
+    "reassure": "Instant preview, no account and no credit card. Your text stays in your browser until you export.",
+    "heroAlt": "A page of notes on a French ruled sheet, written by hand in blue ballpoint with a yellow highlighted phrase",
+    "stepsTitle": "From text to page in three steps",
+    "steps": [
+      {
+        "title": "Type or paste",
+        "body": "From ChatGPT, Word or a web page: headings, lists, tables and formulas are kept."
+      },
+      {
+        "title": "Choose the look",
+        "body": "{styleCount} handwritings, {paperCount} papers, {penCount} pens, {inkCount} inks. Every card previews your own text."
+      },
+      {
+        "title": "Download",
+        "body": "PDF from the free plan; PNG and ZIP with paid plans. A4, A5 or US Letter."
+      }
+    ],
+    "featuresTitle": "Everything you need to make it look real",
+    "features": [
+      {
+        "title": "Living handwriting",
+        "body": "Each letter is traced with its own variation: two “e” are never alike. {styleCount} styles, from the schoolbook hand to elegant cursive."
+      },
+      {
+        "title": "Papers and pens",
+        "body": "French ruled, grid, lined, blank, university exam sheet, aged paper. Ballpoint, gel, felt-tip, fountain pen and pencil."
+      },
+      {
+        "title": "Natural to the last detail",
+        "body": "Words crossed out and rewritten, ink drops, highlighter in {highlighterCount} colours, underline, circle and box."
+      },
+      {
+        "title": "Layout that fits",
+        "body": "A4, A5 or US Letter, margins, alignment, page numbers, and the header of an exam sheet to fill in."
+      }
+    ],
+    "showcase": [
+      {
+        "title": "Formulas, written by hand",
+        "body": "Type LaTeX between $…$: fractions, roots, sums, integrals, matrices. They are drawn like the rest of the text.",
+        "alt": "Handwritten quadratic formula, a sum and an integral on squared paper"
+      },
+      {
+        "title": "Tables drawn with the pen",
+        "body": "Type | a | b |: the grid is drawn freehand, with the small overshoots at the corners of a real one.",
+        "alt": "A handwritten table of greetings in four languages, drawn with a pen"
+      },
+      {
+        "title": "Scan or phone photo",
+        "body": "A clean scan, or a photo of the sheet on a desk with light, shadows and paper creases.",
+        "alt": "A handwritten page photographed on a wooden desk"
+      }
+    ],
+    "audienceTitle": "Made for people who write a lot",
+    "audience": [
+      {
+        "title": "Students",
+        "body": "Notes, handouts, presentations, cover letters: a tidy handwritten result without spending hours on it.",
+        "note": "Always follow the rules of your school or university: see our terms of use."
+      },
+      {
+        "title": "Businesses and creators",
+        "body": "Thank-you cards, letters, parcel notes: a personal touch for your customers. Commercial use is included from the {commercialFrom} plan."
+      }
+    ],
+    "privacyTitle": "Your text stays yours",
+    "privacyBody": "The preview is computed in your browser: your text is not sent anywhere. When you export, it travels over an encrypted connection, is used only to draw your pages, then is deleted. Generated files are kept for a limited time that depends on your plan, and you can delete them at any time.",
+    "pricingTitle": "Start free, upgrade when you need more",
+    "pricingLink": "Compare all plans",
+    "faqTitle": "Questions we hear a lot",
+    "faqLink": "Read all the answers",
+    "finalTitle": "See your text on paper in ten seconds",
+    "finalBody": "Paste a paragraph and watch the page being written. No account needed."
+  },
+  "Pricing": {
+    "metaTitle": "Pricing",
+    "metaDescription": "Free plan plus Starter, Pro and Premium. See what each plan includes: pages, pens, papers, formats, resolution and commercial use.",
+    "title": "Simple pricing",
+    "lead": "Start for free. Upgrade for more pages, more pens and papers, higher resolution and commercial use.",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "annualHint": "{n, plural, one {# month free} other {# months free}}",
+    "perMonth": "/ month",
+    "billedAnnually": "{price} billed once a year",
+    "popular": "Most popular",
+    "quotaDay": "{n, plural, one {# page} other {# pages}} per day",
+    "quotaMonth": "{n, plural, one {# page} other {# pages}} per month",
+    "ctaFree": "Start for free",
+    "ctaPaid": "Choose {plan}",
+    "ctaSoon": "Notify me",
+    "billingSoon": "Paid plans open soon. Create your free account now and we will let you know.",
+    "taxNote": "Prices in euros, per month, taxes included. Cancel any time once paid plans open.",
+    "includesTitle": "What is included",
+    "compareTitle": "Compare the plans",
+    "feature": "Feature",
+    "yes": "Included",
+    "no": "Not included",
+    "rows": {
+      "pages": "Pages",
+      "perDocument": "Pages per document",
+      "styles": "Handwriting styles",
+      "papers": "Papers",
+      "pens": "Pens",
+      "inks": "Inks",
+      "highlighter": "Highlighter colours",
+      "annotations": "Annotations",
+      "formats": "Export formats",
+      "resolution": "Maximum resolution",
+      "sizes": "Page sizes",
+      "photo": "Phone-photo rendering",
+      "natural": "Natural touches (crossed-out words, ink drops)",
+      "watermark": "No watermark",
+      "commercial": "Commercial use",
+      "history": "History kept",
+      "priority": "Priority rendering"
+    },
+    "values": {
+      "all": "All",
+      "days": "{n} days",
+      "dpi": "{n} dpi",
+      "levels": "Level {n}",
+      "none": "—"
+    },
+    "packsTitle": "Need a few extra pages?",
+    "packsBody": "Paid subscribers can add page packs: {pages} pages for {price}, valid {months} months, used after the plan's own pages.",
+    "faqTitle": "About billing",
+    "faq": [
+      {
+        "q": "Can I try it before paying?",
+        "a": "Yes. The preview is free and needs no account. The free plan lets you export a few pages every day, with a small watermark."
+      },
+      {
+        "q": "What happens when I reach my page limit?",
+        "a": "Nothing is charged. Exports are paused until the next day (free plan) or the next period (paid plans), or you can upgrade."
+      },
+      {
+        "q": "Can I cancel?",
+        "a": "Yes, at any time once paid plans open; your plan then runs until the end of the period already paid."
+      },
+      {
+        "q": "Is commercial use allowed?",
+        "a": "From the {commercialFrom} plan, yes. Pages from {noncommercial} are for personal use."
+      }
+    ]
+  },
+  "Faq": {
+    "metaTitle": "FAQ",
+    "metaDescription": "Answers about how the converter works, privacy, file formats, plans, formulas, tables, commercial use and responsible use.",
+    "title": "Frequently asked questions",
+    "lead": "Can't find your answer? Write to us from the contact address in the legal notice.",
+    "items": [
+      {
+        "q": "How does it work?",
+        "a": "You type or paste your text. The engine draws every letter stroke by stroke with small random variations, places the words on the page, then renders it as a scan or a phone photo. The preview updates as you type."
+      },
+      {
+        "q": "Does it really look handwritten?",
+        "a": "Letters are drawn, not typed from a font: no two occurrences are identical, the baseline drifts a little, and pens, paper and lighting are simulated. The preview is the best way to judge: it is free and needs no account."
+      },
+      {
+        "q": "Is my text sent to your servers?",
+        "a": "The preview is computed entirely in your browser. When you press Generate, your text is sent over an encrypted connection to render the pages; it is deleted as soon as rendering ends. Generated pages are kept for the time your plan allows, then deleted, and you can delete them yourself at any time."
+      },
+      {
+        "q": "Which file formats can I download?",
+        "a": "PDF on every plan. PNG (one page at a time) from {pngFrom}, and a ZIP of all pages from {zipFrom}. A4, A5 and US Letter are available from {sizesFrom}."
+      },
+      {
+        "q": "Can I paste from ChatGPT or Word?",
+        "a": "Yes. Headings, lists, tables and formulas are kept when you paste. Bold and italic are dropped, because the page is written with a single pen."
+      },
+      {
+        "q": "How do formulas and tables work?",
+        "a": "Write LaTeX between dollar signs, for example $x^2 + 1$, or on its own line between $$ and $$. Tables use the Markdown form | a | b |. Both are drawn by hand like the rest of the text. The palette in the editor inserts them for you."
+      },
+      {
+        "q": "Can I use my own handwriting?",
+        "a": "Not yet. A personal-handwriting feature is in development; the preview of it will be available on every plan when it ships."
+      },
+      {
+        "q": "Can I use the pages commercially?",
+        "a": "From the {commercialFrom} plan, yes. Pages from {noncommercial} are for personal use."
+      },
+      {
+        "q": "Is it allowed for school or university work?",
+        "a": "That depends on your institution. Many teachers accept typed work; some require handwriting. Following your school's rules, and never presenting generated pages as proof of something that is not true, is your responsibility: see our terms of use."
+      },
+      {
+        "q": "What are the limits of the free plan?",
+        "a": "{freeQuota}, {freeStyles} handwritings, {freePapers} papers, a ballpoint pen in {freeInks}, PDF export and a small watermark. See the pricing page for the full comparison."
+      },
+      {
+        "q": "What resolution do the pages have?",
+        "a": "By plan: {dpiList}."
+      },
+      {
+        "q": "Which characters are supported?",
+        "a": "Latin alphabets with accents, Greek letters, digits and common symbols. Cyrillic and other scripts are not drawn yet: they appear in a plain font and the editor tells you."
+      }
+    ]
+  },
+  "Legal": {
+    "draftBanner": "Provisional version. Some publisher details are still to be completed, and these texts must be reviewed by a legal professional before public launch.",
+    "missing": "To complete: {fields}",
+    "fieldNames": {
+      "publisher": "publisher name",
+      "address": "address",
+      "registration": "company registration number",
+      "director": "publication director",
+      "email": "contact e-mail"
+    },
+    "placeholder": "[to be completed]",
+    "updated": "Last updated: {date}",
+    "terms": {
+      "metaTitle": "Terms of use",
+      "metaDescription": "The rules for using the service: account, acceptable use, plans and quotas, your content, liability and applicable law.",
+      "title": "Terms of use and sale",
+      "sections": [
+        {
+          "title": "1. Purpose",
+          "body": [
+            "These terms govern the use of the {brand} website and service, published by {publisher}, which turns text typed by the user into handwritten-looking pages."
+          ]
+        },
+        {
+          "title": "2. Account",
+          "body": [
+            "Some features require a free account. You give a valid e-mail address, confirm it, and keep your password confidential. You are responsible for what happens under your account.",
+            "You can delete your account at any time from your account page; your data is then deleted as described in the privacy policy."
+          ]
+        },
+        {
+          "title": "3. Acceptable use",
+          "body": [
+            "You may use the service for lawful purposes only. It is forbidden to use it to forge documents, to impersonate another person, to deceive an institution, to commit academic or professional fraud, or to produce unlawful, hateful or infringing content.",
+            "Generated pages are images of typed text in a handwritten style; they are not proof of authorship, presence or identity. How you present them, and whether your school, university or employer accepts them, is your sole responsibility."
+          ]
+        },
+        {
+          "title": "4. Plans, quotas and prices",
+          "body": [
+            "The free plan and the paid plans (Starter, Pro, Premium) are described on the pricing page, with their page quotas, options and prices in euros, taxes included. Quotas are applied by our servers and cannot be exceeded.",
+            "Paid plans are not open for sale yet. The billing, renewal, cancellation and refund conditions will be added to these terms before the first sale."
+          ]
+        },
+        {
+          "title": "5. Your content and our service",
+          "body": [
+            "You keep all rights over the text you submit. You grant us only the right to process it to render your pages. We do not use your texts to train models and we do not read them.",
+            "Generated pages may be used for commercial purposes from the {commercialFrom} plan; pages from {noncommercial} are for personal use. The software, the handwriting engine and the site design remain our property."
+          ]
+        },
+        {
+          "title": "6. Availability and liability",
+          "body": [
+            "We work to keep the service available but do not guarantee uninterrupted access. We are not liable for indirect damages, loss of data you did not export, or use of the pages contrary to these terms. Nothing in these terms limits liability that cannot be limited by law."
+          ]
+        },
+        {
+          "title": "7. Suspension and termination",
+          "body": [
+            "We may suspend an account that breaks these terms, after notice where possible. You may stop using the service at any time."
+          ]
+        },
+        {
+          "title": "8. Changes",
+          "body": [
+            "We may update these terms. Material changes are announced on the site or by e-mail before they apply."
+          ]
+        },
+        {
+          "title": "9. Applicable law and contact",
+          "body": [
+            "These terms are governed by {law}. For any question or claim, write to {email}. Consumers may also use the mediation procedures provided by law."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "metaDescription": "What data is collected, why, who receives it, how long it is kept and how to exercise your rights.",
+      "title": "Privacy policy",
+      "sections": [
+        {
+          "title": "1. Who is responsible",
+          "body": [
+            "The data controller is {publisher}, {address}. Contact for any data request: {email}."
+          ]
+        },
+        {
+          "title": "2. What we collect",
+          "body": [
+            "Account: e-mail address, name (optional), encrypted password, language, marketing preference.",
+            "Use: the plan, the number of pages generated, dates, and technical logs needed for security and abuse prevention.",
+            "Documents: the text you export is used only to render your pages and is deleted when rendering ends. The generated pages are stored for the retention time of your plan.",
+            "The preview (text, handwriting, options) is computed in your browser and is not sent to us. A draft of your text and your display preferences may be kept in your browser's local storage to restore your session; it never leaves your device."
+          ]
+        },
+        {
+          "title": "3. Why, and on what legal basis",
+          "body": [
+            "To provide the service you request (contract), to secure it and prevent abuse (legitimate interest), to meet legal obligations such as accounting (legal obligation), and to send you news only if you agreed (consent, which you can withdraw at any time)."
+          ]
+        },
+        {
+          "title": "4. Cookies",
+          "body": [
+            "We use a strictly necessary cookie to keep you signed in. We do not use advertising or audience-tracking cookies. If this changes, we will ask for your consent first."
+          ]
+        },
+        {
+          "title": "5. Who receives data",
+          "body": [
+            "Our processors: Vercel (hosting and file storage), Neon (database), Resend (transactional e-mails) and, once paid plans open, Stripe (payments). Some are located outside the European Union; transfers rely on the safeguards provided by law (such as standard contractual clauses)."
+          ]
+        },
+        {
+          "title": "6. How long we keep it",
+          "body": [
+            "Generated pages: {retention}, then deleted. Account data: until you delete your account. Accounting records: as required by law."
+          ]
+        },
+        {
+          "title": "7. Your rights",
+          "body": [
+            "You can access, correct, delete, export your data, object to or restrict its processing, and withdraw your consent, by writing to {email}. You may also lodge a complaint with your data protection authority (in France, the CNIL)."
+          ]
+        },
+        {
+          "title": "8. Security",
+          "body": [
+            "Connections are encrypted, access to data is restricted at the database level to its owner, passwords are never stored in clear, and rendering requests are verified against your plan on our servers."
+          ]
+        }
+      ]
+    },
+    "notice": {
+      "metaTitle": "Legal notice",
+      "metaDescription": "Publisher, hosting and intellectual property information for the website and service.",
+      "title": "Legal notice",
+      "sections": [
+        {
+          "title": "Publisher",
+          "body": [
+            "{publisher}",
+            "Legal form: {legalForm}",
+            "Registered office: {address}",
+            "Registration number: {registration}",
+            "VAT number: {vat}",
+            "Publication director: {director}",
+            "Contact: {email}"
+          ]
+        },
+        {
+          "title": "Hosting",
+          "body": [
+            "{host}, {hostUrl}"
+          ]
+        },
+        {
+          "title": "Intellectual property",
+          "body": [
+            "The {brand} name, the site, the software and the handwriting engine are protected. Text submitted by users and the pages generated from it remain subject to the terms of use."
+          ]
+        }
+      ]
     }
   }
 }

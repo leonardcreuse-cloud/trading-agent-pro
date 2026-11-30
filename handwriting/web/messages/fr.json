@@ -1,14 +1,7 @@
 {
   "Meta": {
-    "title": "Du texte à l'écriture manuscrite, indiscernable du réel",
-    "description": "Transformez du texte tapé en pages manuscrites réalistes : vrai trait de stylo bille, vrai papier, rendu scan ou photo de téléphone. Export PDF ou PNG."
-  },
-  "Home": {
-    "eyebrow": "En construction",
-    "title": "Une écriture qui se lit comme la vôtre.",
-    "lead": "{brand} transforme du texte tapé en pages écrites à la main : des lettres uniques, de l'encre de stylo bille, du vrai papier, et le rendu d'un scan ou d'une photo de téléphone.",
-    "soon": "Le convertisseur, les comptes et les offres sont en cours de construction. Rien sur cette page ne remplace une fonctionnalité qui n'existe pas encore.",
-    "cta": "Essayer le convertisseur"
+    "title": "Du texte à l'écriture manuscrite réaliste",
+    "description": "Transformez du texte tapé en pages écrites à la main : lettres uniques, vrais stylos et papiers, formules, tableaux, rendu scan ou photo de téléphone. Aperçu gratuit, export PDF."
   },
   "Common": {
     "language": "Langue",
@@ -488,6 +481,400 @@
       "s3": "Téléchargez",
       "s3d": "Un compte gratuit exporte votre PDF.",
       "close": "Compris"
+    }
+  },
+  "Nav": {
+    "main": "Navigation principale",
+    "pricing": "Tarifs",
+    "faq": "FAQ",
+    "menu": "Menu",
+    "switchTo": "Changer la langue : {language}"
+  },
+  "Footer": {
+    "tagline": "Du texte transformé en écriture manuscrite : chaque lettre est tracée, jamais copiée-collée.",
+    "product": "Produit",
+    "converter": "Convertisseur",
+    "pricing": "Tarifs",
+    "faq": "FAQ",
+    "legal": "Légal",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Confidentialité",
+    "notice": "Mentions légales",
+    "language": "Langue",
+    "rights": "Tous droits réservés."
+  },
+  "Landing": {
+    "eyebrow": "Convertisseur de texte en écriture manuscrite",
+    "title": "Votre texte, écrit à la main. Vraiment.",
+    "lead": "{brand} transforme du texte tapé en pages manuscrites : chaque lettre est tracée trait par trait, jamais copiée-collée. Vrais stylos, vrai papier, formules, tableaux, rendu scan ou photo de téléphone.",
+    "ctaPrimary": "Essayer gratuitement",
+    "ctaSecondary": "Voir les tarifs",
+    "reassure": "Aperçu immédiat, sans compte ni carte bancaire. Votre texte reste dans votre navigateur jusqu'à l'export.",
+    "heroAlt": "Une page de notes sur feuille Seyès, écrite à la main au stylo bille bleu, avec une phrase surlignée en jaune",
+    "stepsTitle": "Du texte à la page en trois étapes",
+    "steps": [
+      {
+        "title": "Tapez ou collez",
+        "body": "Depuis ChatGPT, Word ou une page web : titres, listes, tableaux et formules sont conservés."
+      },
+      {
+        "title": "Choisissez le rendu",
+        "body": "{styleCount} écritures, {paperCount} papiers, {penCount} stylos, {inkCount} encres. Chaque carte montre votre propre texte."
+      },
+      {
+        "title": "Téléchargez",
+        "body": "PDF dès l'offre gratuite ; PNG et ZIP avec les offres payantes. A4, A5 ou US Letter."
+      }
+    ],
+    "featuresTitle": "Tout pour un rendu crédible",
+    "features": [
+      {
+        "title": "Une écriture vivante",
+        "body": "Chaque lettre est tracée avec sa propre variation : deux « e » ne sont jamais identiques. {styleCount} styles, de l'écriture d'écolier à la cursive élégante."
+      },
+      {
+        "title": "Papiers et stylos",
+        "body": "Seyès, petits carreaux, lignée, feuille blanche, copie d'examen, papier jauni. Stylo bille, gel, feutre, plume et crayon."
+      },
+      {
+        "title": "Naturel jusque dans les détails",
+        "body": "Mots barrés puis réécrits, gouttes d'encre, surligneur en {highlighterCount} couleurs, souligné, entouré et encadré."
+      },
+      {
+        "title": "Une mise en page qui convient",
+        "body": "A4, A5 ou US Letter, marges, alignement, numéros de page, et l'en-tête de copie d'examen à remplir."
+      }
+    ],
+    "showcase": [
+      {
+        "title": "Des formules écrites à la main",
+        "body": "Tapez du LaTeX entre $…$ : fractions, racines, sommes, intégrales, matrices. Elles sont tracées comme le reste du texte.",
+        "alt": "Formule du second degré, somme et intégrale écrites à la main sur papier quadrillé"
+      },
+      {
+        "title": "Des tableaux tracés au stylo",
+        "body": "Tapez | a | b | : la grille est dessinée à main levée, avec les petits débordements aux angles d'une vraie grille.",
+        "alt": "Tableau de salutations en quatre langues, écrit et tracé à la main"
+      },
+      {
+        "title": "Scan ou photo de téléphone",
+        "body": "Un scan propre, ou la photo d'une feuille posée sur un bureau, avec lumière, ombres et plis du papier.",
+        "alt": "Une page manuscrite photographiée sur un bureau en bois"
+      }
+    ],
+    "audienceTitle": "Pour ceux qui écrivent beaucoup",
+    "audience": [
+      {
+        "title": "Étudiants",
+        "body": "Cours, fiches, exposés, lettres de motivation : un rendu manuscrit soigné sans y passer des heures.",
+        "note": "Respectez toujours les règles de votre établissement : voir nos conditions d'utilisation."
+      },
+      {
+        "title": "Entreprises et créateurs",
+        "body": "Mots de remerciement, courriers, notes de colis : une attention personnelle pour vos clients. L'usage commercial est inclus à partir de l'offre {commercialFrom}."
+      }
+    ],
+    "privacyTitle": "Votre texte vous appartient",
+    "privacyBody": "L'aperçu est calculé dans votre navigateur : votre texte n'est envoyé nulle part. À l'export, il transite par une connexion chiffrée, ne sert qu'à dessiner vos pages, puis est supprimé. Les fichiers générés sont conservés un temps limité selon votre offre, et vous pouvez les supprimer à tout moment.",
+    "pricingTitle": "Commencez gratuitement, évoluez au besoin",
+    "pricingLink": "Comparer toutes les offres",
+    "faqTitle": "Les questions fréquentes",
+    "faqLink": "Lire toutes les réponses",
+    "finalTitle": "Voyez votre texte sur papier en dix secondes",
+    "finalBody": "Collez un paragraphe et regardez la page s'écrire. Aucun compte nécessaire."
+  },
+  "Pricing": {
+    "metaTitle": "Tarifs",
+    "metaDescription": "Offre gratuite, Starter, Pro et Premium. Pages, stylos, papiers, formats, résolution et usage commercial : ce que contient chaque offre.",
+    "title": "Des tarifs simples",
+    "lead": "Commencez gratuitement. Passez à l'offre supérieure pour plus de pages, de stylos et de papiers, une meilleure résolution et l'usage commercial.",
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "annualHint": "{n, plural, one {# mois offert} other {# mois offerts}}",
+    "perMonth": "/ mois",
+    "billedAnnually": "{price} facturés une fois par an",
+    "popular": "Le plus choisi",
+    "quotaDay": "{n, plural, one {# page} other {# pages}} par jour",
+    "quotaMonth": "{n, plural, one {# page} other {# pages}} par mois",
+    "ctaFree": "Commencer gratuitement",
+    "ctaPaid": "Choisir {plan}",
+    "ctaSoon": "Me prévenir",
+    "billingSoon": "Les offres payantes ouvrent bientôt. Créez dès maintenant votre compte gratuit : nous vous préviendrons.",
+    "taxNote": "Prix en euros, par mois, toutes taxes comprises. Résiliation possible à tout moment une fois les offres payantes ouvertes.",
+    "includesTitle": "Ce qui est inclus",
+    "compareTitle": "Comparer les offres",
+    "feature": "Fonction",
+    "yes": "Inclus",
+    "no": "Non inclus",
+    "rows": {
+      "pages": "Pages",
+      "perDocument": "Pages par document",
+      "styles": "Styles d'écriture",
+      "papers": "Papiers",
+      "pens": "Stylos",
+      "inks": "Encres",
+      "highlighter": "Couleurs de surligneur",
+      "annotations": "Annotations",
+      "formats": "Formats d'export",
+      "resolution": "Résolution maximale",
+      "sizes": "Formats de page",
+      "photo": "Rendu photo de téléphone",
+      "natural": "Imperfections (mots barrés, gouttes d'encre)",
+      "watermark": "Sans filigrane",
+      "commercial": "Usage commercial",
+      "history": "Historique conservé",
+      "priority": "Rendu prioritaire"
+    },
+    "values": {
+      "all": "Tous",
+      "days": "{n} jours",
+      "dpi": "{n} dpi",
+      "levels": "Niveau {n}",
+      "none": "—"
+    },
+    "packsTitle": "Besoin de quelques pages en plus ?",
+    "packsBody": "Les abonnés payants peuvent ajouter des packs : {pages} pages pour {price}, valables {months} mois, utilisées après les pages de l'offre.",
+    "faqTitle": "À propos de la facturation",
+    "faq": [
+      {
+        "q": "Puis-je essayer avant de payer ?",
+        "a": "Oui. L'aperçu est gratuit et sans compte. L'offre gratuite permet d'exporter quelques pages chaque jour, avec un petit filigrane."
+      },
+      {
+        "q": "Que se passe-t-il quand j'atteins ma limite de pages ?",
+        "a": "Rien n'est facturé. Les exports sont suspendus jusqu'au lendemain (offre gratuite) ou à la période suivante (offres payantes), ou vous pouvez changer d'offre."
+      },
+      {
+        "q": "Puis-je résilier ?",
+        "a": "Oui, à tout moment une fois les offres payantes ouvertes ; votre offre court alors jusqu'à la fin de la période déjà payée."
+      },
+      {
+        "q": "L'usage commercial est-il permis ?",
+        "a": "À partir de l'offre {commercialFrom}, oui. Les pages des offres {noncommercial} sont réservées à un usage personnel."
+      }
+    ]
+  },
+  "Faq": {
+    "metaTitle": "FAQ",
+    "metaDescription": "Réponses sur le fonctionnement du convertisseur, la confidentialité, les formats, les offres, les formules, les tableaux, l'usage commercial et l'usage responsable.",
+    "title": "Questions fréquentes",
+    "lead": "Vous ne trouvez pas votre réponse ? Écrivez-nous à l'adresse de contact indiquée dans les mentions légales.",
+    "items": [
+      {
+        "q": "Comment ça marche ?",
+        "a": "Vous tapez ou collez votre texte. Le moteur dessine chaque lettre trait par trait avec de petites variations aléatoires, place les mots sur la page, puis la rend comme un scan ou une photo de téléphone. L'aperçu se met à jour pendant que vous tapez."
+      },
+      {
+        "q": "Est-ce que ça ressemble vraiment à de l'écriture à la main ?",
+        "a": "Les lettres sont dessinées, pas tapées avec une police : aucune occurrence n'est identique, la ligne de base dérive légèrement, et les stylos, le papier et la lumière sont simulés. L'aperçu est le meilleur moyen d'en juger : il est gratuit et sans compte."
+      },
+      {
+        "q": "Mon texte est-il envoyé à vos serveurs ?",
+        "a": "L'aperçu est entièrement calculé dans votre navigateur. Quand vous cliquez sur Générer, votre texte est envoyé par une connexion chiffrée pour dessiner les pages ; il est supprimé dès la fin du rendu. Les pages générées sont conservées le temps prévu par votre offre, puis supprimées, et vous pouvez les supprimer vous-même à tout moment."
+      },
+      {
+        "q": "Quels formats puis-je télécharger ?",
+        "a": "PDF sur toutes les offres. PNG (une page à la fois) à partir de l'offre {pngFrom}, et ZIP de toutes les pages à partir de l'offre {zipFrom}. A4, A5 et US Letter sont disponibles à partir de l'offre {sizesFrom}."
+      },
+      {
+        "q": "Puis-je coller depuis ChatGPT ou Word ?",
+        "a": "Oui. Titres, listes, tableaux et formules sont conservés au collage. Le gras et l'italique sont retirés, car la page est écrite avec un seul stylo."
+      },
+      {
+        "q": "Comment fonctionnent les formules et les tableaux ?",
+        "a": "Écrivez du LaTeX entre des signes dollar, par exemple $x^2 + 1$, ou sur sa propre ligne entre $$ et $$. Les tableaux s'écrivent en Markdown : | a | b |. Les deux sont dessinés à la main comme le reste du texte. La palette de l'éditeur les insère pour vous."
+      },
+      {
+        "q": "Puis-je utiliser ma propre écriture ?",
+        "a": "Pas encore. Une fonction d'écriture personnelle est en cours de développement ; son aperçu sera disponible sur toutes les offres à sa sortie."
+      },
+      {
+        "q": "Puis-je utiliser les pages à des fins commerciales ?",
+        "a": "À partir de l'offre {commercialFrom}, oui. Les pages des offres {noncommercial} sont réservées à un usage personnel."
+      },
+      {
+        "q": "Est-ce autorisé pour mes devoirs ou mes études ?",
+        "a": "Cela dépend de votre établissement. Beaucoup d'enseignants acceptent les travaux tapés ; certains exigent du manuscrit. Respecter les règles de votre établissement, et ne jamais présenter des pages générées comme la preuve de quelque chose d'inexact, relève de votre responsabilité : voir nos conditions d'utilisation."
+      },
+      {
+        "q": "Quelles sont les limites de l'offre gratuite ?",
+        "a": "{freeQuota}, {freeStyles} écritures, {freePapers} papiers, un stylo bille {freeInks}, l'export PDF et un petit filigrane. La comparaison complète figure sur la page des tarifs."
+      },
+      {
+        "q": "Quelle est la résolution des pages ?",
+        "a": "Selon l'offre : {dpiList}."
+      },
+      {
+        "q": "Quels caractères sont pris en charge ?",
+        "a": "Alphabets latins avec accents, lettres grecques, chiffres et symboles courants. Le cyrillique et les autres écritures ne sont pas encore dessinés : ils apparaissent dans une police simple et l'éditeur vous le signale."
+      }
+    ]
+  },
+  "Legal": {
+    "draftBanner": "Version provisoire. Certaines informations de l'éditeur restent à compléter, et ces textes doivent être relus par un juriste avant l'ouverture publique.",
+    "missing": "À compléter : {fields}",
+    "fieldNames": {
+      "publisher": "nom de l'éditeur",
+      "address": "adresse",
+      "registration": "numéro d'immatriculation",
+      "director": "directeur de la publication",
+      "email": "e-mail de contact"
+    },
+    "placeholder": "[à compléter]",
+    "updated": "Dernière mise à jour : {date}",
+    "terms": {
+      "metaTitle": "Conditions d'utilisation",
+      "metaDescription": "Les règles d'utilisation du service : compte, usage acceptable, offres et quotas, votre contenu, responsabilité et droit applicable.",
+      "title": "Conditions d'utilisation et de vente",
+      "sections": [
+        {
+          "title": "1. Objet",
+          "body": [
+            "Les présentes conditions régissent l'utilisation du site et du service {brand}, édités par {publisher}, qui transforme un texte saisi par l'utilisateur en pages d'aspect manuscrit."
+          ]
+        },
+        {
+          "title": "2. Compte",
+          "body": [
+            "Certaines fonctions nécessitent un compte gratuit. Vous indiquez une adresse e-mail valide, la confirmez et gardez votre mot de passe confidentiel. Vous êtes responsable de ce qui se passe sous votre compte.",
+            "Vous pouvez supprimer votre compte à tout moment depuis la page de votre compte ; vos données sont alors supprimées comme indiqué dans la politique de confidentialité."
+          ]
+        },
+        {
+          "title": "3. Usage acceptable",
+          "body": [
+            "Vous ne pouvez utiliser le service qu'à des fins licites. Il est interdit de l'utiliser pour falsifier des documents, usurper l'identité d'une personne, tromper une institution, commettre une fraude scolaire, universitaire ou professionnelle, ou produire un contenu illicite, haineux ou contrefaisant.",
+            "Les pages générées sont des images de texte tapé dans un style manuscrit ; elles ne prouvent ni la paternité, ni la présence, ni l'identité. La façon dont vous les présentez, et l'acceptation par votre école, université ou employeur, relèvent de votre seule responsabilité."
+          ]
+        },
+        {
+          "title": "4. Offres, quotas et prix",
+          "body": [
+            "L'offre gratuite et les offres payantes (Starter, Pro, Premium) sont décrites sur la page des tarifs, avec leurs quotas de pages, leurs options et leurs prix en euros toutes taxes comprises. Les quotas sont appliqués par nos serveurs et ne peuvent pas être dépassés.",
+            "Les offres payantes ne sont pas encore ouvertes à la vente. Les conditions de facturation, de renouvellement, de résiliation et de remboursement seront ajoutées à ces conditions avant la première vente."
+          ]
+        },
+        {
+          "title": "5. Votre contenu et notre service",
+          "body": [
+            "Vous conservez tous les droits sur le texte que vous soumettez. Vous nous accordez uniquement le droit de le traiter pour dessiner vos pages. Nous n'utilisons pas vos textes pour entraîner des modèles et nous ne les lisons pas.",
+            "Les pages générées peuvent être utilisées à des fins commerciales à partir de l'offre {commercialFrom} ; celles des offres {noncommercial} sont réservées à un usage personnel. Le logiciel, le moteur d'écriture et le design du site restent notre propriété."
+          ]
+        },
+        {
+          "title": "6. Disponibilité et responsabilité",
+          "body": [
+            "Nous nous efforçons de maintenir le service disponible sans garantir un accès ininterrompu. Nous ne sommes pas responsables des dommages indirects, de la perte de données que vous n'avez pas exportées, ni d'un usage des pages contraire à ces conditions. Rien dans ces conditions ne limite une responsabilité qui ne peut l'être par la loi."
+          ]
+        },
+        {
+          "title": "7. Suspension et résiliation",
+          "body": [
+            "Nous pouvons suspendre un compte qui enfreint ces conditions, après avertissement lorsque c'est possible. Vous pouvez cesser d'utiliser le service à tout moment."
+          ]
+        },
+        {
+          "title": "8. Modifications",
+          "body": [
+            "Nous pouvons mettre à jour ces conditions. Les changements importants sont annoncés sur le site ou par e-mail avant leur application."
+          ]
+        },
+        {
+          "title": "9. Droit applicable et contact",
+          "body": [
+            "Ces conditions sont régies par {law}. Pour toute question ou réclamation, écrivez à {email}. Les consommateurs peuvent aussi recourir aux procédures de médiation prévues par la loi."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "metaTitle": "Politique de confidentialité",
+      "metaDescription": "Les données collectées, pourquoi, qui les reçoit, combien de temps elles sont conservées et comment exercer vos droits.",
+      "title": "Politique de confidentialité",
+      "sections": [
+        {
+          "title": "1. Responsable du traitement",
+          "body": [
+            "Le responsable du traitement est {publisher}, {address}. Contact pour toute demande relative aux données : {email}."
+          ]
+        },
+        {
+          "title": "2. Ce que nous collectons",
+          "body": [
+            "Compte : adresse e-mail, nom (facultatif), mot de passe chiffré, langue, préférence de communication.",
+            "Utilisation : l'offre, le nombre de pages générées, les dates, et les journaux techniques nécessaires à la sécurité et à la prévention des abus.",
+            "Documents : le texte que vous exportez ne sert qu'à dessiner vos pages et est supprimé à la fin du rendu. Les pages générées sont conservées pendant la durée de votre offre.",
+            "L'aperçu (texte, écriture, options) est calculé dans votre navigateur et ne nous est pas envoyé. Un brouillon de votre texte et vos préférences d'affichage peuvent être conservés dans le stockage local de votre navigateur pour restaurer votre session ; ils ne quittent jamais votre appareil."
+          ]
+        },
+        {
+          "title": "3. Pourquoi, et sur quelle base légale",
+          "body": [
+            "Pour fournir le service demandé (contrat), le sécuriser et prévenir les abus (intérêt légitime), respecter nos obligations légales comme la comptabilité (obligation légale), et vous envoyer des nouvelles uniquement si vous y avez consenti (consentement, que vous pouvez retirer à tout moment)."
+          ]
+        },
+        {
+          "title": "4. Cookies",
+          "body": [
+            "Nous utilisons un cookie strictement nécessaire pour vous garder connecté. Nous n'utilisons ni cookies publicitaires ni cookies de mesure d'audience. Si cela change, nous demanderons d'abord votre consentement."
+          ]
+        },
+        {
+          "title": "5. Destinataires des données",
+          "body": [
+            "Nos sous-traitants : Vercel (hébergement et stockage de fichiers), Neon (base de données), Resend (e-mails transactionnels) et, à l'ouverture des offres payantes, Stripe (paiements). Certains sont situés hors de l'Union européenne ; les transferts reposent sur les garanties prévues par la loi (par exemple les clauses contractuelles types)."
+          ]
+        },
+        {
+          "title": "6. Durées de conservation",
+          "body": [
+            "Pages générées : {retention}, puis supprimées. Données de compte : jusqu'à la suppression du compte. Pièces comptables : selon les obligations légales."
+          ]
+        },
+        {
+          "title": "7. Vos droits",
+          "body": [
+            "Vous pouvez accéder à vos données, les rectifier, les supprimer, les exporter, vous opposer à leur traitement ou le limiter, et retirer votre consentement, en écrivant à {email}. Vous pouvez aussi saisir l'autorité de protection des données de votre pays (en France, la CNIL)."
+          ]
+        },
+        {
+          "title": "8. Sécurité",
+          "body": [
+            "Les connexions sont chiffrées, l'accès aux données est restreint au niveau de la base à leur propriétaire, les mots de passe ne sont jamais stockés en clair, et les demandes de rendu sont vérifiées par rapport à votre offre sur nos serveurs."
+          ]
+        }
+      ]
+    },
+    "notice": {
+      "metaTitle": "Mentions légales",
+      "metaDescription": "Éditeur, hébergement et propriété intellectuelle du site et du service.",
+      "title": "Mentions légales",
+      "sections": [
+        {
+          "title": "Éditeur",
+          "body": [
+            "{publisher}",
+            "Forme juridique : {legalForm}",
+            "Siège : {address}",
+            "Immatriculation : {registration}",
+            "TVA intracommunautaire : {vat}",
+            "Directeur de la publication : {director}",
+            "Contact : {email}"
+          ]
+        },
+        {
+          "title": "Hébergement",
+          "body": [
+            "{host}, {hostUrl}"
+          ]
+        },
+        {
+          "title": "Propriété intellectuelle",
+          "body": [
+            "Le nom {brand}, le site, le logiciel et le moteur d'écriture sont protégés. Les textes soumis par les utilisateurs et les pages générées à partir de ceux-ci restent soumis aux conditions d'utilisation."
+          ]
+        }
+      ]
     }
   }
 }

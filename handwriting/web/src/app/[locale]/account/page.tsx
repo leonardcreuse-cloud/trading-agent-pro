@@ -9,6 +9,10 @@ import { getPlan } from '@/config/plans';
 import { AccountActions } from '@/components/AccountActions';
 import { setMarketing } from './actions';
 import styles from '@/components/Auth.module.css';
+import type { Metadata } from 'next';
+
+/** Pages de compte : jamais indexées (voir aussi robots.ts). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = 'force-dynamic';
 

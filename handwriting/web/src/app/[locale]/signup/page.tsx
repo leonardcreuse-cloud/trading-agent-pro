@@ -5,6 +5,10 @@ import { routing } from '@/i18n/routing';
 import { AuthForm } from '@/components/AuthForm';
 import { signupOpen } from '@/lib/auth/mailer';
 import styles from '@/components/Auth.module.css';
+import type { Metadata } from 'next';
+
+/** Pages de compte : jamais indexées (voir aussi robots.ts). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = 'force-dynamic';   // dépend de la configuration d'envoi d'e-mails du serveur
 

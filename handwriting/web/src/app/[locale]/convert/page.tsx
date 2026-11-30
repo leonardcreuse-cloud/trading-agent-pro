@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing';
 import { Studio, type Account } from '@/components/studio/Studio';
 import { getSessionUser } from '@/lib/auth';
 import { withUser } from '@/lib/db';
+import { buildMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';      // dépend de la session (offre, quota restant)
 
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/convert'
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'Converter' });
-  return { title: t('title'), description: t('lead') };
+  return buildMetadata({ locale, path: '/convert', title: t('title'), description: t('lead') });
 }
 
 /** Offre et quota de l'utilisateur connecté ; visiteur (ou base indisponible) : droits de l'offre gratuite, sans export. */
@@ -32,5 +33,11 @@ export default async function ConvertPage({ params }: PageProps<'/[locale]/conve
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  return <Studio account={await loadAccount()} />;
+  const t = await getTranslations('Converter');
+  return (
+    <main>
+      <h1 className="sr-only">{t('title')}</h1>
+      <Studio account={await loadAccount()} />
+    </main>
+  );
 }

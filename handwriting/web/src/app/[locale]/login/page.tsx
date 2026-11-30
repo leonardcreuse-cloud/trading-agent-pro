@@ -4,6 +4,10 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { AuthForm } from '@/components/AuthForm';
 import styles from '@/components/Auth.module.css';
+import type { Metadata } from 'next';
+
+/** Pages de compte : jamais indexées (voir aussi robots.ts). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function LoginPage({ params }: PageProps<'/[locale]/login'>) {
   const { locale } = await params;

@@ -169,3 +169,6 @@ export function planToDbRow(p: PlanConfig, sort: number) {
 export function plansForSync() {
   return PLAN_LIST.map((p, i) => planToDbRow(p, i));
 }
+
+/** Nombre total d'écritures du moteur (le test tests/policy.test.ts vérifie qu'il correspond à engine.styles.STYLES). */
+export const TOTAL_STYLES = 12;

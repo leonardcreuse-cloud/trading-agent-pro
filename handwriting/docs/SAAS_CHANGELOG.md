@@ -263,3 +263,20 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - **Limites connues** : une formule inline très haute (fraction empilée) chevauche les lignes voisines, comme à la main ; les fallbacks de caractères non dessinés dans un exposant restent à la ligne de base ;
   pas de `\binom` hors parenthèses, d'alignement `&` multi-colonnes avancé ni de `\overbrace`.
 
+
+## 2026-11-30 · V2b — Tableaux manuscrits
+
+- **Syntaxe** (`js/table.js`) : lignes consécutives `| a | b |` (≥ 2 lignes) ; `|:--:|--:|` en 2e ligne = en-tête + alignements (gauche, centre, droite) ; `\|` = barre littérale ; rangées irrégulières complétées ;
+  plafonds 200 rangées × 12 colonnes, 40 tableaux (au-delà : texte ordinaire). Le tableau est remplacé par un jeton opaque AVANT toute heuristique (comme les formules).
+- **Rendu** : colonnes ajustées au contenu (proportionnelles si ça déborde), texte de chaque cellule renvoyé à la ligne, un mot plus large que sa colonne est écrit plus petit (plancher 55 %),
+  une rangée n'est jamais coupée par un saut de page, la grille est retracée sur chaque page (cadre, lignes, colonnes, double trait sous l'en-tête, débordements aux angles). Sur papier réglé,
+  chaque ligne de texte occupe autant de lignes de papier que nécessaire pour que la grille n'écrase pas l'écriture (petits carreaux : 2).
+- **Dans les cellules** : annotations (`==…==`), Markdown, formules `$…$` ; une barre dans une formule n'est jamais un séparateur. Intégrité : mots des cellules vérifiés dans l'ordre de lecture
+  (rangée par rangée, cellule par cellule), y compris d'un tableau réparti sur plusieurs pages.
+- **Interface** : bouton Tableau (modèle 3 colonnes, sur sa propre ligne) ; le collage d'un tableau HTML/Word/ChatGPT donne un tableau, avec ligne d'en-tête si la 1re rangée est faite de `<th>`.
+- **Compatibilité** : option `cfg.tables` (désactivée par défaut) ; sans elle, chemin d'origine inchangé (golden identique). Incluse dans toutes les offres.
+- **Vérifié** : 12 tests moteur + 2 tests serveur + 1 test de collage ; **mutation : 26 défauts introduits, 25 détectés, 1 survivant équivalent** (tri de sûreté des cellules, déjà garanti par l'ordre d'insertion) ;
+  e2e navigateur (bouton, rendu, mots vérifiés). Défauts relevés par les tests : une ligne de tableau à plusieurs lignes pouvait être coupée par un saut de page (placée sur la mauvaise page) — couverte par un test
+  qui mesure l'étalement vertical de chaque rangée.
+- **Pas encore** : images insérées dans le document (V2b suite), cellules fusionnées, tableaux sans barres de bord.
+

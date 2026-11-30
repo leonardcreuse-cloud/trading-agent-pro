@@ -43,7 +43,7 @@ function layout(HW, req, marks) {
     const paper = HW.papers.PAPERS[req.paper];
     doc = HW.layout.buildDocument(req.text, {
       paper, S, seed: req.seed || 'preview', paragraphMode: 'both', keepBreaks: true, markdown: !!req.markdown,
-      detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: req.header || {}, cache: words, marks, math: true,
+      detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: req.header || {}, cache: words, marks, math: true, tables: true,
     });
     docs.set(k, doc);
     if (docs.size > 4) docs.delete(docs.keys().next().value);

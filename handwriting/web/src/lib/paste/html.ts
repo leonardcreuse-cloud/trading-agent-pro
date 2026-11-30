@@ -54,6 +54,11 @@ interface Frame {
   pre?: boolean;
   cell?: boolean;
   head?: number;
+  rows?: number;                 // <table> : rangées ouvertes jusqu'ici
+  idx?: number;                  // <tr> : rang dans son tableau
+  cells?: number;                // <tr> : cellules / cellules d'en-tête
+  ths?: number;
+  outer?: Frame | null;          // <table> / <tr> : élément de même nature qui l'englobe
   wrap?: { kind: 'hl' | 'ul' | 'st'; mark: string; active: boolean };
 }
 
@@ -84,6 +89,7 @@ export function htmlToMarkup(html: string, marks: PasteMarks): PasteResult {
   const lists: Frame[] = [];                           // listes ouvertes (la plus interne en dernier)
   const open = new Map<string, number>();              // nombre de balises ouvertes par nom (fermetures orphelines en O(1))
   let skipN = 0, mathN = 0, texN = 0, listN = 0, liN = 0, preN = 0;
+  let curTable: Frame | null = null, curRow: Frame | null = null;
   const wrapN = { hl: 0, ul: 0, st: 0 };
 
   const live = () => skipN === 0 && (mathN === 0 || texN > 0);
@@ -144,6 +150,9 @@ export function htmlToMarkup(html: string, marks: PasteMarks): PasteResult {
     if (f.li) liN++;
     if (f.pre) preN++;
     if (f.wrap?.active) wrapN[f.wrap.kind]++;
+    if (f.tag === 'table') { f.outer = curTable; curTable = f; f.rows = 0; }
+    else if (f.tag === 'tr') { f.outer = curRow; curRow = f; f.cells = 0; f.ths = 0; if (curTable) { curTable.rows = (curTable.rows ?? 0) + 1; f.idx = curTable.rows; } }
+    else if (f.cell && curRow) { curRow.cells = (curRow.cells ?? 0) + 1; if (f.tag === 'th') curRow.ths = (curRow.ths ?? 0) + 1; }
   };
   const pop = () => {
     const f = stack.pop()!;
@@ -155,6 +164,8 @@ export function htmlToMarkup(html: string, marks: PasteMarks): PasteResult {
     if (f.li) liN--;
     if (f.pre) preN--;
     if (f.wrap?.active) wrapN[f.wrap.kind]--;
+    if (f.tag === 'table') curTable = f.outer ?? null;
+    else if (f.tag === 'tr') curRow = f.outer ?? null;
 
     if (f.skip) { truncate(f.start); return; }
     if (skipN > 0) return;                              // enfant d'un élément ignoré : aucun effet
@@ -178,7 +189,12 @@ export function htmlToMarkup(html: string, marks: PasteMarks): PasteResult {
       noBreakAt = -1;
       return;
     }
-    if (f.tag === 'tr') { ensureBreak(1); return; }
+    if (f.tag === 'tr') {
+      ensureBreak(1);
+      // première rangée faite d'en-têtes (<th>) : ligne de séparation Markdown, qui désigne l'en-tête du tableau manuscrit
+      if (f.idx === 1 && f.cells && f.ths === f.cells) { parts.push('| ' + Array.from({ length: f.cells }, () => '---').join(' | ') + ' |'); ensureBreak(1); }
+      return;
+    }
     if (f.head) { ensureBreak(2); return; }
     if (f.li) { ensureBreak(1); return; }
     if (f.list) { ensureBreak(listN > 0 ? 1 : 2); return; }

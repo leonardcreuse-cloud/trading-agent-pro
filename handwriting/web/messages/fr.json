@@ -326,7 +326,9 @@
           "matrix": "Matrice",
           "cases": "Système"
         }
-      }
+      },
+      "table": "Tableau",
+      "tableCol": "Colonne"
     },
     "inspector": {
       "title": "Apparence",

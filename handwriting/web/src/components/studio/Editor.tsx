@@ -42,6 +42,18 @@ export function Editor({ text, onText, caps, styleIds, words, pages, draftSaved,
     document.querySelectorAll('details[data-menu][open]').forEach((d) => d.removeAttribute('open'));
   }
 
+  /** Insère un tableau Markdown (en-tête + 2 rangées) sur sa propre ligne ; le moteur le dessine avec sa grille. */
+  function insertTable() {
+    const el = areaRef.current;
+    if (!el) return;
+    const a = el.selectionStart;
+    const lead = a === 0 || el.value[a - 1] === '\n' ? '' : '\n';
+    const cols = [1, 2, 3].map((n) => `${t('tableCol')} ${n}`);
+    const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
+    const text = lead + [row(cols), `|${cols.map((c) => '-'.repeat(c.length + 2)).join('|')}|`, row(cols.map(() => '    ')), row(cols.map(() => '    '))].join('\n') + '\n';
+    insertKeepingUndo(el, a, el.selectionEnd, text);
+  }
+
   async function doImport(f: File) {
     try {
       const r = await importFile(f);
@@ -108,6 +120,7 @@ export function Editor({ text, onText, caps, styleIds, words, pages, draftSaved,
         <button type="button" className={styles.iconBtn} aria-label={t('redo')} title={t('redo')} onClick={() => { areaRef.current?.focus(); document.execCommand('redo'); }}><Icon name="redo" /></button>
         <span className={styles.sep} />
         <FormulaMenu areaRef={areaRef} />
+        <button type="button" className={styles.iconBtn} aria-label={t('table')} title={t('table')} onClick={insertTable} data-testid="insert-table"><Icon name="table" /></button>
         <span className={styles.sep} />
         {ANNOTATION_KINDS.map((k) => {
           const ok = caps.annotations.includes(k);

@@ -166,6 +166,20 @@ try {
   await page.click('[data-testid="formula-root"]');
   check((await page.inputValue('#studio-text')) === '$a+\\sqrt{}$', 'palette : dans une formule, pas de $ en trop', await page.inputValue('#studio-text'));
 
+  // ---- tableaux : bouton d'insertion, rendu avec grille, texte vérifié
+  await page.fill('#studio-text', 'Avant');
+  await page.evaluate(() => { const t = document.getElementById('studio-text'); t.focus(); t.setSelectionRange(5, 5); });
+  await page.click('[data-testid="insert-table"]');
+  const tv = await page.inputValue('#studio-text');
+  check(tv.startsWith('Avant\n| Colonne 1 | Colonne 2 | Colonne 3 |\n|') && tv.split('\n').length === 6, 'bouton Tableau : modèle inséré sur sa propre ligne', JSON.stringify(tv).slice(0, 90));
+  await page.fill('#studio-text', 'Dates :\n\n| Date | Événement |\n|---|---|\n| 1789 | Prise de la Bastille |\n| 1792 | Première République |\n\nFin.');
+  await page.waitForSelector('[data-testid="verified"]', { timeout: 30_000 });
+  await settle(page);
+  const tb = await stats(page);
+  check(tb.ink > 1500 && (await page.locator('[data-testid="alert"]').count()) === 0, 'tableau : page écrite avec sa grille, aucun avertissement', `${tb.ink} pixels d’encre`);
+  check((await page.textContent('[data-testid="verified"]')).includes('13 mots') || (await page.textContent('[data-testid="verified"]')).includes('les 13'), 'tableau : les mots des cellules sont vérifiés comme le reste', (await page.textContent('[data-testid="verified"]')).slice(0, 60));
+  await page.screenshot({ path: path.join(OUT, 'e2e-table.png') });
+
   // ---- modèles : remplace le texte, annulable
   await page.fill('#studio-text', 'Mon texte à conserver');
   await page.click('summary:has-text("Modèles")');

@@ -49,3 +49,22 @@ describe('formules : droits de l\'offre', () => {
     expect(ok('free', req({ text: '$a$ {{entouré}}' }))).toBe(false);
   });
 });
+
+describe('tableaux : moteur dans Node (même chemin que le rendu serveur)', () => {
+  const text = 'Dates :\n\n| Date | Événement |\n|---|---|\n| 1789 | Prise de la Bastille |\n| 1792 | Première République |\n\nFin.';
+  it('intégrité, grille tracée, rendu d\'une page non vide', async () => {
+    const doc = engine.layout.buildDocument(text, cfg({ tables: true }));
+    expect(doc.integrity.ok).toBe(true);
+    expect(doc.tables).toEqual({ count: 1 });
+    const o = { pxPerMm: 100 / 25.4, inkColor: 'bleu' as const, seed: 'f', age: 0, mode: 'scan' as const, strength: 0.7, desk: 'wood' as const, lid: 'white' as const, showThrough: 0.4, manip: 0.3 };
+    const withGrid = await renderPageToJpeg(doc, 0, o, 90);
+    const plain = await renderPageToJpeg(engine.layout.buildDocument(text, cfg({ tables: false })), 0, o, 90);
+    expect(withGrid.jpeg.length).toBeGreaterThan(0);
+    expect(withGrid.jpeg.equals(plain.jpeg)).toBe(false);                                  // la grille change la page
+  });
+  it('sans l\'option tables, les barres restent du texte (comportement d\'origine)', () => {
+    const doc = engine.layout.buildDocument(text, cfg({ tables: false }));
+    expect(doc.integrity.ok).toBe(true);
+    expect(doc.tables).toBeUndefined();
+  });
+});

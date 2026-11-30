@@ -10,6 +10,7 @@
   const prng = req('prng', './prng.js');
   const synth = req('synth', './synth.js');
   const papersMod = req('papers', './papers.js');
+  const tableMod = req('table', './table.js');        // tableaux (| a | b |) : facultatif, inactif sans cfg.tables
   const mathMod = req('math', './math.js');          // formules ($…$) : facultatif, inactif sans cfg.math
 
   // ---------------------------------------------------------------- parsing
@@ -225,7 +226,8 @@
       const out = [];
       for (const u of units) {
         const p = out[out.length - 1];
-        if (u.kind === 'p' && p && p.kind === 'p' && !u.paraStart) {
+        const tbl = (x) => opt.tables && opt.tables.length && tableMod.isTableToken(x.text) >= 0;
+        if (u.kind === 'p' && p && p.kind === 'p' && !u.paraStart && !tbl(u) && !tbl(p)) {
           const off = p.text.length + 1;
           p.text += ' ' + u.text;
           if (u.spans) p.spans = (p.spans || []).concat(shiftSpans(u.spans, off));
@@ -239,6 +241,15 @@
   /** Tokens attendus pour le contrôle d'intégrité (indépendant du moteur de placement). */
   function expectedTokens(text, opt) {
     const t = String(text).replace(/\r\n?/g, '\n').split('\n').map((l) => {
+      // tableau : ses mots, cellule par cellule (ligne par ligne), exactement comme la mise en page les écrit
+      const ti = opt.tables && opt.tables.length ? tableMod.isTableToken(l) : -1;
+      if (ti >= 0 && opt.tables[ti]) {
+        return opt.tables[ti].rows.map((r) => r.map((c) => {
+          let x = opt.markdown ? mdStrip(c) : c;
+          if (opt.marks) x = parseMarks(x).text;
+          return x;
+        }).join(' ')).join(' ');
+      }
       if (opt.markdown) {
         const m = MD_HEAD.exec(l);
         if (m) return opt.marks ? parseMarks(mdStrip(m[2])).text : mdStrip(m[2]);   // titre Markdown : le texte du titre reste intact
@@ -388,11 +399,27 @@
     const opt = { markdown: !!cfg.markdown, keepBreaks: cfg.keepBreaks !== false, detectTitles: cfg.detectTitles, marks: !!cfg.marks };
     // formules : remplacées par des jetons opaques AVANT toute heuristique (Markdown, annotations, titres) : rien ne peut les altérer
     const ex = cfg.math && mathMod ? mathMod.extractMath(text) : { text, table: [] };
-    const srcText = ex.text;
+    const tx = cfg.tables && tableMod ? tableMod.extractTables(ex.text) : { text: ex.text, tables: [] };
+    const srcText = tx.text;
+    opt.tables = tx.tables;
     let mathCount = 0, mathErrors = 0;
     const units = parseUnits(srcText, opt);
     for (const u of units) {
       if (u.kind === 'gap') continue;
+      const ti = u.kind === 'p' && opt.tables.length ? tableMod.isTableToken(u.text.trim()) : -1;
+      if (ti >= 0 && opt.tables[ti]) {
+        const nc = opt.tables[ti].align.length;
+        u.tbl = ti;
+        u.tcells = opt.tables[ti].rows.map((row, r) => row.map((cell, c) => {
+          let t = opt.markdown ? mdStrip(cell) : cell, spans;
+          if (opt.marks) { const pm = parseMarks(t); t = pm.text; spans = pm.spans; }
+          const cls = makeClusters(t, ctx, spans);
+          for (const cl of cls) for (const a of cl.atoms) a.tcell = ti + ':' + (r * nc + c);
+          return cls;
+        }));
+        u.clusters = [];
+        continue;
+      }
       u.clusters = makeClusters(u.text, ctx, u.spans);
       if (u.kind === 'li') {
         const mk = ctx.makeAtoms(u.marker, 'first');
@@ -500,6 +527,59 @@
           prevKind = 'm';
           continue;
         }
+        // tableau : colonnes ajustées au contenu, texte de chaque cellule renvoyé à la ligne, une ligne de papier par ligne de texte ; la grille est tracée à la finalisation
+        if (u.tbl !== undefined) {
+          const tb = opt.tables[u.tbl], ncol = tb.align.length, avail = P.w - P.left - P.right, padX = 0.9 * scU, spw = sp();
+          const lineH = P.rule ? step * P.rule.pitch : leading, per = Math.max(1, Math.ceil((3.3 * scU) / lineH - 0.1));      // lignes de papier par ligne de cellule : la grille ne doit pas écraser le texte
+          const clW = (cl, k) => {                                   // largeur d'une grappe (mm) à l'échelle k, et décalage de chaque atome
+            let w = 0; const offs = [];
+            cl.atoms.forEach((a, ai) => { if (ai > 0) w += (a.how === 'cont' ? 0 : a.how === 'glue' ? spw * 0.28 : spw * 0.5) * k; offs.push(w); w += a.word.w * scU * k; });
+            return { w, offs };
+          };
+          const nat = new Array(ncol).fill(0), minw = new Array(ncol).fill(0);
+          u.tcells.forEach((row) => row.forEach((cls, j) => {
+            let w = 0, widest = 0;
+            cls.forEach((cl, k) => { const cw = clW(cl, 1).w; w += cw + (k ? spw * 0.9 : 0); widest = Math.max(widest, cw); });
+            nat[j] = Math.max(nat[j], w); minw[j] = Math.max(minw[j], widest);
+          }));
+          const sum = (a) => a.reduce((x, y) => x + y, 0), minCol = 4 * scU;
+          const natW = nat.map((w) => Math.max(minCol, w + 2 * padX)), minW = minw.map((w) => Math.max(minCol, w + 2 * padX));
+          let colW;
+          if (sum(natW) <= avail) colW = natW;
+          else if (sum(minW) >= avail) colW = minW.map((w) => (w * avail) / sum(minW));
+          else { const extra = avail - sum(minW), want = sum(natW) - sum(minW); colW = minW.map((w, j) => w + (extra * (natW[j] - minW[j])) / want); }
+          const kCol = colW.map((w, j) => (minw[j] > 0 ? Math.max(0.55, Math.min(1, (w - 2 * padX) / minw[j])) : 1));   // mot plus large que sa cellule : écrit plus petit
+          const colX = [P.left]; colW.forEach((w) => colX.push(colX[colX.length - 1] + w));
+          u.tcells.forEach((row, r) => {
+            // renvoi à la ligne dans chaque cellule
+            const cells = row.map((cls, j) => {
+              const k = kCol[j], room = colW[j] - 2 * padX, lines = [];
+              let cur = null;
+              for (const cl of cls) {
+                const { w, offs } = clW(cl, k);
+                if (!cur || (cur.items.length && cur.end + spw * 0.9 * k + w > room)) { cur = { items: [], end: 0 }; lines.push(cur); }
+                const x0 = cur.items.length ? cur.end + spw * 0.9 * k : 0;
+                cl.atoms.forEach((a, ai) => cur.items.push({ atom: a, dx: x0 + offs[ai], sc: scU * k }));
+                cur.end = x0 + w;
+              }
+              return { lines, k };
+            });
+            const need = Math.max(1, ...cells.map((c) => c.lines.length));
+            if (!atTop() && remaining() < need * per) newPage();
+            const ys = [];
+            for (let l = 0; l < need; l++) { let y = null; for (let q = 0; q < per; q++) y = ensure(); ys.push(y); }
+            const pg = pages[pages.length - 1];
+            let rec = pg.tbs && pg.tbs[pg.tbs.length - 1];
+            if (!rec || rec.id !== u.tbl) { rec = { id: u.tbl, colX, rows: [], header: tb.header, first: r === 0 }; (pg.tbs = pg.tbs || []).push(rec); }
+            rec.rows.push({ yTop: ys[0] - (per - 0.25) * lineH, yBot: ys[need - 1] + 0.28 * lineH, hdr: tb.header && r === 0 });
+            cells.forEach((c, j) => c.lines.forEach((ln, l) => {
+              const x0 = colX[j] + (tb.align[j] === 'r' ? colW[j] - padX - ln.end : tb.align[j] === 'c' ? (colW[j] - ln.end) / 2 : padX);
+              pg.lines.push({ y: ys[l], items: ln.items, x: 0, head: false, sc: scU * c.k, kind: 't', page: pg.index, x0, cursor: ln.end, w: ln.end, limit: colX[j + 1], hasWord: true });
+            }));
+          });
+          prevKind = 't';
+          continue;
+        }
         const leftBase = P.left + (u.kind === 'li' ? 6 * u.level : u.kind === 'p' ? 4 * u.level : 0);
         let hang = 0;
         const clusters = u.clusters.slice();
@@ -591,7 +671,7 @@
         const a = (bias + R.tgauss() * slopeSd) * Math.PI / 180;
         const bow = P.free ? R.tgauss() * 0.5 : R.tgauss() * 0.1;
         const yB = ln.y + R.tgauss() * S.lineJit * (P.free ? 1 : 0.45);
-        let x0 = ln.x0 + R.tgauss() * 1.3;
+        let x0 = ln.x0 + R.tgauss() * (ln.kind === 't' ? 0.35 : 1.3);
         if (ln.head && cfg.titleAlign === 'center') x0 += Math.max(0, (P.w - P.right - P.left - (ln.w || 0)) / 2);
         const total = Math.max(1, ln.cursor);
         const ca = Math.cos(a), sa = Math.sin(a);
@@ -602,7 +682,7 @@
           const dy = R.tgauss() * S.baseVar * it.sc * 0.7;
           const x = x0 + it.dx * ca;
           const y = yB - it.dx * sa - bow * 4 * t * (1 - t) + dy;
-          items.push({ word: w, tok: it.atom.tok, deco: !!it.atom.deco, cont: it.atom.how === 'cont', x, y, ang: a + R.tgauss() * 0.004, sc: it.sc, penMul: ln.head ? 1.08 : 1, line: li });
+          items.push({ word: w, tok: it.atom.tok, deco: !!it.atom.deco, cont: it.atom.how === 'cont', x, y, ang: a + R.tgauss() * 0.004, sc: it.sc, penMul: ln.head ? 1.08 : 1, line: li, tcell: it.atom.tcell });
           if (firstX === null) firstX = it.dx;
           lastEnd = it.dx + w.w * it.sc;
         }
@@ -647,6 +727,20 @@
           }
         }
       });
+      // grilles de tableaux : traits à main levée (débordements aux angles), double trait sous la ligne d'en-tête
+      (pg.tbs || []).forEach((rec, ti) => {
+        const R = pr.fork('tb' + rec.id + '_' + ti), sc = res.xh;
+        const x0 = rec.colX[0], x1 = rec.colX[rec.colX.length - 1], top = rec.rows[0].yTop, bot = rec.rows[rec.rows.length - 1].yBot;
+        const ys = [top];
+        for (let k = 0; k + 1 < rec.rows.length; k++) ys.push((rec.rows[k].yBot + rec.rows[k + 1].yTop) / 2);
+        ys.push(bot);
+        const key = pg.index + '_' + rec.id + '_' + ti;
+        ys.forEach((y, k) => {
+          decor.push({ word: tableMod.synthLine(W, (x1 - x0) / sc, key + 'h' + k), tok: '', x: x0, y: y + R.tgauss() * 0.15, ang: R.tgauss() * 0.003, sc, penMul: 1, decor: 1 });
+          if (rec.header && rec.first && k === 1 && rec.rows[0].hdr) decor.push({ word: tableMod.synthLine(W, (x1 - x0) / sc, key + 'H'), tok: '', x: x0, y: y + 0.9 + R.tgauss() * 0.1, ang: R.tgauss() * 0.003, sc, penMul: 1, decor: 1 });
+        });
+        rec.colX.forEach((x, k) => decor.push({ word: tableMod.synthLine(W, (bot - top) / sc, key + 'v' + k), tok: '', x: x + R.tgauss() * 0.15, y: top, ang: Math.PI / 2 * -1 + R.tgauss() * 0.003, sc, penMul: 1, decor: 1 }));
+      });
       // numéro de page
       if (cfg.pageNumbers) {
         const label = pageCount > 1 ? (pg.index + 1) + '/' + pageCount : String(pg.index + 1);
@@ -677,8 +771,25 @@
 
     // 6) intégrité : texte reconstruit à partir des mots PLACÉS vs texte source
     const got = [];
+    const tcells = new Map();                                 // tableaux : mots regroupés par cellule (ordre de lecture : ligne par ligne, cellule par cellule)
+    for (const pg of pagesOut) for (const it of pg.items) {
+      if (!it.tcell) continue;
+      let arr = tcells.get(it.tcell);
+      if (!arr) tcells.set(it.tcell, (arr = []));
+      if (it.cont && arr.length) arr[arr.length - 1] += it.tok; else arr.push(it.tok);
+    }
+    const doneTables = new Set();
     for (const pg of pagesOut) for (const it of pg.items) {
       if (it.deco) continue;                                  // puce tracée à la place d'un « * » : pas un mot du texte
+      if (it.tcell) {
+        const t = it.tcell.split(':')[0];
+        if (!doneTables.has(t)) {
+          doneTables.add(t);
+          const keys = Array.from(tcells.keys()).filter((k) => k.split(':')[0] === t).sort((a, b) => Number(a.split(':')[1]) - Number(b.split(':')[1]));
+          for (const k of keys) for (const tk of tcells.get(k)) got.push(tk);
+        }
+        continue;
+      }
       if (it.cont && got.length) got[got.length - 1] += it.tok; else got.push(it.tok);
     }
     const exp = expectedTokens(srcText, opt);
@@ -690,6 +801,7 @@
       paper: P, S, xh: res.xh, fit: f, step: res.step, overflow,
       pages: pagesOut,
       stats: { words: nWords, chars: nChars, pages: pagesOut.length, lines: pagesOut.reduce((a, p) => a + p.lineCount, 0), tokens: exp.length },
+      tables: tx.tables.length ? { count: tx.tables.length } : undefined,
       math: ex.table.length ? { formulas: mathCount, errors: mathErrors } : undefined,      // formules dessinées ; `errors` : formules dont une commande était inconnue ou mal formée (écrites au mieux)
       fallback: Array.from(fallback),
       integrity: { ok, expected: exp.length, got: got.length, firstDiff, expectedTok: ex.table.length && exp[firstDiff] !== undefined ? mathMod.unextract(exp[firstDiff], ex.table) : exp[firstDiff], gotTok: ex.table.length && got[firstDiff] !== undefined ? mathMod.unextract(got[firstDiff], ex.table) : got[firstDiff] },

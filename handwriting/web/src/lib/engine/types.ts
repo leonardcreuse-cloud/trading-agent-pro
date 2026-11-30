@@ -47,6 +47,8 @@ export interface LayoutConfig {
   marks?: boolean;
   /** Active les formules (`$…$` en ligne, `$$…$$` isolée) : LaTeX usuel écrit à la main. Désactivé par défaut. */
   math?: boolean;
+  /** Active les tableaux (lignes `| a | b |`) : texte par cellule, grille tracée au stylo. Désactivé par défaut. */
+  tables?: boolean;
   cache?: Map<unknown, unknown>;
 }
 
@@ -57,6 +59,8 @@ export interface LayoutDoc {
   integrity: { ok: boolean; expected: number; got: number; firstDiff?: unknown };
   /** Présent si le texte contient des formules : nombre dessiné et nombre dont une commande était inconnue ou mal formée. */
   math?: { formulas: number; errors: number };
+  /** Présent si le texte contient des tableaux. */
+  tables?: { count: number };
 }
 
 export type InkColor = 'bleu' | 'noir' | 'rouge';

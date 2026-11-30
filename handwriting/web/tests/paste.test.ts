@@ -28,7 +28,16 @@ describe('collage intelligent : HTML → texte balisé', () => {
 
   it('tableaux : une ligne par rangée, cellules sur une ligne', () => {
     const r = conv('<table><thead><tr><th>Date</th><th>Événement</th></tr></thead><tbody><tr><td>1789</td><td>Prise de la <b>Bastille</b></td></tr><tr><td>1792</td><td><p>Première</p><p>République</p></td></tr></tbody></table>');
-    expect(r.text).toBe('| Date | Événement |\n| 1789 | Prise de la Bastille |\n| 1792 | Première République |');
+    expect(r.text).toBe('| Date | Événement |\n| --- | --- |\n| 1789 | Prise de la Bastille |\n| 1792 | Première République |');          // <th> en tête ⇒ ligne de séparation
+  });
+
+  it('tableaux : ligne de séparation seulement si la première rangée est faite d\'en-têtes', () => {
+    expect(conv('<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>').text).toBe('| A | B |\n| --- | --- |\n| 1 | 2 |');
+    expect(conv('<table><tr><td>A</td><td>B</td></tr><tr><td>1</td><td>2</td></tr></table>').text).toBe('| A | B |\n| 1 | 2 |');
+    expect(conv('<table><tr><td>A</td><td>B</td></tr><tr><th>1</th><th>2</th></tr></table>').text).toBe('| A | B |\n| 1 | 2 |');       // en-têtes en 2e rangée : pas un en-tête
+    expect(conv('<table><tr><th>A</th><td>B</td></tr><tr><td>1</td><td>2</td></tr></table>').text).toBe('| A | B |\n| 1 | 2 |');         // rangée mixte : pas un en-tête
+    // tableaux imbriqués et successifs : le compte de rangées est par tableau
+    expect(conv('<table><tr><th>X</th></tr></table><table><tr><td>Y</td></tr><tr><td>Z</td></tr></table>').text).toBe('| X |\n| --- |\n\n| Y |\n| Z |');
   });
 
   it('formules KaTeX : on garde le LaTeX source, pas le doublon visuel', () => {

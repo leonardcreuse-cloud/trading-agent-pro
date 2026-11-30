@@ -3,7 +3,7 @@
 .studio {
   --nav-h: 0px;
   display: grid;
-  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(320px, 392px);
+  grid-template-columns: minmax(300px, 376px) minmax(0, 1fr) minmax(320px, 392px);
   height: calc(100dvh - var(--header-h));
   min-height: 560px;
   background: var(--bg);
@@ -53,7 +53,7 @@
   user-select: none;
   white-space: nowrap;
 }
-.iconBtn { width: 34px; height: 34px; padding: 0; }
+.iconBtn { width: 32px; height: 32px; padding: 0; }
 .ghostBtn { padding: 6px 10px; border-color: var(--line); background: var(--surface-2); }
 .segBtn { padding: 5px 10px; border-color: var(--line); background: var(--surface); min-height: 32px; }
 .segBtn[data-active='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
@@ -139,9 +139,9 @@ summary.ghostBtn::-webkit-details-marker { display: none; }
 .editor { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
 .editor[data-drag='true'] { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .tools {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 4px 10px 6px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 1px; padding: 4px 8px 6px; border-bottom: 1px solid var(--line);
 }
-.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 3px; }
 .textarea {
   flex: 1; min-height: 160px; width: 100%; resize: none; border: 0; outline: none; padding: 14px; background: var(--surface); color: var(--text);
   font: 0.98rem/1.6 var(--font-serif);

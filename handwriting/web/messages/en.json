@@ -326,7 +326,9 @@
           "matrix": "Matrix",
           "cases": "System of cases"
         }
-      }
+      },
+      "table": "Table",
+      "tableCol": "Column"
     },
     "inspector": {
       "title": "Look",

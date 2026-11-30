@@ -113,3 +113,29 @@ describe('db-sync-plans', () => {
     expect(r.out).not.toContain('motdepasse-secret');
   });
 });
+
+describe('predeploy (déploiement Vercel)', () => {
+  const PRE = path.join(ROOT, 'scripts', 'predeploy.mjs');
+  it('ne touche jamais à la base hors production, ni sans base configurée', async () => {
+    const preview = await run(PRE, { VERCEL_ENV: 'preview', DATABASE_URL: full.url() });
+    expect(preview.status).toBe(0);
+    expect(preview.out).toContain('ignoré');
+    expect((await run(PRE, { VERCEL_ENV: 'production' })).out).toContain('aucune base configurée');
+    expect((await run(PRE, {})).status).toBe(0);
+    expect((await full.pool.query(`select to_regclass('migrations.applied') as t`)).rows[0].t).toBeNull();   // `full` est migrée par le banc, pas par ce script
+  });
+
+  it('en production : migre puis synchronise ; une erreur interrompt le déploiement (code ≠ 0)', async () => {
+    const fresh = await createTestDb({ empty: true });
+    try {
+      const ok = await run(PRE, { VERCEL_ENV: 'production', DATABASE_URL: fresh.url() });
+      expect(ok.status, ok.out).toBe(0);
+      expect(ok.out).toContain('migration(s) appliquée(s)');
+      expect(ok.out).toContain('offres synchronisées');
+      expect((await fresh.pool.query('select count(*)::int as n from public.plans')).rows[0].n).toBe(plansForSync().length);
+      const bad = await run(PRE, { VERCEL_ENV: 'production', DATABASE_URL: 'postgres://u:motdepasse-secret@127.0.0.1:1/x' });
+      expect(bad.status).not.toBe(0);
+      expect(bad.out).not.toContain('motdepasse-secret');
+    } finally { await fresh.destroy(); }
+  });
+});

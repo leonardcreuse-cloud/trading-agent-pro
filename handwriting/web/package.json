@@ -42,6 +42,7 @@
     "smoke": "node scripts/smoke.mjs",
     "test:db": "vitest run --config vitest.db.config.mts",
     "db:sync-plans": "node scripts/db-sync-plans.mjs",
-    "db:migrate": "node scripts/db-migrate.mjs"
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "vercel-build": "npm run sync-engine && node scripts/predeploy.mjs && next build"
   }
 }

@@ -131,6 +131,15 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   introduits, 7 détectés d'emblée ; le survivant (transaction explicite autour d'une migration, redondante pour un fichier simple car le
   protocole l'enveloppe déjà) a donné un test d'atomicité trace/migration → 8/8.
 - Défaut de banc de test corrigé au passage : erreurs « connexion coupée » (57P01) non gérées au démontage des bases jetables.
-- **Rien n'a été créé chez Vercel** : le compte est relié (équipe existante avec d'autres projets) ; aucun projet, base ni store n'est
-  créé sans votre accord explicite sur l'équipe à utiliser.
+- Au moment de ce commit, rien n'avait été créé chez Vercel ; voir l'entrée suivante.
+
+## 2026-11-30 · Infrastructure Vercel créée (nouveau projet, hébergement existant intact)
+
+- Sur instruction de l'utilisateur (« nouveau projet, ne touche pas à l'hébergement d'Allo Nuisibles ») : lecture seule d'abord (équipe,
+  projets existants : un seul, `allo-nuisibles`, non touché), puis création du projet `manuscrit` et du store Blob privé
+  `manuscrit-conversions`, connecté au projet. Aucun déploiement, aucun lien git, aucune variable secrète lue par moi.
+- Constat : la plateforme crée le projet avec Node 26 par défaut → épinglé à Node 22 (version testée).
+- La base Neon exige d'accepter ses conditions dans le tableau de bord : vérifié par l'API (« Integration configuration not found »).
+- `scripts/predeploy.mjs` + `vercel-build` : migrations et synchronisation des offres au déploiement de PRODUCTION uniquement ; 2 tests
+  (jamais hors production, interruption sur erreur sans divulguer l'URL) → 121 tests SQL.
 

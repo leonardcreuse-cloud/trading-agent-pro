@@ -108,7 +108,7 @@ pour les opérations du serveur. **Authentification** (J5) : bibliothèque Next.
 **Fichiers** : Vercel Blob en store privé (le mode d'accès est fixé à la création du store).
 
 
-**Tests** (`npm run test:db`, 119 tests, vrai Postgres 16, ~6 s) : sécurité (RLS partout, liste blanche de fonctions), quotas avec
+**Tests** (`npm run test:db`, 121 tests, vrai Postgres 16, ~6 s) : sécurité (RLS partout, liste blanche de fonctions), quotas avec
 **concurrence réelle** (16 à 80 requêtes simultanées), conversions/file, isolation entre utilisateurs (scénario 12), « Mon écriture »,
 limitation de débit, suppression de compte. Chaque suite a été **validée par mutation** : on introduit volontairement l'erreur
 que le test prétend détecter (lecture puis écriture au lieu d'un UPDATE atomique, RLS oubliée, fonction exposée…) et on vérifie
@@ -150,6 +150,17 @@ connaît les annotations d'un texte avant tout rendu (`layout.listMarks`) pour r
 
 12 styles (ordre significatif : les offres donnent accès aux N premiers) : semi, cursive, script, rapide, gaucher, ronde, écolier,
 compacte, technique, aérée, brouillon, élégante.
+
+## 5quater. Hébergement Vercel (créé le 2026-11-30)
+
+- **Projet Vercel `manuscrit`** (`prj_PDXyyNbmbYPAWF8KjVQhdJuyd2Tk`), **distinct** du projet `allo-nuisibles` (jamais modifié), dans la même équipe
+  (formule Pro). Root Directory `handwriting/web`, Node 22, fichiers hors racine inclus. **Non relié à git, aucun déploiement** : rien
+  n'est public. Relier le dépôt GitHub (ou déployer à la main) est une décision à prendre.
+- **Store Blob privé `manuscrit-conversions`** (Francfort), connecté au projet (`BLOB_READ_WRITE_TOKEN` en production, preview, development).
+- **Base Neon : à faire une fois dans le tableau de bord** (l'API Vercel ne peut pas accepter les conditions de Neon) : projet `manuscrit` →
+  Storage → Create → Neon → connecter au projet. Vercel pose alors `DATABASE_URL`/`POSTGRES_URL`.
+- **Migrations au déploiement** : `vercel-build` exécute `scripts/predeploy.mjs` — migrations puis synchronisation des offres, **production
+  seulement** ; les aperçus ne touchent jamais à la base ; un échec interrompt le déploiement. Personne n'a à manipuler la chaîne de connexion.
 
 ## 6. État par jalon
 

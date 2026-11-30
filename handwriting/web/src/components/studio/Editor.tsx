@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef, useState, type DragEvent, type RefObject } from 'react';
+import { useRef, useState, type ClipboardEvent, type DragEvent, type RefObject } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ANNOTATION_KINDS, HIGHLIGHTER_COLORS, type AnnotationKind } from '@/config/plans';
 import type { Capabilities } from '@/lib/converter/policy';
 import { importFile, ImportError } from '@/lib/import';
+import { MAX_PASTE_HTML, htmlToMarkup } from '@/lib/paste/html';
 import { Icon, type IconName } from './icons';
 import { TEMPLATES, applyTemplate, localized, type Template } from './templates';
 import { unlockedBy } from './plans-util';
@@ -58,6 +59,20 @@ export function Editor({ text, onText, caps, styleIds, words, pages, draftSaved,
       const code = e instanceof ImportError ? e.code : 'read';
       setNotice({ kind: 'error', msg: t.has(`importErrors.${code}` as never) ? t(`importErrors.${code}` as never) : t('importErrors.read') });
     }
+  }
+
+  /** Collage intelligent : le HTML du presse-papiers (ChatGPT, Word, web) garde ses titres, listes, tableaux et formules. Sinon, collage normal. */
+  function onPaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const html = e.clipboardData.getData('text/html');
+    if (!html || html.length > MAX_PASTE_HTML) return;
+    const r = htmlToMarkup(html, { hl: caps.annotations.includes('hl'), ul: caps.annotations.includes('ul'), st: caps.annotations.includes('st') });
+    const norm = (x: string) => x.replace(/\s+/g, ' ').trim();
+    if (!r.text || (!r.markdown && norm(r.text) === norm(e.clipboardData.getData('text/plain')))) return;       // rien de plus riche à garder
+    e.preventDefault();
+    const el = e.currentTarget;
+    insertKeepingUndo(el, el.selectionStart, el.selectionEnd, r.text);
+    if (r.markdown) onText(el.value, { markdown: true });
+    setNotice({ kind: 'ok', msg: /\$[^$\n]+\$/.test(r.text) ? t('pastedFormulas') : t('pasted') });
   }
 
   function onDrop(e: DragEvent) {
@@ -141,7 +156,7 @@ export function Editor({ text, onText, caps, styleIds, words, pages, draftSaved,
         })}
       </div>
 
-      <textarea id="studio-text" ref={areaRef} className={styles.textarea} value={text} onChange={(e) => onText(e.target.value)} placeholder={t('placeholder')} spellCheck={false} disabled={disabled} aria-label={t('title')} />
+      <textarea id="studio-text" ref={areaRef} className={styles.textarea} value={text} onChange={(e) => onText(e.target.value)} onPaste={onPaste} placeholder={t('placeholder')} spellCheck={false} disabled={disabled} aria-label={t('title')} />
       {drag && <div className={styles.dropHint}><Icon name="upload" size={28} /> {t('drop')}</div>}
 
       <div className={styles.editorFoot}>

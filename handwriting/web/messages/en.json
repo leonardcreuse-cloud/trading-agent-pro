@@ -302,7 +302,9 @@
         "green": "green",
         "blue": "blue",
         "orange": "orange"
-      }
+      },
+      "pasted": "Pasted: headings, lists and tables are kept.",
+      "pastedFormulas": "Pasted. Formulas are kept as LaTeX for now: handwritten formulas are coming."
     },
     "inspector": {
       "title": "Look",
@@ -400,6 +402,16 @@
       "edit": "Text",
       "preview": "Preview",
       "options": "Options"
+    },
+    "welcome": {
+      "title": "How it works",
+      "s1": "Type or paste your text",
+      "s1d": "From ChatGPT, Word or a web page: headings and lists are kept.",
+      "s2": "The handwriting appears here",
+      "s2d": "Pick the writing, paper and pen on the right.",
+      "s3": "Download",
+      "s3d": "A free account exports your PDF.",
+      "close": "Got it"
     }
   }
 }

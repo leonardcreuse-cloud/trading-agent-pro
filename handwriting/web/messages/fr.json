@@ -302,7 +302,9 @@
         "green": "vert",
         "blue": "bleu",
         "orange": "orange"
-      }
+      },
+      "pasted": "Collé : titres, listes et tableaux conservés.",
+      "pastedFormulas": "Collé. Les formules restent en LaTeX pour l’instant : les formules manuscrites arrivent."
     },
     "inspector": {
       "title": "Apparence",
@@ -400,6 +402,16 @@
       "edit": "Texte",
       "preview": "Aperçu",
       "options": "Options"
+    },
+    "welcome": {
+      "title": "Comment ça marche",
+      "s1": "Tapez ou collez votre texte",
+      "s1d": "Depuis ChatGPT, Word ou une page web : titres et listes sont conservés.",
+      "s2": "L’écriture apparaît ici",
+      "s2d": "Choisissez l’écriture, le papier et le stylo à droite.",
+      "s3": "Téléchargez",
+      "s3d": "Un compte gratuit exporte votre PDF.",
+      "close": "Compris"
     }
   }
 }

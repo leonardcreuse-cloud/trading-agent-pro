@@ -223,3 +223,20 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   tableaux, collage intelligent avant les imperfections.
 - **Non fait / suite** : formats (A5, Letter), marges, alignement, en-tête d'examen (V1b) ; collage intelligent + parcours en 3 étapes (V1c) ; formules et tableaux (V2a/V2b).
 
+
+## 2026-11-30 · V1c — Collage intelligent et parcours d'accueil
+
+- **Collage intelligent** (`src/lib/paste/html.ts`) : le HTML du presse-papiers (ChatGPT, Word, pages web) garde ses **titres** (`#`), **listes** (`-`, `1.`, imbriquées),
+  **tableaux** (`| a | b |`), **surlignage / souligné / barré** (seulement si l'offre les permet) et **formules** (LaTeX source de KaTeX/MathJax → `$…$`, `$$…$$` ; elles restent du texte
+  tant que le moteur ne les dessine pas, et l'interface le dit). Gras/italique/liens : texte seul. Si le collage n'apporte rien de plus que le texte brut, le navigateur le gère
+  normalement (l'historique « annuler » est conservé dans les deux cas).
+- **Sûreté** : aucun DOM construit, aucun HTML réinséré (analyseur lexical qui ne produit que du texte) ; scripts, styles, commentaires conditionnels de Word, contenus décoratifs
+  ignorés ; le contenu d'un `<script>` est du texte brut (ses fermetures ne ferment rien dans le document). Temps linéaire démontré par test (8 000 paragraphes + 4 000 puces < 1,5 s ;
+  150 000 niveaux d'imbrication ; 300 000 fermetures orphelines).
+- **Défaut de performance trouvé par ce test** : accumuler la sortie dans une chaîne et la relire à chaque balise rend V8 quadratique (6,4 s sur 700 Ko) → sortie en liste de morceaux
+  (même test : < 0,6 s).
+- **Vérifié** : 24 tests ; mutation : 28 défauts introduits, 24 détectés, 4 survivants analysés et assumés comme équivalents (nettoyage final déjà garanti ailleurs, élément ignoré
+  dont l'effet est de toute façon annulé, saut de ligne nul, `<li>` implicite sans effet sur la sortie) ; e2e navigateur (collage réel d'un HTML riche, message, rendu sans avertissement).
+- **Parcours d'accueil** en 3 étapes à la première visite (fermable, retenu sur l'appareil). **Défaut trouvé par le test e2e** : les préférences d'affichage (mode avancé, onglet,
+  accueil) étaient écrasées par leurs valeurs par défaut AVANT d'être lues → jamais restaurées. Corrigé (écriture seulement après lecture) et couvert par le test.
+

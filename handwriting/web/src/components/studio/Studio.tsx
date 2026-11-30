@@ -11,6 +11,7 @@ import { Icon } from './icons';
 import { Inspector, type Tab } from './Inspector';
 import { clampToCaps, countWords, defaultState, loadDraft, newSeed, saveDraft, toRequest, type StudioState } from './model';
 import { Stage, type SceneInfo, type Zoom } from './Stage';
+import { Welcome } from './Welcome';
 import { TEMPLATES, localized, type applyTemplate } from './templates';
 import { unlockedBy } from './plans-util';
 import { useEngine, type Allow } from './useEngine';
@@ -21,12 +22,12 @@ type Pane = 'edit' | 'preview' | 'options';
 const UI_KEY = 'manuscrit.studio.ui.v1';
 const PREVIEW_DPI: Record<string, number> = { fit: 100, '1': 150, '2': 220 };
 
-function loadUi(): { advanced: boolean; tab: Tab } {
+function loadUi(): { advanced: boolean; tab: Tab; welcome: boolean } {
   try {
-    const u = JSON.parse(window.localStorage.getItem(UI_KEY) ?? '{}') as { advanced?: unknown; tab?: unknown };
+    const u = JSON.parse(window.localStorage.getItem(UI_KEY) ?? '{}') as { advanced?: unknown; tab?: unknown; welcome?: unknown };
     const tabs: Tab[] = ['style', 'paper', 'pen', 'look', 'adjust', 'export'];
-    return { advanced: u.advanced === true, tab: tabs.includes(u.tab as Tab) ? (u.tab as Tab) : 'style' };
-  } catch { return { advanced: false, tab: 'style' }; }
+    return { advanced: u.advanced === true, tab: tabs.includes(u.tab as Tab) ? (u.tab as Tab) : 'style', welcome: u.welcome !== false };
+  } catch { return { advanced: false, tab: 'style', welcome: true }; }
 }
 
 /**
@@ -49,6 +50,8 @@ export function Studio({ account }: { account: Account | null }) {
   const [zoom, setZoom] = useState<Zoom>('fit');
   const [page, setPage] = useState(0);
   const [pane, setPane] = useState<Pane>('edit');
+  const [welcome, setWelcome] = useState(false);          // visible à la première visite seulement (lu après l'hydratation)
+  const [uiLoaded, setUiLoaded] = useState(false);         // les préférences d'affichage ne sont réécrites qu'APRÈS avoir été lues
   const [draftSaved, setDraftSaved] = useState(false);
   const [undoText, setUndoText] = useState<{ text: string; markdown: boolean } | null>(null);
   const areaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -62,6 +65,8 @@ export function Studio({ account }: { account: Account | null }) {
       const ui = loadUi();
       setAdvanced(ui.advanced);
       setTab(ui.tab);
+      setWelcome(ui.welcome);
+      setUiLoaded(true);
     });
     return () => cancelAnimationFrame(id);
   }, [locale]);
@@ -75,8 +80,9 @@ export function Studio({ account }: { account: Account | null }) {
     return () => clearTimeout(h);
   }, [state]);
   useEffect(() => {
-    try { window.localStorage.setItem(UI_KEY, JSON.stringify({ advanced, tab })); } catch { /* sans effet */ }
-  }, [advanced, tab]);
+    if (!uiLoaded) return;
+    try { window.localStorage.setItem(UI_KEY, JSON.stringify({ advanced, tab, welcome })); } catch { /* sans effet */ }
+  }, [advanced, tab, welcome, uiLoaded]);
 
   const set = useCallback((p: Partial<StudioState>) => setState((s) => (s ? { ...s, ...p } : s)), []);
   const previewDpi = PREVIEW_DPI[String(zoom)] ?? 100;
@@ -185,6 +191,7 @@ export function Studio({ account }: { account: Account | null }) {
           )}
         </aside>
         <section className={styles.paneStage} aria-label={t('stage.title')}>
+          {welcome && <Welcome onClose={() => setWelcome(false)} />}
           <Stage
             bitmap={bitmap} dpi={bitmapDpi} info={info} busy={busy} zoom={zoom} onZoom={setZoom} page={page} onPage={(p) => setPage(Math.max(0, Math.min((pages ?? 1) - 1, p)))}
             thumbs={thumbs} onVariation={() => set({ seed: newSeed() })} seed={state.seed} advanced={advanced} error={error} lockedMessage={lockedMessage} watermarked={plan.features.watermark}

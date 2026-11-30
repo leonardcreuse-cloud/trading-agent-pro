@@ -55,6 +55,11 @@ try {
   check((await page.locator('[data-testid="counts"]').textContent()).includes('mots'), 'compteur de mots affiché');
   await page.screenshot({ path: path.join(OUT, 'e2e-studio-fr.png') });
 
+  // ---- parcours d'accueil : visible à la première visite, puis masqué durablement
+  check(await page.locator('[data-testid="welcome"]').isVisible(), 'première visite : parcours en 3 étapes affiché');
+  await page.click('[data-testid="welcome-close"]');
+  check((await page.locator('[data-testid="welcome"]').count()) === 0, 'le parcours se ferme');
+
   // ---- droits de l'offre gratuite : cartes verrouillées = boutons désactivés
   const card = (name) => page.getByRole('button', { name: new RegExp(name) });          // le badge de verrouillage précède le titre dans le nom accessible
   check(!(await card('Semi-liée').isDisabled()) && !(await card('Script bâton').isDisabled()) && (await card("Rapide d'examen").isDisabled()), 'styles : 3 premiers ouverts, les suivants verrouillés');
@@ -115,6 +120,24 @@ try {
   await page.getByRole('button', { name: 'Surligneur jaune' }).click();
   check((await page.inputValue('#studio-text')) === 'alpha ==bravo== charlie', 'l’outil surligneur enveloppe la sélection', await page.inputValue('#studio-text'));
 
+  // ---- collage intelligent : titres, listes, tableaux, formules et annotations autorisées gardés ; annotations interdites retirées
+  const paste = (html, plain) => page.evaluate(([h, p]) => {
+    const el = document.getElementById('studio-text'); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+    const dt = new DataTransfer(); dt.setData('text/html', h); dt.setData('text/plain', p);
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  }, [html, plain]);
+  await page.fill('#studio-text', '');
+  await paste('<h2>La Révolution</h2><p>Un <mark>mot</mark> et un <u>autre</u>.</p><ul><li>un</li><li>deux</li></ul><table><tr><td>1789</td><td>Bastille</td></tr></table>', 'La Révolution\nUn mot et un autre.\nun\ndeux\n1789\tBastille');
+  const pasted = await page.inputValue('#studio-text');
+  check(pasted === '## La Révolution\n\nUn ==mot== et un autre.\n\n- un\n- deux\n\n| 1789 | Bastille |', 'collage : titres, listes, tableau, surlignage conservés ; souligné retiré (hors offre)', JSON.stringify(pasted).slice(0, 120));
+  check((await page.locator('[data-testid="notice"]').textContent()).includes('conservés'), 'collage : message de confirmation');
+  await page.waitForSelector('[data-testid="verified"]', { timeout: 30_000 });
+  check((await page.locator('[data-testid="alert"]').count()) === 0, 'le texte collé se rend sans avertissement');
+  // un collage sans rien de plus riche que le texte brut reste un collage normal
+  await page.fill('#studio-text', 'début ');
+  await paste('<p>simple texte</p>', 'simple texte');
+  check((await page.inputValue('#studio-text')) === 'début ', 'collage sans structure : laissé au navigateur (non intercepté)');
+
   // caractères non dessinés signalés (grec : pas encore pris en charge)
   await page.fill('#studio-text', 'Alpha α et bêta β');
   await page.waitForFunction(() => document.body.innerText.includes('pas encore dessinés'), null, { timeout: 30_000 });
@@ -168,6 +191,7 @@ try {
   await page.waitForSelector('#studio-text');
   await page.waitForFunction(() => document.getElementById('studio-text')?.value === 'Brouillon à retrouver', null, { timeout: 10_000 }).catch(() => null);
   check((await page.inputValue('#studio-text')) === 'Brouillon à retrouver', 'le brouillon est retrouvé après rechargement');
+  check((await page.locator('[data-testid="tab-look"]').count()) === 1 && (await page.locator('[data-testid="welcome"]').count()) === 0, 'les préférences d’affichage (mode avancé, accueil fermé) sont retrouvées après rechargement');
 
   // ---- export : visiteur invité à créer un compte
   await page.click('[data-testid="tab-export"]');

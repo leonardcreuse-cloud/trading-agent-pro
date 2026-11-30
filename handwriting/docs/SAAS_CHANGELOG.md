@@ -200,3 +200,26 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   partageait `.next` avec le build de production → dossier dédié `.next-e2e`).
 - Infrastructure : `CRON_SECRET` créé (production, sensible). **Non vérifié ici** : l'écriture/lecture réelle dans Vercel Blob (réseau fermé dans l'environnement de
   développement) — c'est le premier point à contrôler sur le site en ligne.
+
+
+## 2026-11-30 · V1 — L'Atelier (nouvelle interface du convertisseur)
+
+- **Demande** : « l'interface est ultra basique » ; cible principale étudiants + format entreprise ; réalisme avancé partout ; tout ce qui est proposé, testé puis déployé.
+- **Interface en 3 zones** (`src/components/studio/`) : éditeur à gauche, scène d'aperçu au centre (page à l'échelle, zoom ajusté/100 %/200 %, pagination, bande de
+  vignettes, « Une autre main »), inspecteur à droite (onglets Écriture · Papier · Stylo · Rendu · Réglages · Export). Bascule **Simple / Avancé** (le mode avancé ajoute
+  Rendu, Réglages fins et l'identifiant de la main). Sur téléphone : une zone à la fois + barre de navigation du bas.
+- **Galeries vivantes** : chaque écriture, papier, stylo et rendu est une carte dont la vignette est dessinée avec **votre texte** (Worker dédié, temporisé, calculé seulement pour
+  l'onglet visible). Ce que l'offre ne permet pas reste visible, grisé, avec l'offre qui le débloque.
+- **Éditeur** : annotations par outils (surligneur 5 couleurs, souligné simple/double/ondulé, barré, entouré, encadré) qui conservent l'historique « annuler » du navigateur,
+  9 **modèles** bilingues (cours, fiche de révision, copie d'examen, lettre de motivation, remerciement, compte rendu, colis, vœux…) annulables, **import** .txt/.md/.docx
+  (traité dans le navigateur ; refus clairs), glisser-déposer, brouillon conservé localement (protégé si le stockage est bloqué).
+- **Export** : onglet toujours monté (changer d'onglet ne perd ni la progression ni le lien), qualité ≤ DPI de l'offre, historique avec téléchargement et suppression.
+  L'aperçu de l'utilisateur et l'export partagent la même « main » (`seed` accepté par le serveur, validé strictement).
+- **Défauts trouvés par le test navigateur et corrigés** : débordement horizontal de l'en-tête sur téléphone (la page s'élargissait et décalait la barre du bas) ;
+  zoom 200 % calculé avec la résolution de la demande en cours au lieu de celle du bitmap affiché ; noms de couleurs affichés en anglais brut ; `.next-e2e` parcouru par le lint.
+- **Vérifié** : e2e visiteur (45 contrôles : droits de l'offre gratuite, styles/papiers/stylos/encres verrouillés, annotations, modèles + annulation, import, pagination,
+  zoom, brouillon, téléphone, EN/FR, aucune erreur console) ; e2e comptes (génération d'un vrai PDF, quota, historique, onglets) ; 53 tests unitaires ; 162 tests SQL ; smoke serveur.
+- **Veille** : `docs/COMPETITORS.md` réécrit à partir des captures de handtextai.com (formules, tableaux, images, collage ChatGPT, offre Business). Ordre revu : formules,
+  tableaux, collage intelligent avant les imperfections.
+- **Non fait / suite** : formats (A5, Letter), marges, alignement, en-tête d'examen (V1b) ; collage intelligent + parcours en 3 étapes (V1c) ; formules et tableaux (V2a/V2b).
+

@@ -63,7 +63,7 @@ describe('droits : ce que chaque offre permet', () => {
   });
 
   it('les valeurs par défaut de l\u2019interface sont accordées au visiteur (sinon l\u2019aperçu serait bloqué dès l\u2019arrivée)', () => {
-    // mêmes défauts que src/components/Converter.tsx
+    // mêmes défauts que src/components/studio/model.ts (SETTING_DEFAULTS)
     expect(codes('free', base({ style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', dpi: 100, settings: { size: 1, slantOffset: 0, pressure: 1 } }))).toEqual([]);
   });
 

@@ -36,6 +36,8 @@ export const requestSchema = z.strictObject({
   dpi: z.union([z.literal(100), z.literal(150), z.literal(200), z.literal(300)]),
   /** Active la syntaxe d'annotations (==surligné==, ++souligné++, …). */
   marks: z.boolean(),
+  /** Graine de la « main » : même graine ⇒ même écriture. L'aperçu l'envoie pour que l'export soit EXACTEMENT ce qui a été validé à l'écran. */
+  seed: z.string().regex(/^[a-z0-9]{4,16}$/).optional(),
   markdown: z.boolean(),
   settings: z.strictObject({
     size: range('size').optional(), slantOffset: range('slantOffset').optional(), wordSpacing: range('wordSpacing').optional(),

@@ -48,7 +48,7 @@ export async function createConversion(userId: string, input: unknown): Promise<
   }
   const r = checked.request;
   const params: StoredParams = { style: r.style, paper: r.paper, pen: r.pen, ink: r.ink, mode: r.mode, dpi: r.dpi, marks: r.marks, markdown: r.markdown, settings: r.settings, watermark: plan.features.watermark };
-  const seed = randomBytes(8).toString('hex');
+  const seed = r.seed ?? randomBytes(8).toString('hex');
   let doc: LayoutDoc;
   try { doc = engine.layout.buildDocument(r.text, layoutConfig(engine, params, seed)); } catch { return { ok: false, status: 422, code: 'layout_failed' }; }
   if (!doc.integrity.ok) return { ok: false, status: 500, code: 'integrity' };          // jamais de page qui ne contient pas tout le texte

@@ -224,5 +224,182 @@
       "dangerPassword": "Confirmez avec votre mot de passe",
       "dangerButton": "Supprimer mon compte définitivement"
     }
+  },
+  "Studio": {
+    "stage": {
+      "title": "Aperçu",
+      "toolbar": "Commandes de la page",
+      "loading": "Chargement du moteur d'écriture…",
+      "prev": "Page précédente",
+      "next": "Page suivante",
+      "pageOf": "Page {page} sur {pages}",
+      "zoom": "Zoom",
+      "fit": "Ajuster à la largeur",
+      "variation": "Une autre main",
+      "variationHint": "Redessine le même texte avec une main légèrement différente : deux essais ne sont jamais identiques",
+      "seed": "Main n°",
+      "seedHint": "Identifiant de cet essai (l'export garde celui que vous voyez)",
+      "pagesRail": "Pages",
+      "goTo": "Aller à la page {n}",
+      "page": "Aperçu de la page manuscrite",
+      "error": "L'aperçu n'a pas pu être calculé : {message}",
+      "verified": "Texte vérifié : les {n} mots sont tous sur la page, inchangés.",
+      "notVerified": "Attention : la page ne contient pas tous les mots de votre texte.",
+      "unsupported": "Caractères pas encore dessinés : {chars}. Ils apparaissent dans une police simple : rien n'est perdu en silence.",
+      "watermarkNote": "Offre gratuite : un petit filigrane est ajouté sur la page. Les offres payantes le retirent.",
+      "markLocked": "Non disponible avec votre offre : {marks} (à partir de l'offre {plan}). Les marqueurs restent du texte simple tant que vous n'avez pas changé d'offre."
+    },
+    "editor": {
+      "title": "Votre texte",
+      "templates": "Modèles",
+      "templatesHint": "Partez d'un exemple. Il remplace votre texte, et vous pouvez annuler.",
+      "audience": {
+        "students": "Études",
+        "business": "Entreprise",
+        "both": "Tout public"
+      },
+      "import": "Importer",
+      "imported": "{name} importé.",
+      "importTruncated": "{name} importé, mais il dépassait la limite et a été coupé.",
+      "importErrors": {
+        "unsupported": "Ce type de fichier n'est pas pris en charge. Utilisez .txt, .md ou .docx.",
+        "file_too_large": "Ce fichier est trop volumineux.",
+        "not_a_docx": "Ce n'est pas un document Word valide.",
+        "corrupt_zip": "Ce document Word semble abîmé.",
+        "not_a_zip": "Ce n'est pas un document Word valide.",
+        "docx_too_large": "Ce document Word est trop volumineux.",
+        "unsupported_compression": "Ce document Word utilise un format non pris en charge. Enregistrez-le de nouveau en .docx.",
+        "empty": "Ce fichier ne contient aucun texte.",
+        "read": "Le fichier n'a pas pu être lu."
+      },
+      "annotate": "Annoter",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "ann": {
+        "hl": "Surligneur",
+        "ul": "Souligné",
+        "st": "Barré",
+        "ci": "Entouré",
+        "bx": "Encadré"
+      },
+      "colorHint": "Couleur du surligneur",
+      "ulSingle": "Trait simple",
+      "ulDouble": "Trait double",
+      "ulWavy": "Trait ondulé",
+      "lockedBy": "Offre {plan}",
+      "placeholder": "Tapez ou collez votre texte ici…",
+      "drop": "Déposez votre fichier ici",
+      "counts": "{words, plural, one {# mot} other {# mots}} · {chars, plural, one {# caractère} other {# caractères}}",
+      "pagesEst": "{pages, plural, one {# page} other {# pages}}",
+      "draftSaved": "Brouillon conservé sur cet appareil",
+      "draftOff": "Brouillon non enregistré sur cet appareil",
+      "hint": "Sélectionnez du texte, puis cliquez sur un outil. Le texte entre les marqueurs reste exactement tel que vous l'avez tapé.",
+      "replaced": "Texte remplacé.",
+      "undoReplace": "Annuler",
+      "colors": {
+        "yellow": "jaune",
+        "pink": "rose",
+        "green": "vert",
+        "blue": "bleu",
+        "orange": "orange"
+      }
+    },
+    "inspector": {
+      "title": "Apparence",
+      "level": "Niveau de détail",
+      "simple": "Simple",
+      "advanced": "Avancé",
+      "tabs": {
+        "style": "Écriture",
+        "paper": "Papier",
+        "pen": "Stylo",
+        "look": "Rendu",
+        "adjust": "Réglages",
+        "export": "Export"
+      },
+      "style": {
+        "title": "Écriture",
+        "hint": "Chaque carte montre le début de votre propre texte."
+      },
+      "paper": {
+        "title": "Papier",
+        "hint": "La feuille sur laquelle votre texte est écrit."
+      },
+      "pen": {
+        "title": "Stylo",
+        "hint": "Chaque stylo a son trait, son encre et sa texture."
+      },
+      "ink": {
+        "title": "Couleur de l'encre"
+      },
+      "look": {
+        "title": "Rendu",
+        "hint": "Un scan bien à plat, ou une photo de la feuille prise avec un téléphone."
+      },
+      "adjust": {
+        "title": "Réglages fins",
+        "hint": "Tout est dessiné à partir de votre texte : les curseurs ne changent jamais un mot.",
+        "reset": "Réinitialiser les réglages",
+        "size": "Taille",
+        "slantOffset": "Inclinaison",
+        "pressure": "Pression de l'encre",
+        "wordSpacing": "Espace entre les mots",
+        "density": "Densité de l'encre",
+        "penWidth": "Épaisseur du trait",
+        "irregularity": "Irrégularité"
+      }
+    },
+    "export": {
+      "title": "Export",
+      "visitor": "Créez un compte gratuit pour exporter votre document en PDF (2 pages par jour, gratuit).",
+      "signup": "Créer un compte gratuit",
+      "login": "Se connecter",
+      "usageDay": "{used, plural, one {# page} other {# pages}} sur {limit} utilisées aujourd'hui",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} sur {limit} utilisées cette période",
+      "quality": "Qualité d'export",
+      "lockedBy": "Offre {plan}",
+      "generate": "Générer le document ({pages, plural, one {# page} other {# pages}})",
+      "working": "Génération…",
+      "progress": "Rendu : {done} pages sur {pages} terminées",
+      "ready": "Votre document est prêt ({pages, plural, one {# page} other {# pages}}).",
+      "pngPage": "Page PNG",
+      "pageN": "Page {n}",
+      "errors": {
+        "generic": "Le document n'a pas pu être généré. Rien n'a été débité.",
+        "failed": "Le document n'a pas pu être généré. Rien n'a été débité.",
+        "quota_exceeded": "Vous avez utilisé toutes les pages de votre offre pour cette période.",
+        "document_too_long": "Ce document est plus long que ce que votre offre permet.",
+        "too_many_active": "Plusieurs documents sont déjà en cours de génération. Attendez la fin de l'un d'eux.",
+        "not_in_plan": "Une des options choisies n'est pas incluse dans votre offre.",
+        "rate_limited": "Trop de requêtes. Réessayez dans quelques minutes.",
+        "unauthenticated": "Veuillez vous reconnecter.",
+        "text_missing": "Le document n'a pas pu être généré. Rien n'a été débité.",
+        "pagination_changed": "Le document n'a pas pu être généré. Rien n'a été débité.",
+        "render_timeout": "La génération a pris trop de temps. Rien n'a été débité."
+      },
+      "history": "Documents récents",
+      "historyHint": "Conservés {days, plural, one {# jour} other {# jours}} avec votre offre, puis supprimés.",
+      "historyEmpty": "Rien pour l'instant. Vos documents générés apparaissent ici.",
+      "loading": "Chargement…",
+      "untitled": "Sans titre",
+      "pagesN": "{n, plural, one {# page} other {# pages}}",
+      "downloadPdf": "Télécharger le PDF",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer ce document ? Cette action est définitive.",
+      "status": {
+        "queued": "En attente",
+        "rendering": "En cours",
+        "done": "Prêt",
+        "failed": "Échec",
+        "canceled": "Annulé",
+        "expired": "Expiré"
+      }
+    },
+    "nav": {
+      "label": "Sections",
+      "edit": "Texte",
+      "preview": "Aperçu",
+      "options": "Options"
+    }
   }
 }

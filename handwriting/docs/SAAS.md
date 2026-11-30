@@ -191,7 +191,7 @@ en production sans jeton Blob : erreur franche, jamais de repli silencieux.
 | J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡ ő ā ș…) | ✔ 4 tests ; libellés imprimés de la feuille d'examen : restent en français (à localiser avec l'interface, J4) |
 | J4 (1/3) | convertisseur : droits côté serveur, aperçu dans le navigateur (Worker), page `/convert` EN/FR, test e2e Chromium | ✔ en ligne |
 | J4 (2/3) | rendu serveur avec quotas, file de rendu, exports PDF/PNG/ZIP, rétention (cron), historique en API | ✔ 23 tests d'intégration (vrai Postgres + vrai moteur), e2e navigateur ; **stockage Blob jamais exercé en conditions réelles** |
-| J4 (3/3) | import de fichiers (TXT/MD/DOCX/PDF-texte), préréglages | à faire |
+| J4 (3/3) | import de fichiers (TXT/MD/DOCX), modèles, Atelier (interface 3 zones, galeries vivantes, Simple/Avancé, téléphone) | ✔ e2e navigateur (45 + 25 contrôles) ; import PDF : non retenu (texte extrait peu fiable) |
 | J5 (1/2) | comptes : inscription + confirmation d'e-mail obligatoire, connexion, mot de passe oublié, page de compte, préférences, suppression RGPD, limitation de débit | ✔ 14 tests d'intégration, e2e navigateur 18 contrôles ; **inscriptions fermées en ligne tant que l'envoi d'e-mails (Resend) n'est pas configuré** |
 | J5 (2/2) | historique des conversions, profil avancé, journal d'audit | à faire (dépend de J4 2/3) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |

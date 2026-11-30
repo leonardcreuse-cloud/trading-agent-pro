@@ -46,6 +46,18 @@ describe('création : droits, pagination, quota', () => {
     expect((await db.pool.query(`select count(*)::int as n from public.conversion_texts where conversion_id = $1`, [r.id])).rows[0].n).toBe(0);   // texte supprimé à la fin
   }, 120_000);
 
+  it('la graine de l\u2019aperçu est conservée (l\u2019export est exactement ce qui a été validé à l\u2019écran) ; sinon une graine aléatoire est tirée', async () => {
+    const u = await db.newUser('seed@x.test');
+    const a = await svc.createConversion(u, req({ seed: 'abc123xyz' } as Partial<ConvertRequest>));
+    if (!a.ok) throw new Error('création');
+    expect((await db.pool.query(`select seed from public.conversions where id = $1`, [a.id])).rows[0].seed).toBe('abc123xyz');
+    const b = await svc.createConversion(u, req());
+    if (!b.ok) throw new Error('création');
+    expect((await db.pool.query(`select seed from public.conversions where id = $1`, [b.id])).rows[0].seed).toMatch(/^[0-9a-f]{16}$/);
+    expect(await svc.createConversion(u, { ...req(), seed: '../../x' })).toMatchObject({ ok: false, status: 400 });
+    await drain();
+  }, 120_000);
+
   it('une option hors offre est refusée AVANT toute consommation de quota', async () => {
     const before = await used(FREE);
     const r = await svc.createConversion(FREE, req({ pen: 'fountain', mode: 'photo', style: 'elegante' }));

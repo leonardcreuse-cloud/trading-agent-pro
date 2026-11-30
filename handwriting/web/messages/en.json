@@ -224,5 +224,182 @@
       "dangerPassword": "Confirm with your password",
       "dangerButton": "Delete my account permanently"
     }
+  },
+  "Studio": {
+    "stage": {
+      "title": "Preview",
+      "toolbar": "Page controls",
+      "loading": "Loading the writing engine…",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}",
+      "zoom": "Zoom",
+      "fit": "Fit to width",
+      "variation": "Another hand",
+      "variationHint": "Redraw the same text with a slightly different hand: no two takes are identical",
+      "seed": "Hand #",
+      "seedHint": "Identifier of this take (the export keeps the one you see)",
+      "pagesRail": "Pages",
+      "goTo": "Go to page {n}",
+      "page": "Handwritten page preview",
+      "error": "The preview could not be computed: {message}",
+      "verified": "Text checked: all {n} words are on the page, unchanged.",
+      "notVerified": "Warning: the page does not contain every word of your text.",
+      "unsupported": "Characters not drawn yet: {chars}. They appear in a plain font so nothing is silently lost.",
+      "watermarkNote": "Free plan: a small watermark is added to the page. Paid plans remove it.",
+      "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade."
+    },
+    "editor": {
+      "title": "Your text",
+      "templates": "Templates",
+      "templatesHint": "Start from an example. It replaces your text, and you can undo.",
+      "audience": {
+        "students": "Study",
+        "business": "Business",
+        "both": "Everyone"
+      },
+      "import": "Import",
+      "imported": "{name} imported.",
+      "importTruncated": "{name} imported, but it was longer than the limit and was cut.",
+      "importErrors": {
+        "unsupported": "This file type is not supported. Use .txt, .md or .docx.",
+        "file_too_large": "This file is too large.",
+        "not_a_docx": "This is not a valid Word document.",
+        "corrupt_zip": "This Word document seems damaged.",
+        "not_a_zip": "This is not a valid Word document.",
+        "docx_too_large": "This Word document is too large.",
+        "unsupported_compression": "This Word document uses an unsupported format. Save it again as .docx.",
+        "empty": "This file contains no text.",
+        "read": "The file could not be read."
+      },
+      "annotate": "Mark up",
+      "undo": "Undo",
+      "redo": "Redo",
+      "ann": {
+        "hl": "Highlighter",
+        "ul": "Underline",
+        "st": "Strike-through",
+        "ci": "Circle",
+        "bx": "Box"
+      },
+      "colorHint": "Highlighter colour",
+      "ulSingle": "Single underline",
+      "ulDouble": "Double underline",
+      "ulWavy": "Wavy underline",
+      "lockedBy": "{plan} plan",
+      "placeholder": "Type or paste your text here…",
+      "drop": "Drop your file here",
+      "counts": "{words, plural, one {# word} other {# words}} · {chars, plural, one {# character} other {# characters}}",
+      "pagesEst": "{pages, plural, one {# page} other {# pages}}",
+      "draftSaved": "Draft kept on this device",
+      "draftOff": "Draft not saved on this device",
+      "hint": "Select text, then click a tool. Plain text between markers stays exactly as you typed it.",
+      "replaced": "Text replaced.",
+      "undoReplace": "Undo",
+      "colors": {
+        "yellow": "yellow",
+        "pink": "pink",
+        "green": "green",
+        "blue": "blue",
+        "orange": "orange"
+      }
+    },
+    "inspector": {
+      "title": "Look",
+      "level": "Level of detail",
+      "simple": "Simple",
+      "advanced": "Advanced",
+      "tabs": {
+        "style": "Writing",
+        "paper": "Paper",
+        "pen": "Pen",
+        "look": "Rendering",
+        "adjust": "Adjust",
+        "export": "Export"
+      },
+      "style": {
+        "title": "Handwriting",
+        "hint": "Each card shows the beginning of your own text."
+      },
+      "paper": {
+        "title": "Paper",
+        "hint": "The sheet your text is written on."
+      },
+      "pen": {
+        "title": "Pen",
+        "hint": "Each pen has its own line, ink flow and texture."
+      },
+      "ink": {
+        "title": "Ink colour"
+      },
+      "look": {
+        "title": "Rendering",
+        "hint": "A flat scan, or a photo of the sheet taken with a phone."
+      },
+      "adjust": {
+        "title": "Fine adjustments",
+        "hint": "Everything is drawn from your text: sliders never change a word.",
+        "reset": "Reset adjustments",
+        "size": "Size",
+        "slantOffset": "Slant",
+        "pressure": "Ink pressure",
+        "wordSpacing": "Word spacing",
+        "density": "Ink density",
+        "penWidth": "Pen width",
+        "irregularity": "Irregularity"
+      }
+    },
+    "export": {
+      "title": "Export",
+      "visitor": "Create a free account to export your document as PDF (2 pages a day, free).",
+      "signup": "Create a free account",
+      "login": "Log in",
+      "usageDay": "{used, plural, one {# page} other {# pages}} of {limit} used today",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
+      "quality": "Export quality",
+      "lockedBy": "{plan} plan",
+      "generate": "Generate the document ({pages, plural, one {# page} other {# pages}})",
+      "working": "Generating…",
+      "progress": "Rendering: {done} of {pages} pages done",
+      "ready": "Your document is ready ({pages, plural, one {# page} other {# pages}}).",
+      "pngPage": "PNG page",
+      "pageN": "Page {n}",
+      "errors": {
+        "generic": "The document could not be generated. Nothing was charged.",
+        "failed": "The document could not be generated. Nothing was charged.",
+        "quota_exceeded": "You have used all the pages of your plan for this period.",
+        "document_too_long": "This document is longer than your plan allows.",
+        "too_many_active": "Several documents are already being generated. Wait for one to finish.",
+        "not_in_plan": "One of the selected options is not included in your plan.",
+        "rate_limited": "Too many requests. Try again in a few minutes.",
+        "unauthenticated": "Please log in again.",
+        "text_missing": "The document could not be generated. Nothing was charged.",
+        "pagination_changed": "The document could not be generated. Nothing was charged.",
+        "render_timeout": "The document took too long to generate. Nothing was charged."
+      },
+      "history": "Recent documents",
+      "historyHint": "Kept for {days, plural, one {# day} other {# days}} on your plan, then deleted.",
+      "historyEmpty": "Nothing yet. Your generated documents appear here.",
+      "loading": "Loading…",
+      "untitled": "Untitled",
+      "pagesN": "{n, plural, one {# page} other {# pages}}",
+      "downloadPdf": "Download the PDF",
+      "delete": "Delete",
+      "confirmDelete": "Delete this document? This cannot be undone.",
+      "status": {
+        "queued": "Waiting",
+        "rendering": "In progress",
+        "done": "Ready",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "expired": "Expired"
+      }
+    },
+    "nav": {
+      "label": "Sections",
+      "edit": "Text",
+      "preview": "Preview",
+      "options": "Options"
+    }
   }
 }

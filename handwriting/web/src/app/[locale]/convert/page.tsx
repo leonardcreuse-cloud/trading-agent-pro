@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
-import { Converter, type Account } from '@/components/Converter';
+import { Studio, type Account } from '@/components/studio/Studio';
 import { getSessionUser } from '@/lib/auth';
 import { withUser } from '@/lib/db';
 
@@ -32,5 +32,5 @@ export default async function ConvertPage({ params }: PageProps<'/[locale]/conve
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  return <Converter account={await loadAccount()} />;
+  return <Studio account={await loadAccount()} />;
 }

@@ -121,14 +121,17 @@ try {
   await page.waitForURL(/\/fr\/account/);
   check(true, 'le nouveau mot de passe fonctionne');
 
-  // génération et téléchargement d'un vrai document, quotas
+  // génération et téléchargement d'un vrai document, quotas (Atelier : l'export est dans l'onglet « Export » de l'inspecteur)
   await page.goto(`${BASE}/fr/convert`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('[data-testid="export-panel"]');
   await page.waitForSelector('[data-testid="verified"]');
-  check((await page.textContent('[data-testid="export-panel"]')).includes('0 page sur 2'), 'convertisseur : offre et quota du compte affichés');
-  const genBtn = page.getByRole('button', { name: /Générer le document/ });
-  await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Générer le document')); return b && !b.disabled; });
-  await genBtn.click();
+  await page.click('[data-testid="tab-export"]');
+  await page.waitForSelector('[data-testid="export-panel"]');
+  check((await page.textContent('[data-testid="export-panel"]')).includes('0 page sur 2'), 'Atelier : offre et quota du compte affichés');
+  const generate = async (timeout = 60_000) => {
+    await page.waitForFunction(() => { const b = document.querySelector('[data-testid="generate"]'); return b && !b.disabled; }, null, { timeout });
+    await page.click('[data-testid="generate"]');
+  };
+  await generate();
   await page.waitForSelector('[data-testid="downloads"]', { timeout: 180_000 });
   const pdfHref = await page.getAttribute('[data-testid="downloads"] a:has-text("PDF")', 'href');
   const pdf = await page.request.get(BASE + pdfHref);
@@ -137,11 +140,16 @@ try {
   check((await page.locator('[data-testid="downloads"] a').count()) === 1, 'offre Free : PDF seulement (ni PNG, ni ZIP)');
   await page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('1 page sur 2'), null, { timeout: 30_000 });
   check(true, 'le quota du jour est décompté (1 sur 2) après la génération');
+  await page.waitForSelector('[data-testid="history"] li', { timeout: 30_000 });
+  check((await page.locator('[data-testid="history"] li').count()) >= 1, 'l’historique liste le document généré');
+  // changer d'onglet pendant/après une génération ne détruit pas le résultat
+  await page.click('[data-testid="tab-style"]');
+  await page.click('[data-testid="tab-export"]');
+  check((await page.locator('[data-testid="downloads"]').count()) === 1, 'le lien de téléchargement survit à un changement d’onglet');
   await page.screenshot({ path: path.join(OUT, 'e2e-export.png') });
   // 2e page puis dépassement du quota
   for (let i = 0; i < 2; i++) {
-    await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Générer le document')); return b && !b.disabled; }, null, { timeout: 60_000 });
-    await genBtn.click();
+    await generate();
     await Promise.race([page.waitForSelector('[data-testid="alert"]:has-text("toutes les pages")', { timeout: 180_000 }), i === 0 ? page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('2 pages sur 2'), null, { timeout: 180_000 }) : new Promise(() => {})]);
   }
   check((await db.query(`select coalesce(sum(used), 0)::int as n from public.usage_tracking`)).rows[0].n === 2, 'quota : 2 pages consommées, la 3e demande est refusée sans rien facturer');

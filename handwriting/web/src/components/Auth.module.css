@@ -18,7 +18,8 @@
 .links { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); }
 .row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; }
 .header { border-bottom: 1px solid var(--line); background: var(--surface); }
-.nav { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.75rem; font-size: 0.9375rem; }
+.nav { display: flex; align-items: center; gap: 1.25rem; height: var(--header-h); font-size: 0.9375rem; }
 .brand { font-family: var(--font-serif); font-weight: 600; font-size: 1.125rem; text-decoration: none; color: var(--text); margin-right: auto; }
-.nav a { text-decoration: none; }
+.nav a { text-decoration: none; white-space: nowrap; }
+@media (max-width: 520px) { .nav { gap: 0.7rem; font-size: 0.8125rem; } .brand { font-size: 1rem; } }
 .nav a:hover { text-decoration: underline; }

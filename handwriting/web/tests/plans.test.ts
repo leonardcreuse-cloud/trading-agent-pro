@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANNOTATION_KINDS, INK_IDS, PAPER_IDS, PEN_IDS, PLAN_IDS, PLAN_LIST, PLANS, getPlan, plansForSync, type PlanConfig } from '@/config/plans';
+import { ANNOTATION_KINDS, ANNUAL_MONTHS_CHARGED, PAGE_PACKS, annualPriceCents, INK_IDS, PAPER_IDS, PEN_IDS, PLAN_IDS, PLAN_LIST, PLANS, getPlan, plansForSync, type PlanConfig } from '@/config/plans';
 import { loadEngine } from '@/lib/engine';
 
 const pages = (p: PlanConfig) => ('pagesPerDay' in p.quota ? p.quota.pagesPerDay : p.quota.pagesPerMonth);
@@ -45,6 +45,30 @@ describe('offres : conformité au cahier des charges', () => {
       const ls = lo.features.styleLimit ?? Infinity, hs = hi.features.styleLimit ?? Infinity;
       expect(hs, where).toBeGreaterThanOrEqual(ls);
     }
+  });
+
+  it('filigrane : FREE seule ; usage commercial dès PRO ; aperçu « Mon écriture » partout', () => {
+    expect(PLAN_LIST.map((p) => p.features.watermark)).toEqual([true, false, false, false]);
+    expect(PLAN_LIST.map((p) => p.features.commercialUse)).toEqual([false, false, true, true]);
+    for (const p of PLAN_LIST) expect(p.features.customHandwritingPreview, p.id).toBe(true);
+    // une offre supérieure n'a jamais un filigrane que l'inférieure n'a pas, ni moins de droits commerciaux
+    for (let i = 1; i < PLAN_LIST.length; i++) {
+      expect(Number(PLAN_LIST[i]!.features.watermark)).toBeLessThanOrEqual(Number(PLAN_LIST[i - 1]!.features.watermark));
+      expect(Number(PLAN_LIST[i]!.features.commercialUse)).toBeGreaterThanOrEqual(Number(PLAN_LIST[i - 1]!.features.commercialUse));
+    }
+  });
+
+  it('annuel : 2 mois offerts (−17 %), rien pour FREE ; pack de 50 pages à 2,99 €', () => {
+    expect(ANNUAL_MONTHS_CHARGED).toBe(10);
+    expect(PLAN_IDS.map((id) => annualPriceCents(id))).toEqual([null, 4990, 9990, 19990]);
+    for (const id of ['starter', 'pro', 'premium'] as const) {
+      const yearly = annualPriceCents(id)!;
+      expect(yearly).toBeLessThan(PLANS[id].priceCents * 12);
+      expect(1 - yearly / (PLANS[id].priceCents * 12)).toBeCloseTo(1 / 6, 2);
+    }
+    expect(PAGE_PACKS).toEqual([{ id: 'pack50', pages: 50, priceCents: 299, validMonths: 12 }]);
+    // un pack ne doit jamais coûter moins cher par page que l'abonnement le moins cher (sinon on s'abonne pour rien… ou on ne s'abonne plus)
+    expect(PAGE_PACKS[0].priceCents / PAGE_PACKS[0].pages).toBeGreaterThan(PLANS.starter.priceCents / 100);
   });
 
   it('seule l’offre gratuite a un quota journalier ; les payantes sont mensuelles (période de facturation)', () => {

@@ -1,8 +1,9 @@
 # Plan tarifaire proposé — Manuscrit
 
-> **Statut : PROPOSITION, en attente de votre validation.** Aucun prix n'est modifié dans `web/src/config/plans.ts` tant que vous
-> n'avez pas tranché (les prix du cahier des charges y sont toujours : 0 / 4,99 / 9,99 / 19,99 €). Les chiffres ci-dessous sont
-> **calculés** à partir d'hypothèses explicites ; les hypothèses marquées « à mesurer » ou « à vérifier » doivent l'être avant lancement.
+> **Statut : VALIDÉ (P1 à P6 : « oui », 2026-11-30) et appliqué dans `web/src/config/plans.ts`** : filigrane sur FREE, usage commercial
+> dès PRO, aperçu « Mon écriture » pour tous, annuel (−17 %), pack +50 pages à 2,99 €. Les prix mensuels restent 0 / 4,99 / 9,99 / 19,99 €.
+> **Phase 2 (non construite) : offre BUSINESS, publipostage, API.** Les chiffres ci-dessous sont **calculés** à partir d'hypothèses
+> explicites ; celles marquées « à mesurer » ou « à vérifier » doivent l'être avant lancement.
 
 ## 1. Ce que la proposition change par rapport au cahier des charges
 

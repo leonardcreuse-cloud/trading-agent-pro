@@ -105,3 +105,16 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - Droits par offre : `pens` et `annotations` ajoutés à `plans.ts` (prix inchangés, en attente de validation du plan tarifaire).
 - Reste hors périmètre : libellés imprimés de la feuille d'examen (français) ; grec/cyrillique.
 
+## 2026-11-30 · Plan tarifaire validé (P1–P6) et appliqué
+
+- Décisions de l'utilisateur : filigrane sur FREE, prix inchangés, annuel + packs de pages, BUSINESS en phase 2, aperçu « Mon écriture »
+  gratuit, ordre de construction des fonctions premium (voir `PRICING.md`).
+- **Filigrane réel** (`render.js` option `watermark`) : une ligne discrète en pied de page, tracée avec le moteur (aucune police système
+  requise sur le serveur), posée sur la page AVANT la prise de vue scan/photo — première version posée après, elle sortait de la feuille en
+  mode photo (vu à l'œil, corrigé). Test pixel : aucun pixel du corps de page ne change, le pied de page oui ; golden `wm150`.
+- `plans.ts` : `watermark`, `commercialUse`, `customHandwritingPreview` par offre ; `annualPriceCents()` (10 mois facturés sur 12) ;
+  `PAGE_PACKS` (50 pages, 2,99 €, valables 12 mois, consommés après le quota). Tests : droits monotones, annuel = −1/6, un pack n'est
+  jamais moins cher par page que l'abonnement le moins cher.
+- Vérifié : moteur 74/74, web 31/31, SQL 107/107, `tsc` + ESLint propres, golden existants inchangés.
+- Reste pour les packs : solde de pages + paiement unique Stripe (jalon J6) ; l'annuel : deux prix Stripe de plus (J6).
+

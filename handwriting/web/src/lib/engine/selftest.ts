@@ -34,13 +34,14 @@ export const MARKS_TEXT = `Les ==causes== de la Révolution
 En conclusion, ==blue:l’Angleterre== prend de l’avance, {{la France}} la suit et ==orange:l’Allemagne== rattrape son retard : [[à retenir]].`;
 
 export const SELFTEST_CASES = {
-  scan150: { mode: 'scan', marks: false, pen: 'ballpoint', ink: 'bleu' },
-  photo150: { mode: 'photo', marks: false, pen: 'ballpoint', ink: 'bleu' },
-  marks150: { mode: 'scan', marks: true, pen: 'ballpoint', ink: 'bleu' },
-  gel150: { mode: 'scan', marks: false, pen: 'gel', ink: 'bleu' },
-  felt150: { mode: 'scan', marks: false, pen: 'felt', ink: 'noir' },
-  fountain150: { mode: 'scan', marks: false, pen: 'fountain', ink: 'bleu' },
-  pencil150: { mode: 'scan', marks: false, pen: 'pencil', ink: 'noir' },
+  scan150: { mode: 'scan', marks: false, pen: 'ballpoint', ink: 'bleu', watermark: false },
+  photo150: { mode: 'photo', marks: false, pen: 'ballpoint', ink: 'bleu', watermark: false },
+  marks150: { mode: 'scan', marks: true, pen: 'ballpoint', ink: 'bleu', watermark: false },
+  gel150: { mode: 'scan', marks: false, pen: 'gel', ink: 'bleu', watermark: false },
+  felt150: { mode: 'scan', marks: false, pen: 'felt', ink: 'noir', watermark: false },
+  fountain150: { mode: 'scan', marks: false, pen: 'fountain', ink: 'bleu', watermark: false },
+  pencil150: { mode: 'scan', marks: false, pen: 'pencil', ink: 'noir', watermark: false },
+  wm150: { mode: 'scan', marks: false, pen: 'ballpoint', ink: 'bleu', watermark: true },
 } as const;
 
 export type SelftestCase = keyof typeof SELFTEST_CASES;
@@ -50,6 +51,7 @@ export function selftestRenderOptions(c: SelftestCase): RenderOptions {
     pxPerMm: 150 / 25.4,
     inkColor: SELFTEST_CASES[c].ink,
     pen: SELFTEST_CASES[c].pen,
+    watermark: SELFTEST_CASES[c].watermark,
     seed: 'golden-1',
     age: 0,
     mode: SELFTEST_CASES[c].mode,

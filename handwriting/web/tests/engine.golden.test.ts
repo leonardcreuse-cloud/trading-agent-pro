@@ -92,6 +92,19 @@ describe('moteur : rendus de référence (golden)', () => {
     }
   });
 
+  it('filigrane : seulement dans la marge basse, le reste de la page est inchangé', async () => {
+    const [a, b] = await Promise.all([renderCaseCanvas('scan150'), renderCaseCanvas('wm150')]);
+    const da = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, db = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+    const cut = Math.floor(a.height * 0.93);            // le filigrane vit dans les 7 % du bas
+    let top = 0, bottom = 0;
+    for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+      const i = (y * a.width + x) * 4;
+      if (Math.abs((da[i] ?? 0) - (db[i] ?? 0)) + Math.abs((da[i + 1] ?? 0) - (db[i + 1] ?? 0)) > 6) { if (y < cut) top++; else bottom++; }
+    }
+    expect(top, 'aucun pixel modifié dans le corps de la page').toBeLessThan(40);
+    expect(bottom, 'le filigrane est visible').toBeGreaterThan(800);
+  });
+
   it('stylos : chaque type laisse sa signature sur la page (gel plus dense, crayon plus clair, plume ≠ bille)', async () => {
     const lum = async (c: SelftestCase) => {
       const cv = await renderCaseCanvas(c);

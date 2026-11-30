@@ -64,6 +64,8 @@ export interface RenderOptions {
   inkColor: InkColor;
   /** Type de stylo (défaut : stylo à bille, comportement d'origine inchangé). */
   pen?: PenId;
+  /** Filigrane en pied de page : `true` = texte par défaut, ou texte libre (60 caractères max). */
+  watermark?: boolean | string;
   seed: string;
   age: number;
   mode: 'scan' | 'photo';

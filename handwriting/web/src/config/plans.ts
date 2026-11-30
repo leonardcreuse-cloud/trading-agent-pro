@@ -39,6 +39,12 @@ export interface PlanFeatures {
   formats: readonly ExportFormat[];
   maxDpi: Dpi;
   settings: SettingsLevel;
+  /** Filigrane discret en pied de page (offre gratuite) : levier de conversion n°1, retiré dès STARTER. */
+  watermark: boolean;
+  /** Usage commercial des rendus autorisé (vente, clients, supports publiés). */
+  commercialUse: boolean;
+  /** Aperçu filigrané de « Mon écriture » (calculé dans le navigateur, sans coût serveur) ; l'enregistrement et l'export exigent un profil (maxCustomHandwritings). */
+  customHandwritingPreview: boolean;
   /** Stylos disponibles. */
   pens: readonly PenId[];
   /** Annotations autorisées (le serveur refuse, avant tout rendu et sans consommer de quota, un texte qui en emploie d'autres). */
@@ -69,7 +75,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 2, historyDays: 7, priority: 0, maxCustomHandwritings: 0,
     features: {
       styleLimit: 3, papers: ['blank', 'ruled', 'grid'], inks: ['noir', 'bleu'], modes: ['scan'], formats: ['pdf'],
-      maxDpi: 150, settings: 'basic', pens: ['ballpoint'], annotations: ['hl'], highlighterColors: 1,
+      maxDpi: 150, settings: 'basic', watermark: true, commercialUse: false, customHandwritingPreview: true, pens: ['ballpoint'], annotations: ['hl'], highlighterColors: 1,
     },
   },
   starter: {
@@ -78,7 +84,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 20, historyDays: 30, priority: 0, maxCustomHandwritings: 0,
     features: {
       styleLimit: 10, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan'],
-      formats: ['pdf', 'png'], maxDpi: 200, settings: 'extended', pens: ['ballpoint', 'gel', 'felt'], annotations: ['hl', 'ul', 'st'], highlighterColors: 3,
+      formats: ['pdf', 'png'], maxDpi: 200, settings: 'extended', watermark: false, commercialUse: false, customHandwritingPreview: true, pens: ['ballpoint', 'gel', 'felt'], annotations: ['hl', 'ul', 'st'], highlighterColors: 3,
     },
   },
   pro: {
@@ -87,7 +93,7 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 60, historyDays: 365, priority: 0, maxCustomHandwritings: 1,
     features: {
       styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
-      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', pens: ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'], annotations: ['hl', 'ul', 'st', 'ci', 'bx'], highlighterColors: 5,
+      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', watermark: false, commercialUse: true, customHandwritingPreview: true, pens: ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'], annotations: ['hl', 'ul', 'st', 'ci', 'bx'], highlighterColors: 5,
     },
   },
   premium: {
@@ -96,10 +102,26 @@ export const PLANS: Readonly<Record<PlanId, PlanConfig>> = {
     maxPagesPerDocument: 120, historyDays: 365, priority: 10, maxCustomHandwritings: 5,
     features: {
       styleLimit: null, papers: ['blank', 'seyes', 'grid', 'ruled', 'exam', 'aged'], inks: ['noir', 'bleu', 'rouge'], modes: ['scan', 'photo'],
-      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', pens: ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'], annotations: ['hl', 'ul', 'st', 'ci', 'bx'], highlighterColors: 5,
+      formats: ['pdf', 'png', 'zip'], maxDpi: 300, settings: 'advanced', watermark: false, commercialUse: true, customHandwritingPreview: true, pens: ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'], annotations: ['hl', 'ul', 'st', 'ci', 'bx'], highlighterColors: 5,
     },
   },
 };
+
+/**
+ * Facturation annuelle : 2 mois offerts (−17 %). Seuls les montants vivent ici ; les identifiants de prix Stripe sont dans
+ * l'environnement. Pas d'annuel pour FREE.
+ */
+export const ANNUAL_MONTHS_CHARGED = 10;
+export function annualPriceCents(id: PlanId): number | null {
+  const p = PLANS[id];
+  return p.priceCents > 0 ? p.priceCents * ANNUAL_MONTHS_CHARGED : null;
+}
+
+/**
+ * Packs de pages ponctuels (paiement unique, hors abonnement) : pour les pics d'usage sans changer d'offre. Réservés aux abonnés
+ * payants ; crédités sur un solde qui expire au bout de `validMonths`, consommé APRÈS le quota de l'offre.
+ */
+export const PAGE_PACKS = [{ id: 'pack50', pages: 50, priceCents: 299, validMonths: 12 }] as const;
 
 export const PLAN_LIST: readonly PlanConfig[] = PLAN_IDS.map((id) => PLANS[id]);
 

@@ -114,9 +114,38 @@
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
   /**
+   * Filigrane de l'offre gratuite : une ligne discrète, en bas de la page, tracée avec le moteur lui-même (aucune police système
+   * requise côté serveur), en gris, multipliée sur la page AVANT scan/photo (il subit donc la même prise de vue que le papier).
+   * Ne touche jamais au contenu : il tient dans la marge basse.
+   */
+  function stampWatermark(cv, o, seed) {
+    const { styles, synth, ink, paper, prng } = HW;
+    const k = o.pxPerMm, W = cv.width, H = cv.height;
+    const S = styles.resolve('script', {});
+    const Wr = synth.createWriter(S, seed + '/wm');
+    const txt = String(o.watermark === true ? 'Fait avec Manuscrit · version gratuite' : o.watermark).slice(0, 60);
+    const words = txt.split(/\s+/).filter(Boolean).map((t, i) => synth.synthWord(Wr, t, i, 0));
+    const sc = 2.1, gap = 0.9;                                       // mm par x-height : petit mais lisible
+    const total = words.reduce((a, w) => a + w.w + gap, -gap), wMm = total * sc;
+    const lay = paper.makeCanvas(W, H), lx = lay.getContext('2d');
+    lx.fillStyle = '#fff'; lx.fillRect(0, 0, W, H);
+    const env = { pxPerMm: k, S, rng: prng.makeRng(seed + '/wmink'), noise: prng.makeNoise1D(seed + '/wmn'), penMm: 0.3, pen: ink.PENS.ballpoint };
+    let x = (W / k - wMm) / 2;
+    const items = words.map((word) => { const it = { word, x, y: H / k - 5.5, ang: 0, sc, penMul: 1 }; x += (word.w + gap) * sc; return it; });
+    ink.drawItems(lx, items, env);
+    const g = cv.getContext('2d');
+    g.save();
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.55;
+    g.drawImage(lay, 0, 0);
+    g.restore();
+    lay.width = 0;
+  }
+
+  /**
    * @param doc  document de layout (buildDocument)
    * @param pageIdx index de page
-   * @param o    { pxPerMm, inkColor, pen:'ballpoint'|'gel'|'felt'|'fountain'|'pencil', seed, age, mode:'photo'|'scan', strength, desk, manip, penMm, yield }
+   * @param o    { pxPerMm, inkColor, pen:'ballpoint'|'gel'|'felt'|'fountain'|'pencil', seed, age, mode:'photo'|'scan', strength, desk, manip, penMm, watermark: false|true|'texte', yield }
    */
   async function renderPage(doc, pageIdx, o) {
     const { prng, paper, ink, photo } = HW;
@@ -153,8 +182,10 @@
     traces(pctx, W, H, k, prng.makeRng(seed + '/traces/' + pageIdx), o.manip || 0, o.mode !== 'scan');
     if (Y) await Y();
 
-    if (o.mode === 'scan') return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, geometry: false, lid: o.lid, mask, inkTint: tint, showThrough: o.showThrough, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y });
-    return photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, manip: o.manip || 0, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
+    if (o.watermark) stampWatermark(pcv, o, seed + '/' + pageIdx);       // sur la page, avant la prise de vue : il en suit la perspective
+    const out = o.mode === 'scan' ? await photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, geometry: false, lid: o.lid, mask, inkTint: tint, showThrough: o.showThrough, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y })
+      : await photo.render(pcv, { seed: seed + '/' + pageIdx, strength: o.strength == null ? 0.7 : o.strength, desk: o.desk, manip: o.manip || 0, pxPerMm: k, makeCanvas: paper.makeCanvas, yield: Y, mask });
+    return out;
   }
 
   HW.render = { renderPage };

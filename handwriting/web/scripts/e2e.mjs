@@ -66,6 +66,19 @@ try {
   await page.click('[data-testid="tab-paper"]');
   await page.waitForTimeout(1500);
   check(!(await card('Feuille lignée').isDisabled()) && !(await card('Feuille blanche').isDisabled()) && (await card('Papier vieilli').isDisabled()), 'papiers : lignée et blanche ouvertes, vieilli verrouillé');
+  // ---- mise en page : A5 / Letter verrouillés (offre gratuite), marges, alignement, numéros de page changent la page
+  await page.click('[data-testid="tab-paper"]');
+  check((await page.locator('[data-testid="format-a5"]').isDisabled()) && (await page.locator('[data-testid="format-letter"]').isDisabled()) && !(await page.locator('[data-testid="format-a4"]').isDisabled()), 'format : A5 et US Letter verrouillés pour un visiteur, A4 ouvert');
+  const sig = () => page.evaluate((sel) => { const c = document.querySelector(sel); return c.toDataURL().length + ':' + c.toDataURL().slice(-400); }, SHEET);
+  for (const [tid, label] of [['align-center', 'alignement centré'], ['margins-wide', 'marges larges'], ['page-numbers', 'numéros de page']]) {
+    const b4 = await sig();
+    await page.click(`[data-testid="${tid}"]`);
+    await settle(page);
+    check((await sig()) !== b4 && (await page.locator('[data-testid="verified"]').count()) === 1, `${label} : la page est redessinée, texte toujours vérifié`);
+  }
+  await page.click('[data-testid="align-left"]');
+  await page.click('[data-testid="margins-normal"]');
+  await page.click('[data-testid="page-numbers"]');
   await page.click('[data-testid="tab-pen"]');
   await page.waitForTimeout(1500);
   check(!(await card('Stylo à bille').isDisabled()) && (await card('Plume').isDisabled()) && (await card('Crayon').isDisabled()), 'stylos : bille ouvert, plume et crayon verrouillés');

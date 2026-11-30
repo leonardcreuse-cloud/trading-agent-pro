@@ -373,6 +373,38 @@
         "density": "Densité de l'encre",
         "penWidth": "Épaisseur du trait",
         "irregularity": "Irrégularité"
+      },
+      "page": {
+        "title": "Page",
+        "hint": "Taille de la feuille, marges et alignement du texte.",
+        "examNote": "La feuille d'examen a un en-tête imprimé fixe : A4 uniquement, marges d'impression. Remplissez l'en-tête ci-dessous.",
+        "format": "Format",
+        "formats": {
+          "a4": "A4",
+          "a5": "A5",
+          "letter": "US Letter"
+        },
+        "margins": "Marges",
+        "marginsOpts": {
+          "narrow": "Étroites",
+          "normal": "Normales",
+          "wide": "Larges"
+        },
+        "align": "Alignement",
+        "alignOpts": {
+          "left": "À gauche",
+          "center": "Centré",
+          "right": "À droite"
+        },
+        "numbers": "Numéroter les pages",
+        "header": {
+          "title": "En-tête de copie",
+          "nom": "Nom",
+          "prenom": "Prénom",
+          "numero": "N° étudiant",
+          "date": "Date",
+          "epreuve": "Épreuve / matière"
+        }
       }
     },
     "export": {

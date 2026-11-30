@@ -18,14 +18,15 @@ export type CreateResult =
   | { ok: true; id: string; pages: number; plan: string }
   | { ok: false; status: 400 | 402 | 403 | 409 | 422 | 429 | 500; code: string; violations?: Violation[]; details?: Record<string, unknown> };
 
-interface StoredParams { style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean; settings: ConvertRequest['settings']; watermark: boolean }
+interface StoredParams { style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean; settings: ConvertRequest['settings']; watermark: boolean; format?: string; margins?: string; align?: string; pageNumbers?: boolean; header?: Record<string, string> }
 
 function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: StoredParams, seed: string): LayoutConfig {
   const paper = engine.papers.PAPERS[p.paper];
   if (!paper) throw new Error('papier inconnu');
   return {
-    paper, S: engine.styles.resolve(p.style, p.settings), seed, paragraphMode: 'both', keepBreaks: true, markdown: p.markdown, detectTitles: true,
-    underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: {}, cache: new Map(), marks: p.marks, math: true, tables: true,
+    paper: engine.papers.withFormat(paper, p.format, p.margins), S: engine.styles.resolve(p.style, p.settings), seed, paragraphMode: 'both', keepBreaks: true, markdown: p.markdown, detectTitles: true,
+    underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: !!p.pageNumbers, header: p.header ?? {}, cache: new Map(), marks: p.marks, math: true, tables: true,
+    align: p.align === 'center' || p.align === 'right' ? p.align : 'left',
   };
 }
 
@@ -47,7 +48,8 @@ export async function createConversion(userId: string, input: unknown): Promise<
     return { ok: false, status: invalid ? 400 : 403, code: invalid ? 'invalid' : 'not_in_plan', violations: checked.violations };
   }
   const r = checked.request;
-  const params: StoredParams = { style: r.style, paper: r.paper, pen: r.pen, ink: r.ink, mode: r.mode, dpi: r.dpi, marks: r.marks, markdown: r.markdown, settings: r.settings, watermark: plan.features.watermark };
+  const params: StoredParams = { style: r.style, paper: r.paper, pen: r.pen, ink: r.ink, mode: r.mode, dpi: r.dpi, marks: r.marks, markdown: r.markdown, settings: r.settings, watermark: plan.features.watermark,
+    format: r.format, margins: r.margins, align: r.align, pageNumbers: r.pageNumbers, header: r.header };
   const seed = r.seed ?? randomBytes(8).toString('hex');
   let doc: LayoutDoc;
   try { doc = engine.layout.buildDocument(r.text, layoutConfig(engine, params, seed)); } catch { return { ok: false, status: 422, code: 'layout_failed' }; }
@@ -114,7 +116,11 @@ export async function listConversions(userId: string, limit = 50): Promise<Statu
   return rows.map(toStatus);
 }
 
-const W_PT = 595.28, A4H = 841.89;
+/** Dimensions de page (points PDF) d'un format ; A4 par défaut (conversions enregistrées avant l'existence des formats). */
+export function pageSizePt(format: string | undefined): { w: number; h: number } {
+  const mm = format === 'a5' ? [148, 210] : format === 'letter' ? [215.9, 279.4] : [210, 297];
+  return { w: (mm[0]! * 72) / 25.4, h: (mm[1]! * 72) / 25.4 };
+}
 
 async function jpegToPng(jpeg: Uint8Array): Promise<Uint8Array> {
   const img = await loadImage(Buffer.from(jpeg));
@@ -147,6 +153,7 @@ export async function buildExport(userId: string, id: string, format: ExportForm
   const { engine } = loadEngine();
   const stamp = new Date().toISOString().slice(0, 10);
   if (format === 'pdf') {
+    const { w: W_PT, h: A4H } = pageSizePt(found.conv.params.format);
     const pdfPages = jpegs.map((p) => {
       const imgH = (W_PT * p.h) / p.w;
       return found.conv.params.mode === 'scan'

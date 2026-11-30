@@ -313,3 +313,14 @@ summary.ghostBtn::-webkit-details-marker { display: none; }
 .fGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
 .fKey { height: 34px; display: grid; place-items: center; font: inherit; font-size: 1.05rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .fKey:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ------------------------------------------------------------------ section « Page » (format, marges, alignement, en-tête de copie) */
+.pageRows { display: grid; gap: 10px; }
+.pageRow { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; }
+.pageLabel { font-size: 0.82rem; color: var(--muted); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.headerForm { display: grid; gap: 8px; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.headerForm h4 { margin: 0; font-size: 0.86rem; }
+.headerForm input { font: inherit; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); }
+.segBtn:disabled { opacity: 0.4; cursor: not-allowed; }

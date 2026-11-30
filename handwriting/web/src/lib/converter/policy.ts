@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  ANNOTATION_KINDS, HIGHLIGHTER_COLORS, INK_IDS, PAPER_IDS, PEN_IDS, getPlan,
+  ALIGN_IDS, ANNOTATION_KINDS, HEADER_KEYS, HIGHLIGHTER_COLORS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, getPlan,
   type AnnotationKind, type PlanConfig,
 } from '@/config/plans';
 
@@ -39,6 +39,12 @@ export const requestSchema = z.strictObject({
   /** Graine de la « main » : même graine ⇒ même écriture. L'aperçu l'envoie pour que l'export soit EXACTEMENT ce qui a été validé à l'écran. */
   seed: z.string().regex(/^[a-z0-9]{4,16}$/).optional(),
   markdown: z.boolean(),
+  /** Mise en page (tous optionnels : valeurs par défaut = A4, marges normales, texte à gauche, sans numéros, sans en-tête). */
+  format: z.enum(PAGE_SIZE_IDS).optional(),
+  margins: z.enum(MARGIN_IDS).optional(),
+  align: z.enum(ALIGN_IDS).optional(),
+  pageNumbers: z.boolean().optional(),
+  header: z.strictObject(Object.fromEntries(HEADER_KEYS.map((k) => [k, z.string().max(60).optional()])) as Record<(typeof HEADER_KEYS)[number], z.ZodOptional<z.ZodString>>).optional(),
   settings: z.strictObject({
     size: range('size').optional(), slantOffset: range('slantOffset').optional(), wordSpacing: range('wordSpacing').optional(),
     density: range('density').optional(), irregularity: range('irregularity').optional(), pressure: range('pressure').optional(), penWidth: range('penWidth').optional(),
@@ -49,7 +55,7 @@ export type ConvertRequest = z.infer<typeof requestSchema>;
 export type Violation =
   | { code: 'invalid'; issues: string[] }
   | { code: 'unknown_plan' }
-  | { code: 'style_locked' | 'style_unknown' | 'paper_locked' | 'pen_locked' | 'ink_locked' | 'mode_locked' | 'dpi_too_high' | 'setting_locked'; value?: string }
+  | { code: 'style_locked' | 'style_unknown' | 'paper_locked' | 'page_size_locked' | 'pen_locked' | 'ink_locked' | 'mode_locked' | 'dpi_too_high' | 'setting_locked'; value?: string }
   | { code: 'annotation_locked'; kind: AnnotationKind }
   | { code: 'highlighter_color_locked'; color: string };
 
@@ -59,6 +65,7 @@ export interface Capabilities {
   inks: readonly string[];
   pens: readonly string[];
   modes: readonly string[];
+  pageSizes: readonly string[];
   maxDpi: number;
   annotations: readonly AnnotationKind[];
   highlighterColors: readonly string[];
@@ -71,7 +78,7 @@ export function capabilities(plan: PlanConfig, engineStyleIds: readonly string[]
   const f = plan.features;
   return {
     styles: engineStyleIds.slice(0, f.styleLimit ?? engineStyleIds.length),
-    papers: f.papers, inks: f.inks, pens: f.pens, modes: f.modes, maxDpi: f.maxDpi,
+    papers: f.papers, inks: f.inks, pens: f.pens, modes: f.modes, pageSizes: f.pageSizes, maxDpi: f.maxDpi,
     annotations: f.annotations,
     highlighterColors: HIGHLIGHTER_COLORS.slice(0, f.highlighterColors),
     settings: SETTINGS_BY_LEVEL[f.settings],
@@ -102,6 +109,7 @@ export function checkRequest(planId: string, input: unknown, ctx: PolicyContext)
   if (!caps.pens.includes(r.pen)) v.push({ code: 'pen_locked', value: r.pen });
   if (!caps.inks.includes(r.ink)) v.push({ code: 'ink_locked', value: r.ink });
   if (!caps.modes.includes(r.mode)) v.push({ code: 'mode_locked', value: r.mode });
+  if (r.format && !caps.pageSizes.includes(r.format)) v.push({ code: 'page_size_locked', value: r.format });
   if (r.dpi > caps.maxDpi) v.push({ code: 'dpi_too_high', value: String(r.dpi) });
   for (const k of Object.keys(r.settings) as SettingKey[]) if (!caps.settings.includes(k)) v.push({ code: 'setting_locked', value: k });
   if (r.marks) {

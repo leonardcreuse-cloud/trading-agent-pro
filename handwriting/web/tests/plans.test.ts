@@ -39,7 +39,7 @@ describe('offres : conformité au cahier des charges', () => {
       expect(hi.maxCustomHandwritings, where).toBeGreaterThanOrEqual(lo.maxCustomHandwritings);
       expect(hi.features.maxDpi, where).toBeGreaterThanOrEqual(lo.features.maxDpi);
       expect(hi.features.highlighterColors, where).toBeGreaterThanOrEqual(lo.features.highlighterColors);
-      for (const k of ['papers', 'inks', 'modes', 'formats', 'pens', 'annotations'] as const) {
+      for (const k of ['papers', 'inks', 'modes', 'formats', 'pens', 'pageSizes', 'annotations'] as const) {
         for (const v of lo.features[k]) expect(hi.features[k] as readonly string[], `${where} : ${k} « ${v} »`).toContain(v);
       }
       const ls = lo.features.styleLimit ?? Infinity, hs = hi.features.styleLimit ?? Infinity;

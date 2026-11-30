@@ -673,6 +673,10 @@
         const yB = ln.y + R.tgauss() * S.lineJit * (P.free ? 1 : 0.45);
         let x0 = ln.x0 + R.tgauss() * (ln.kind === 't' ? 0.35 : 1.3);
         if (ln.head && cfg.titleAlign === 'center') x0 += Math.max(0, (P.w - P.right - P.left - (ln.w || 0)) / 2);
+        else if ((cfg.align === 'center' || cfg.align === 'right') && (ln.kind === 'p' || ln.kind === 'h')) {      // alignement du texte : titres et paragraphes (listes, formules et tableaux gardent leur place)
+          const room = Math.max(0, (P.w - P.right) - (x0 + (ln.w || 0)));
+          x0 += cfg.align === 'center' ? room / 2 : room;
+        }
         const total = Math.max(1, ln.cursor);
         const ca = Math.cos(a), sa = Math.sin(a);
         let firstX = null, lastEnd = 0;

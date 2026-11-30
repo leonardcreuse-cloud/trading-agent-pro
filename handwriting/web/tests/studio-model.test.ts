@@ -12,6 +12,11 @@ const capsOf = (id: keyof typeof PLANS) => capabilities(PLANS[id], STYLE_IDS);
 
 describe('brouillon', () => {
   it('une graine est toujours valide pour le serveur', () => { for (let i = 0; i < 200; i++) expect(newSeed()).toMatch(/^[a-z0-9]{8}$/); });
+  it('mise en page : valeurs valides conservées, valeurs altérées ignorées, en-tête limité aux champs connus', () => {
+    const d = sanitizeDraft({ format: 'a5', margins: 'wide', align: 'center', pageNumbers: true, header: { nom: 'Dupont', prenom: '  ', date: 'x'.repeat(100), zzz: 'pirate', epreuve: 3 } });
+    expect(d).toEqual({ format: 'a5', margins: 'wide', align: 'center', pageNumbers: true, header: { nom: 'Dupont', date: 'x'.repeat(60) } });
+    expect(sanitizeDraft({ format: 'a3', margins: 'xl', align: 'justify', pageNumbers: 'oui', header: 'nom' })).toEqual({});
+  });
   it('un brouillon altéré ne garde que des valeurs valides', () => {
     const d = sanitizeDraft({ text: 'ok', style: '../x', paper: 'inconnu', pen: 'constructor', ink: 5, mode: 'cinema', seed: 'A', exportDpi: 175, settings: { size: 99, slantOffset: 'x', pressure: -4, zzz: 1 }, markdown: 'oui' });
     expect(d).toEqual({ text: 'ok', settings: { size: 1.4, pressure: 0.6 } });
@@ -30,6 +35,15 @@ describe('adaptation aux droits', () => {
       const r = checkRequest(id, toRequest(s, caps, 100), ctx);
       expect(r.ok, id + ' ' + JSON.stringify(r)).toBe(true);
     }
+  });
+  it('format de page : A4 seulement en FREE ; l\'en-tête n\'est transmis que pour la feuille d\'examen', () => {
+    expect(clampToCaps({ ...defaultState('x'), format: 'a5' }, capsOf('free')).format).toBe('a4');
+    expect(clampToCaps({ ...defaultState('x'), format: 'letter' }, capsOf('starter')).format).toBe('letter');
+    const withHeader = { ...defaultState('x'), header: { nom: 'Dupont' } };
+    expect(toRequest({ ...withHeader, paper: 'ruled' }, capsOf('starter'), 100).header).toEqual({});
+    expect(toRequest({ ...withHeader, paper: 'exam' }, capsOf('starter'), 100).header).toEqual({ nom: 'Dupont' });
+    const r = checkRequest('starter', toRequest({ ...withHeader, paper: 'exam', format: 'a4', margins: 'narrow', align: 'right', pageNumbers: true }, capsOf('starter'), 100), ctx);
+    expect(r.ok).toBe(true);
   });
   it('FREE ne transmet que les réglages qu’elle expose', () => {
     const req = toRequest({ ...defaultState('x'), settings: { size: 1.1, irregularity: 1.5, wordSpacing: 1.2 } }, capsOf('free'), 100);

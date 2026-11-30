@@ -72,6 +72,30 @@
     { key: 'epreuve', label: 'Épreuve / matière', x: 64, y: 56.2, w: 134 },
   ];
 
-  HW.papers = { PAPERS, LIST, ruledRows, A4, headerFields };
+  /** Formats de page (mm). La feuille d'examen (en-tête imprimé à positions fixes) reste en A4. */
+  const FORMATS = { a4: { w: 210, h: 297, name: 'A4' }, a5: { w: 148, h: 210, name: 'A5' }, letter: { w: 215.9, h: 279.4, name: 'US Letter' } };
+  /** Marges : facteur appliqué aux marges du papier (la marge imprimée d'un papier à marge reste, le texte ne la franchit jamais). */
+  const MARGINS = { narrow: 0.6, normal: 1, wide: 1.5 };
+
+  /**
+   * Papier dans un autre format et/ou avec d'autres marges. Les données du papier d'origine ne sont jamais modifiées (copie).
+   * A5 : marges horizontales ×0,8 et verticales ×0,85 (une page plus petite garde une zone d'écriture utile) ; la ligne de marge imprimée suit.
+   */
+  function withFormat(P, format, margins) {
+    const F = FORMATS[format] || FORMATS.a4, mk = MARGINS[margins] || 1;
+    if (P.header || (F.w === P.w && F.h === P.h && mk === 1)) return P;
+    const fx = F.w < P.w ? F.w / P.w * 1.1 : 1, fy = F.h < P.h ? F.h / P.h * 1.2 : 1;      // A5 : ≈ 0,77 et ≈ 0,85
+    const q = Object.assign({}, P, { w: F.w, h: F.h });
+    if (P.margin) q.margin = Object.assign({}, P.margin, { x: P.margin.x * fx });
+    const minLeft = q.margin ? q.margin.x + 3 : 6;
+    q.left = Math.max(minLeft, P.left * fx * mk);
+    q.right = Math.max(5, P.right * fx * mk);
+    q.top = Math.max(6, P.top * fy * mk);
+    q.bottom = Math.max(6, P.bottom * fy * mk);
+    if (q.rule) q.rule = Object.assign({}, q.rule);
+    return q;
+  }
+
+  HW.papers = { PAPERS, LIST, ruledRows, A4, headerFields, FORMATS, MARGINS, withFormat };
   if (typeof module !== 'undefined' && module.exports) module.exports = HW.papers;
 })(typeof window !== 'undefined' ? window : globalThis);

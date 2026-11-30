@@ -373,6 +373,38 @@
         "density": "Ink density",
         "penWidth": "Pen width",
         "irregularity": "Irregularity"
+      },
+      "page": {
+        "title": "Page",
+        "hint": "Size of the sheet, margins and text alignment.",
+        "examNote": "The exam sheet has a fixed printed header: A4 only, margins as printed. Fill in the header below.",
+        "format": "Size",
+        "formats": {
+          "a4": "A4",
+          "a5": "A5",
+          "letter": "US Letter"
+        },
+        "margins": "Margins",
+        "marginsOpts": {
+          "narrow": "Narrow",
+          "normal": "Normal",
+          "wide": "Wide"
+        },
+        "align": "Alignment",
+        "alignOpts": {
+          "left": "Left",
+          "center": "Centered",
+          "right": "Right"
+        },
+        "numbers": "Number the pages",
+        "header": {
+          "title": "Exam header",
+          "nom": "Last name",
+          "prenom": "First name",
+          "numero": "Student number",
+          "date": "Date",
+          "epreuve": "Subject / exam"
+        }
       }
     },
     "export": {

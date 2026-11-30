@@ -2,7 +2,7 @@
 
 import { useMemo, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { INK_IDS, PAPER_IDS, PEN_IDS, type InkId, type PaperId, type PenId } from '@/config/plans';
+import { ALIGN_IDS, HEADER_KEYS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, type InkId, type PaperId, type PenId } from '@/config/plans';
 import type { Capabilities, SettingKey } from '@/lib/converter/policy';
 import { ChoiceCard, Section, useThumb } from './Gallery';
 import { Icon, type IconName } from './icons';
@@ -58,6 +58,39 @@ function ModeCard({ id, name, p }: { id: 'scan' | 'photo'; name: string; p: Base
   return <ChoiceCard selected={p.state.mode === id} locked={!ok} lockLabel={plan ?? undefined} onSelect={() => p.set({ mode: id })} title={name} bitmap={bmp} enabled={p.active} ratio="0.71" />;
 }
 
+/** Format, marges, alignement, numéros de page — et, sur la feuille d'examen, l'en-tête à remplir. */
+function PageSection({ state, caps, styleIds, set }: { state: StudioState; caps: Capabilities; styleIds: string[]; set: Patch }) {
+  const t = useTranslations('Studio.inspector.page');
+  const tc = useTranslations('Converter');
+  const exam = state.paper === 'exam';
+  const seg = (label: string, children: React.ReactNode) => <div className={styles.pageRow}><span className={styles.pageLabel}>{label}</span><div className={styles.group} role="group" aria-label={label}>{children}</div></div>;
+  return (
+    <Section title={t('title')} hint={exam ? t('examNote') : t('hint')}>
+      <div className={styles.pageRows}>
+        {seg(t('format'), PAGE_SIZE_IDS.map((id) => {
+          const ok = caps.pageSizes.includes(id) && (!exam || id === 'a4');
+          const plan = caps.pageSizes.includes(id) ? null : unlockedBy((c) => c.pageSizes.includes(id), styleIds);
+          return <button key={id} type="button" className={styles.segBtn} data-active={state.format === id} aria-pressed={state.format === id} disabled={!ok} onClick={() => set({ format: id })} title={plan ? tc('lockedBy', { plan }) : undefined} data-testid={`format-${id}`}>{t(`formats.${id}`)}{plan && <Icon name="lock" size={12} />}</button>;
+        }))}
+        {seg(t('margins'), MARGIN_IDS.map((id) => <button key={id} type="button" className={styles.segBtn} data-active={state.margins === id} aria-pressed={state.margins === id} disabled={exam} onClick={() => set({ margins: id })} data-testid={`margins-${id}`}>{t(`marginsOpts.${id}`)}</button>))}
+        {seg(t('align'), ALIGN_IDS.map((id) => <button key={id} type="button" className={styles.segBtn} data-active={state.align === id} aria-pressed={state.align === id} onClick={() => set({ align: id })} aria-label={t(`alignOpts.${id}`)} title={t(`alignOpts.${id}`)} data-testid={`align-${id}`}><Icon name={id === 'left' ? 'alignLeft' : id === 'center' ? 'alignCenter' : 'alignRight'} size={16} /></button>))}
+        <label className={styles.check}><input type="checkbox" checked={state.pageNumbers} onChange={(e) => set({ pageNumbers: e.target.checked })} data-testid="page-numbers" /> {t('numbers')}</label>
+      </div>
+      {exam && (
+        <div className={styles.headerForm} data-testid="exam-header">
+          <h4>{t('header.title')}</h4>
+          {HEADER_KEYS.map((k) => (
+            <label key={k} className={styles.field}>
+              <span>{t(`header.${k}`)}</span>
+              <input type="text" maxLength={60} value={state.header[k] ?? ''} onChange={(e) => set({ header: { ...state.header, [k]: e.target.value } })} data-testid={`header-${k}`} autoComplete="off" />
+            </label>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
 export function Inspector({ state, caps, styleIds, set, meta, text, tab, onTab, advanced, onAdvanced, exportPanel }: {
   state: StudioState; caps: Capabilities; styleIds: string[]; set: Patch; meta: Meta | null; text: string; tab: Tab; onTab: (t: Tab) => void; advanced: boolean; onAdvanced: (a: boolean) => void; exportPanel: React.ReactNode;
 }) {
@@ -104,11 +137,14 @@ export function Inspector({ state, caps, styleIds, set, meta, text, tab, onTab, 
           </Section>
         )}
         {currentTab === 'paper' && (
+          <>
           <Section title={t('paper.title')} hint={t('paper.hint')}>
             <div className={`${styles.cards} ${styles.cards3}`}>
               {PAPER_IDS.map((id) => <PaperCard key={id} id={id} name={tc(`papers.${id}`)} p={base(true)} />)}
             </div>
           </Section>
+          <PageSection state={state} caps={caps} styleIds={styleIds} set={set} />
+          </>
         )}
         {currentTab === 'pen' && (
           <>

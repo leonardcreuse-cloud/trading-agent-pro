@@ -280,3 +280,18 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   qui mesure l'étalement vertical de chaque rangée.
 - **Pas encore** : images insérées dans le document (V2b suite), cellules fusionnées, tableaux sans barres de bord.
 
+
+## 2026-11-30 · V1b — Formats de page, marges, alignement, en-tête de copie, numéros de page
+
+- **Formats** : A4 (défaut), **A5**, **US Letter** (`papers.withFormat`, copie du papier d'origine, jamais modifié). Le pas des lignes reste celui d'un cahier ; en A5, marges ×0,77 (horizontales) et ×0,85
+  (verticales) pour garder une zone d'écriture utile ; la ligne de marge imprimée suit et le texte ne la franchit jamais. La feuille d'examen (en-tête imprimé à positions fixes) reste en A4.
+- **Marges** étroites / normales / larges (×0,6 / ×1 / ×1,5, bornes minimales). **Alignement** à gauche / centré / à droite (titres et paragraphes ; listes, formules isolées et tableaux gardent leur place ; une ligne pleine ne bouge pas).
+  **Numéros de page** dans la page quel que soit le format. **En-tête de copie d'examen** : 5 champs (nom, prénom, n° étudiant, date, épreuve, 60 caractères max) écrits à la main dans le cadre imprimé, hors texte vérifié.
+- **Droits** : A5 et US Letter à partir de STARTER (`features.pageSizes`, source unique `plans.ts`) ; refus côté serveur AVANT tout quota (`page_size_locked`). Champs optionnels : une requête sans eux = A4 / marges normales / à gauche.
+  **À synchroniser en base** : la nouvelle clé `pageSizes` des offres est écrite par `npm run db:sync-plans` (fait automatiquement au déploiement de production).
+- **PDF** aux dimensions du format choisi (A5 = 419,5 × 595,3 pt, Letter = 612 × 792 pt) ; les conversions antérieures restent en A4.
+- **Interface** : section « Page » de l'onglet Papier (format avec cadenas et offre, marges, alignement, numéros) ; sur la feuille d'examen, formulaire d'en-tête (format et marges désactivés, note explicative).
+- **Vérifié** : 8 tests moteur (toute combinaison papier × format × marges : intégrité et mots dans les marges ; A5 > A4 en pages ; alignements ; en-tête), 7 tests de droits/modèle, 2 tests serveur sur base réelle
+  (A5 refusé en FREE sans consommer de quota, accepté en STARTER ; PDF A5 ; en-tête), e2e navigateur (A5/Letter verrouillés, marges/alignement/numéros redessinent la page).
+- **Outil** : `tools/render-sample.js` accepte `--format --margins --align --numbers --header` pour contrôler un rendu à l'œil.
+

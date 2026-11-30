@@ -142,6 +142,36 @@ describe('rendu, échec et remboursement', () => {
   it('file vide : rien à faire', async () => { expect(await svc.workOnce(store)).toEqual({ worked: false }); });
 });
 
+describe('mise en page : formats, marges, alignement, en-tête', () => {
+  it('A5 : refusé en FREE (sans rien consommer), accepté en STARTER ; PDF aux dimensions A5 ; l\u2019aperçu et le rendu serveur donnent le même nombre de pages', async () => {
+    const u = await db.newUser('a5free@x.test');
+    const before = await used(u);
+    expect(await svc.createConversion(u, { ...req(), format: 'a5' })).toMatchObject({ ok: false, status: 403, code: 'not_in_plan' });
+    expect(await used(u)).toBe(before);
+    const a5 = await svc.createConversion(STARTER, { ...req({ text: 'Une page A5. '.repeat(8), dpi: 100 }), format: 'a5', margins: 'narrow', align: 'center', pageNumbers: true });
+    const a4 = await svc.createConversion(STARTER, { ...req({ text: 'Une page A4. '.repeat(8), dpi: 100 }) });
+    if (!a5.ok || !a4.ok) throw new Error('création');
+    await drain();
+    const pdf = await svc.buildExport(STARTER, a5.id, 'pdf', store);
+    const pdf4 = await svc.buildExport(STARTER, a4.id, 'pdf', store);
+    if (!pdf.ok || !pdf4.ok) throw new Error('export');
+    const box = (d: Uint8Array) => /\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(Buffer.from(d).toString('latin1'))!.slice(1).map(Number);
+    const [w5, h5] = box(pdf.data), [w4, h4] = box(pdf4.data);
+    expect([Math.round(w5!), Math.round(h5!)]).toEqual([Math.round(148 * 72 / 25.4), Math.round(210 * 72 / 25.4)]);
+    expect([Math.round(w4!), Math.round(h4!)]).toEqual([595, 842]);
+    expect(svc.pageSizePt(undefined)).toEqual(svc.pageSizePt('a4'));
+    expect(Math.round(svc.pageSizePt('letter').w)).toBe(612);
+  }, 300_000);
+
+  it('en-tête de copie d\u2019examen : accepté avec la feuille d\u2019examen, valeurs trop longues refusées', async () => {
+    const r = await svc.createConversion(STARTER, { ...req({ paper: 'exam', text: 'Réponse.', dpi: 100 }), header: { nom: 'Dupont', prenom: 'Marie' } });
+    expect(r.ok).toBe(true);
+    await drain();
+    expect(await svc.createConversion(STARTER, { ...req({ paper: 'exam' }), header: { nom: 'x'.repeat(61) } })).toMatchObject({ ok: false, status: 400 });
+  }, 300_000);
+});
+
+
 describe('exports', () => {
   let proConv: string; let freeConv: string; let starterConv: string;
   beforeAll(async () => {

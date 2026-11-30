@@ -15,6 +15,23 @@ const codes = (plan: string, req: unknown) => {
   return r.ok ? [] : r.violations.map((v) => (v.code === 'annotation_locked' ? `annotation:${v.kind}` : v.code === 'highlighter_color_locked' ? `color:${v.color}` : v.code));
 };
 
+describe('mise en page : format, marges, alignement, en-tête', () => {
+  it('A4 partout ; A5 et US Letter à partir de STARTER ; valeurs par défaut quand le champ est absent', () => {
+    expect(codes('free', base())).toEqual([]);
+    expect(codes('free', base({ format: 'a4' }))).toEqual([]);
+    expect(codes('free', base({ format: 'a5' }))).toEqual(['page_size_locked']);
+    expect(codes('free', base({ format: 'letter' }))).toEqual(['page_size_locked']);
+    for (const id of ['starter', 'pro', 'premium']) for (const f of ['a4', 'a5', 'letter'] as const) expect(codes(id, base({ format: f })), `${id} ${f}`).toEqual([]);
+    for (const id of PLAN_IDS) expect(codes(id, base({ margins: 'narrow', align: 'center', pageNumbers: true })), id).toEqual([]);
+  });
+  it('formes invalides refusées : format inconnu, marges, alignement, en-tête trop long ou à clé inconnue', () => {
+    for (const bad of [{ format: 'a3' }, { margins: 'xl' }, { align: 'justify' }, { pageNumbers: 'oui' }, { header: { nom: 'x'.repeat(61) } }, { header: { pirate: 'x' } }, { header: 'nom' }]) {
+      expect(codes('premium', { ...base(), ...bad }), JSON.stringify(bad)).toEqual(['invalid']);
+    }
+    expect(codes('premium', base({ header: { nom: 'x'.repeat(60), epreuve: 'Maths' } }))).toEqual([]);
+  });
+});
+
 describe('droits : ce que chaque offre permet', () => {
   it('une demande de base est acceptée partout', () => { for (const id of PLAN_IDS) expect(codes(id, base()), id).toEqual([]); });
 

@@ -47,6 +47,8 @@ export interface LayoutConfig {
   marks?: boolean;
   /** Active les formules (`$…$` en ligne, `$$…$$` isolée) : LaTeX usuel écrit à la main. Désactivé par défaut. */
   math?: boolean;
+  /** Alignement du texte (titres et paragraphes) : défaut « left ». */
+  align?: 'left' | 'center' | 'right';
   /** Active les tableaux (lignes `| a | b |`) : texte par cellule, grille tracée au stylo. Désactivé par défaut. */
   tables?: boolean;
   cache?: Map<unknown, unknown>;
@@ -117,7 +119,7 @@ export interface Engine {
     resolve(styleId: string, user?: StyleParams): ResolvedStyle;
     customStyle(glyphSet: Record<string, unknown>, user: StyleParams | undefined, meta: { id: string; penWidthMm?: number }): ResolvedStyle;
   };
-  papers: { PAPERS: Record<string, PaperDef> };
+  papers: { PAPERS: Record<string, PaperDef>; FORMATS: Record<string, { w: number; h: number; name: string }>; withFormat(p: PaperDef, format?: string, margins?: string): PaperDef };
   layout: {
     buildDocument(text: string, cfg: LayoutConfig): LayoutDoc;
     /** Annotations employées par un texte (même analyse que le rendu) : sert à appliquer les droits de l'offre avant tout rendu. */

@@ -1,4 +1,4 @@
-import { INK_IDS, PAPER_IDS, PEN_IDS, type InkId, type PaperId, type PenId } from '@/config/plans';
+import { ALIGN_IDS, HEADER_KEYS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, type AlignId, type InkId, type MarginId, type PageSizeId, type PaperId, type PenId } from '@/config/plans';
 import type { Capabilities, SettingKey } from '@/lib/converter/policy';
 
 /** État de l'Atelier : tout ce que l'utilisateur règle. Sérialisable (brouillon local) et adapté aux droits de l'offre. */
@@ -13,6 +13,12 @@ export interface StudioState {
   settings: Partial<Record<SettingKey, number>>;
   seed: string;
   exportDpi: number;
+  format: PageSizeId;
+  margins: MarginId;
+  align: AlignId;
+  pageNumbers: boolean;
+  /** En-tête de la feuille d'examen (nom, prénom, n° étudiant, date, épreuve). */
+  header: Partial<Record<(typeof HEADER_KEYS)[number], string>>;
 }
 
 export const SETTING_DEFAULTS: Record<SettingKey, number> = { size: 1, slantOffset: 0, pressure: 1, wordSpacing: 1, density: 1, penWidth: 1, irregularity: 1 };
@@ -28,7 +34,7 @@ export function newSeed(): string {
 }
 
 export function defaultState(text: string): StudioState {
-  return { text, markdown: false, style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', settings: {}, seed: 'preview', exportDpi: 150 };
+  return { text, markdown: false, style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', settings: {}, seed: 'preview', exportDpi: 150, format: 'a4', margins: 'normal', align: 'left', pageNumbers: false, header: {} };
 }
 
 const KEY = 'manuscrit.studio.v1';
@@ -65,6 +71,15 @@ export function sanitizeDraft(d: Record<string, unknown>): Partial<StudioState> 
   if (d.mode === 'scan' || d.mode === 'photo') out.mode = d.mode;
   if (typeof d.seed === 'string' && /^[a-z0-9]{4,16}$/.test(d.seed)) out.seed = d.seed;
   if (typeof d.exportDpi === 'number' && [100, 150, 200, 300].includes(d.exportDpi)) out.exportDpi = d.exportDpi;
+  if (typeof d.format === 'string' && (PAGE_SIZE_IDS as readonly string[]).includes(d.format)) out.format = d.format as PageSizeId;
+  if (typeof d.margins === 'string' && (MARGIN_IDS as readonly string[]).includes(d.margins)) out.margins = d.margins as MarginId;
+  if (typeof d.align === 'string' && (ALIGN_IDS as readonly string[]).includes(d.align)) out.align = d.align as AlignId;
+  if (typeof d.pageNumbers === 'boolean') out.pageNumbers = d.pageNumbers;
+  if (d.header && typeof d.header === 'object') {
+    const h: StudioState['header'] = {};
+    for (const k of HEADER_KEYS) { const v = (d.header as Record<string, unknown>)[k]; if (typeof v === 'string' && v.trim()) h[k] = v.slice(0, 60); }
+    out.header = h;
+  }
   if (d.settings && typeof d.settings === 'object') {
     const s: Partial<Record<SettingKey, number>> = {};
     for (const k of Object.keys(SETTING_RANGES) as SettingKey[]) {
@@ -89,6 +104,7 @@ export function clampToCaps(s: StudioState, caps: Capabilities): StudioState {
     ink: first(caps.inks as readonly InkId[], s.ink, s.ink),
     mode: first(caps.modes as readonly ('scan' | 'photo')[], s.mode, 'scan'),
     exportDpi: Math.min(s.exportDpi, caps.maxDpi),
+    format: first(caps.pageSizes as readonly PageSizeId[], s.format, 'a4'),
     settings,
   };
 }
@@ -97,7 +113,8 @@ export function clampToCaps(s: StudioState, caps: Capabilities): StudioState {
 export function toRequest(s: StudioState, caps: Capabilities, dpi: number) {
   const settings: Record<string, number> = {};
   for (const k of caps.settings) { const v = s.settings[k]; if (v !== undefined) settings[k] = v; }
-  return { text: s.text.length ? s.text : ' ', style: s.style, paper: s.paper, pen: s.pen, ink: s.ink, mode: s.mode, dpi, marks: true, markdown: s.markdown, settings, seed: s.seed === 'preview' ? undefined : s.seed };
+  return { text: s.text.length ? s.text : ' ', style: s.style, paper: s.paper, pen: s.pen, ink: s.ink, mode: s.mode, dpi, marks: true, markdown: s.markdown, settings,
+    format: s.format, margins: s.margins, align: s.align, pageNumbers: s.pageNumbers, header: s.paper === 'exam' ? s.header : {}, seed: s.seed === 'preview' ? undefined : s.seed };
 }
 
 export const countWords = (t: string): number => (t.trim() ? t.trim().split(/\s+/).length : 0);

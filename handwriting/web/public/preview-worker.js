@@ -32,7 +32,7 @@ function init() {
 
 /** Tout ce qui influence la MISE EN PAGE (pas la résolution, ni la page affichée, ni le rendu photo/scan). */
 function layoutKey(req, marks) {
-  return JSON.stringify([req.text, req.style, req.paper, req.format, req.margins, req.align, req.header, !!req.markdown, marks, req.settings || {}, req.seed || 'preview']);
+  return JSON.stringify([req.text, req.style, req.paper, req.format, req.margins, req.align, req.header, !!req.pageNumbers, !!req.markdown, marks, req.settings || {}, req.seed || 'preview']);
 }
 
 function layout(HW, req, marks) {
@@ -40,10 +40,10 @@ function layout(HW, req, marks) {
   let doc = docs.get(k);
   if (!doc) {
     const S = HW.styles.resolve(req.style, req.settings || {});
-    const paper = HW.papers.PAPERS[req.paper];
+    const paper = HW.papers.withFormat(HW.papers.PAPERS[req.paper], req.format, req.margins);
     doc = HW.layout.buildDocument(req.text, {
       paper, S, seed: req.seed || 'preview', paragraphMode: 'both', keepBreaks: true, markdown: !!req.markdown,
-      detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: req.header || {}, cache: words, marks, math: true, tables: true,
+      detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: !!req.pageNumbers, header: req.header || {}, cache: words, marks, math: true, tables: true, align: req.align === 'center' || req.align === 'right' ? req.align : 'left',
     });
     docs.set(k, doc);
     if (docs.size > 4) docs.delete(docs.keys().next().value);

@@ -161,6 +161,7 @@ try {
   }
   await page.waitForSelector('[data-testid="welcome-spent"]');
   check((await page.textContent('[data-testid="welcome-spent"]')).includes('Vos 3 pages de bienvenue sont utilisées'), 'pages de bienvenue épuisées : bandeau explicite');
+  await page.screenshot({ path: path.join(OUT, 'e2e-welcome-spent.png') });
   check(await page.locator('[data-testid="generate"]').isDisabled(), 'pages de bienvenue épuisées : le bouton de génération est désactivé');
   check((await page.locator('[data-testid="welcome-spent"] a[href$="/fr/pricing"]').count()) === 1, 'pages de bienvenue épuisées : lien vers les offres');
   check((await db.query(`select coalesce(sum(used), 0)::int as n from public.usage_tracking`)).rows[0].n === 3, 'quota : 3 pages consommées au total');

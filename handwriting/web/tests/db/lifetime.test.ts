@@ -24,8 +24,8 @@ beforeAll(async () => {
   await db.pool.query(readFileSync(path.join(__dirname, 'prelude.sql'), 'utf8'));
   const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort();
   expect(files).toContain(LIFETIME);
-  expect(files.indexOf(LIFETIME), 'cette migration doit être la dernière du dossier au moment de ce test').toBe(files.length - 1);
-  for (const f of files.filter((n) => n !== LIFETIME)) await db.pool.query(readFileSync(path.join(MIGRATIONS, f), 'utf8'));
+  // seules les migrations ANTÉRIEURES sont appliquées avant la mise en situation : les suivantes (futures) ne regardent pas ce passage
+  for (const f of files.filter((n) => n < LIFETIME)) await db.pool.query(readFileSync(path.join(MIGRATIONS, f), 'utf8'));
 
   // l'ancien régime : l'offre gratuite a 2 pages PAR JOUR (la fonction sync_plans d'alors ne connaît pas « pages_total »)
   const old = plansForSync().map((r) => (r.id === 'free' ? { ...r, pages_per_day: 2, pages_per_month: null, max_pages_per_document: 2 } : r));

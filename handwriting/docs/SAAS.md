@@ -186,17 +186,18 @@ en production sans jeton Blob : erreur franche, jamais de repli silencieux.
 | Phase 1 | audit | ✔ terminé (aucun fichier modifié) |
 | J3b (moteur) | extraction « Mon écriture » | ✔ moteur + 18 tests ; reste : assistant UI, stockage, limites par offre, test sur vraie écriture |
 | J1 | socle Next 16 + i18n + adaptateur moteur + golden + CI | ✔ build, 6 tests, fumée HTTP |
-| J2 | base de données, RLS, quotas atomiques, file de rendu | ✔ 5 migrations, 107 tests SQL (validés par mutation) |
+| J2 | base de données, RLS, quotas atomiques, file de rendu | ✔ 8 migrations (dont le quota « à vie » du gratuit), 173 tests SQL (validés par mutation) |
 | J3 (1/3) | annotations : surligneurs 5 couleurs, souligné simple/double/ondulé, barré, entouré, encadré | ✔ 13 tests, 34 mutations détectées, golden `marks150` |
 | J3 (2/3) | 4 types de stylo (gel, feutre fin, plume, crayon) + 6 nouveaux styles → **12** | ✔ 15 tests stylos (27 mutations détectées), golden par stylo, 12 styles × 6 papiers en intégrité |
 | J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡ ő ā ș…) | ✔ 4 tests ; libellés imprimés de la feuille d'examen : restent en français (à localiser avec l'interface, J4) |
 | J4 (1/3) | convertisseur : droits côté serveur, aperçu dans le navigateur (Worker), page `/convert` EN/FR, test e2e Chromium | ✔ en ligne |
 | J4 (2/3) | rendu serveur avec quotas, file de rendu, exports PDF/PNG/ZIP, rétention (cron), historique en API | ✔ 23 tests d'intégration (vrai Postgres + vrai moteur), e2e navigateur ; **stockage Blob jamais exercé en conditions réelles** |
 | J4 (3/3) | import de fichiers (TXT/MD/DOCX), modèles, Atelier (interface 3 zones, galeries vivantes, Simple/Avancé, téléphone) | ✔ e2e navigateur (45 + 25 contrôles) ; import PDF : non retenu (texte extrait peu fiable) |
-| J5 (1/2) | comptes : inscription + confirmation d'e-mail obligatoire, connexion, mot de passe oublié, page de compte, préférences, suppression RGPD, limitation de débit | ✔ 14 tests d'intégration, e2e navigateur 18 contrôles ; **inscriptions fermées en ligne tant que l'envoi d'e-mails (Resend) n'est pas configuré** |
+| J5 (1/2) | comptes : inscription + confirmation d'e-mail obligatoire, connexion, mot de passe oublié, page de compte, préférences, suppression RGPD, limitation de débit | ✔ 14 tests d'intégration, e2e navigateur ≈ 35 contrôles (dont l'épuisement des 3 pages de bienvenue) ; **inscriptions fermées en ligne tant que l'envoi d'e-mails (Resend) n'est pas configuré** |
 | J5 (2/2) | historique des conversions, profil avancé, journal d'audit | à faire (dépend de J4 2/3) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |
-| J7 | site, SEO | à faire |
+| J7 | site, SEO | ✔ **première version en ligne (aperçu)** : accueil, tarifs, FAQ, pages légales (brouillons à faire relire), SEO ; e2e ≈ 190 contrôles, audit d'accessibilité sans violation ; reste : contact, à propos, contenus SEO, **informations légales à renseigner** |
+| Grille v2 | gratuit = 3 pages de bienvenue, 4,99 / 8,99 / 17,99 €, micro-entreprise (TVA), séparation d'avec toute autre activité | ✔ `PRICING.md`, `DEPLOY.md` ; **équipe Vercel dédiée : à créer par le titulaire** |
 | J8 | admin | à faire |
 | J9 | durcissement | à faire |
 | J10 | validation finale | à faire |

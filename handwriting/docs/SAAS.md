@@ -133,6 +133,17 @@ Souligné/barré/entouré/encadré sont des **traits à main levée** (`synth.sy
 pression) ; ils sont déterministes (même graine ⇒ mêmes traits). Surligneur, souligné et barré s'arrêtent exactement au marquage
 (`==mot==,` ne surligne pas la virgule) ; cadre et cercle gardent le mot entier avec sa ponctuation collée, qui tombe dans leur marge.
 
+## 5ter. Stylos et styles (moteur, jalon J3)
+
+Option de rendu `pen` : `ballpoint` (défaut, **chemin de code d'origine inchangé**, prouvé par une signature mesurée sur la version
+précédente), `gel` (dense, régulier), `felt` (feutre fin : trait constant, bavure, boulettes), `fountain` (plume : pleins en
+descendant, déliés en montant, encre qui s'accumule), `pencil` (graphite grenu ; crayon + encre « noir » = graphite, + une autre
+couleur = crayon de couleur). Droits par offre : `features.pens` et `features.annotations` dans `src/config/plans.ts`. Le serveur
+connaît les annotations d'un texte avant tout rendu (`layout.listMarks`) pour refuser ce que l'offre n'inclut pas sans consommer de quota.
+
+12 styles (ordre significatif : les offres donnent accès aux N premiers) : semi, cursive, script, rapide, gaucher, ronde, écolier,
+compacte, technique, aérée, brouillon, élégante.
+
 ## 6. État par jalon
 
 | Jalon | Contenu | État |
@@ -142,8 +153,8 @@ pression) ; ils sont déterministes (même graine ⇒ mêmes traits). Surligneur
 | J1 | socle Next 16 + i18n + adaptateur moteur + golden + CI | ✔ build, 6 tests, fumée HTTP |
 | J2 | base de données, RLS, quotas atomiques, file de rendu | ✔ 5 migrations, 107 tests SQL (validés par mutation) |
 | J3 (1/3) | annotations : surligneurs 5 couleurs, souligné simple/double/ondulé, barré, entouré, encadré | ✔ 13 tests, 34 mutations détectées, golden `marks150` |
-| J3 (2/3) | types de stylo (gel, feutre, plume, crayon), 6 nouveaux styles → 12 | à faire |
-| J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡…), libellés i18n du moteur | à faire |
+| J3 (2/3) | 4 types de stylo (gel, feutre fin, plume, crayon) + 6 nouveaux styles → **12** | ✔ 15 tests stylos (27 mutations détectées), golden par stylo, 12 styles × 6 papiers en intégrité |
+| J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡ ő ā ș…) | ✔ 4 tests ; libellés imprimés de la feuille d'examen : restent en français (à localiser avec l'interface, J4) |
 | J4 | convertisseur (UI, API, exports, import) | à faire |
 | J5 | comptes | à faire (Supabase requis) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |

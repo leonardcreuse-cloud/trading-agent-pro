@@ -42,6 +42,31 @@
       id: 'ronde', name: 'Ronde appliquée', sub: 'Grosses boucles, trait doux',
       p: { slant: 5, size: 1.1, wid: 1.14, join: 0.22, loop: 0.6, smooth: 1, gap: 0.1, wordGap: 1.25, jitter: 0.5, sizeVar: 0.03, slantVar: 1.5, baseVar: 0.02, widVar: 0.04, tail: 0.35, asc: 0.92, desc: 0.95, cap: 0.97, pressure: 1.05, penW: 1.12, driftSlant: 2, lineSlope: 0.2, lineJit: 0.18, leading: 1.05, skip: 0.5, dotTick: 0.05 },
     },
+    // ---- styles 7 à 12 (l'ordre compte : les offres donnent accès aux N premiers) ----
+    {
+      id: 'ecolier', name: 'Écolier appliqué', sub: 'Grande, liée, très régulière',
+      p: { slant: 7, size: 1.14, wid: 1.1, join: 0.85, loop: 0.7, smooth: 1, gap: 0.04, wordGap: 1.35, jitter: 0.45, sizeVar: 0.025, slantVar: 1.2, baseVar: 0.015, widVar: 0.03, tail: 0.8, asc: 0.95, desc: 0.95, driftSlant: 1.6, driftSize: 0.03, driftBase: 0.02, lineSlope: 0.15, lineJit: 0.12, leading: 1.08, skip: 0.45, pressure: 1.05, penW: 1.06, dotTick: 0.05 },
+    },
+    {
+      id: 'compacte', name: 'Compacte', sub: 'Petite, serrée, économe en place',
+      p: { slant: 9, size: 0.84, wid: 0.88, join: 0.62, loop: 0.3, smooth: 0.8, gap: -0.02, wordGap: 0.8, jitter: 0.85, sizeVar: 0.05, slantVar: 2.4, baseVar: 0.035, widVar: 0.07, tail: 0.6, driftSlant: 3, lineSlope: 0.3, lineJit: 0.25, leading: 0.9, skip: 0.9, penW: 0.92 },
+    },
+    {
+      id: 'architecte', name: 'Technique', sub: 'Droite, anguleuse, très lisible',
+      p: { slant: 0, size: 0.93, wid: 0.92, join: 0, loop: 0, smooth: 0.35, gap: 0.12, wordGap: 1.4, jitter: 0.35, sizeVar: 0.02, slantVar: 0.9, baseVar: 0.012, widVar: 0.03, tail: 0, asc: 1.08, desc: 0.9, cap: 1.04, dotTick: 0, driftSlant: 1, driftSize: 0.02, driftBase: 0.015, lineSlope: 0.1, lineJit: 0.08, skip: 0.3, pressure: 1.1 },
+    },
+    {
+      id: 'aeree', name: 'Aérée', sub: 'Large, espacée, facile à lire',
+      p: { slant: 4, size: 1.18, wid: 1.12, join: 0.3, loop: 0.5, smooth: 1, gap: 0.2, wordGap: 1.55, jitter: 0.5, sizeVar: 0.03, slantVar: 1.5, baseVar: 0.02, widVar: 0.04, tail: 0.4, asc: 0.95, desc: 0.95, cap: 0.98, driftSlant: 2, lineSlope: 0.2, lineJit: 0.15, leading: 1.14, skip: 0.5, dotTick: 0.05 },
+    },
+    {
+      id: 'brouillon', name: 'Brouillon', sub: 'Notes prises à toute vitesse',
+      p: { slant: 15, size: 0.9, wid: 0.8, join: 0.9, loop: 0.15, smooth: 0.5, gap: -0.04, wordGap: 0.78, jitter: 1.85, sizeVar: 0.11, slantVar: 5.5, baseVar: 0.09, widVar: 0.14, tail: 1.3, lateShift: 2.4, dotTick: 0.7, pressure: 0.85, penW: 0.92, driftSlant: 6, driftSize: 0.1, driftBase: 0.1, driftPress: 0.24, lineSlope: 1.1, lineJit: 0.8, leading: 0.94, skip: 2.2 },
+    },
+    {
+      id: 'elegante', name: 'Élégante', sub: 'Penchée, élancée, hampes hautes',
+      p: { slant: 21, size: 0.98, wid: 0.86, join: 0.92, loop: 0.9, smooth: 1, gap: 0, wordGap: 1.1, jitter: 0.45, sizeVar: 0.025, slantVar: 1.2, baseVar: 0.015, widVar: 0.03, tail: 1.3, asc: 1.28, desc: 1.2, cap: 1.18, driftSlant: 2, driftSize: 0.03, driftBase: 0.025, lineSlope: 0.15, lineJit: 0.1, leading: 1.1, skip: 0.4, dotTick: 0.1 },
+    },
   ];
 
   /** Paramètres utilisateur par défaut. */

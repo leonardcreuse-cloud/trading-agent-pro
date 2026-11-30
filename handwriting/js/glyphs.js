@@ -249,6 +249,12 @@
   SYM['§'] = () => J({ w: 0.7, s: [s(P(0.55, 1.8, 0.3, 1.95, 0.1, 1.75, 0.3, 1.45, 0.52, 1.2, 0.5, 0.85, 0.2, 0.7)), s(P(0.5, 0.85, 0.28, 0.6, 0.55, 0.4, 0.4, 0.15, 0.1, 0.25))] });
   SYM['№'] = () => J({ w: 1.2, s: [s(P(0.1, 1.9, 0.1, 0.0)), c(P(0.1, 1.9, 0.6, 0.0)), c(P(0.6, 0.0, 0.6, 1.9)), s(E(0.95, 1.55, 0.2, 0.3, 90, 450)), s(P(0.75, 0.4, 1.15, 0.4))] });
 
+  // ß : hampe, arche, puis panse ouverte
+  LOWER['ß'] = (S) => {
+    const A = 2.05 * S.asc;
+    return { w: 0.95, noOut: 1, s: [s(P(0.12, 0.0, 0.1, 0.9, 0.17, 1.7, 0.42, A, 0.68, A - 0.2, 0.62, 1.45, 0.3, 1.16, 0.7, 1.02, 0.88, 0.6, 0.74, 0.18, 0.44, -0.02, 0.16, 0.1))] };
+  };
+
   // ---------- marques diacritiques (ancrées au-dessus ou sous la lettre) ----------
   const MARKS = {
     '́': { above: 1, s: () => [late(P(-0.1, 0.12, 0.14, 0.42))] },                       // aigu
@@ -258,17 +264,28 @@
     '̃': { above: 1, s: () => [late(P(-0.2, 0.22, -0.06, 0.42, 0.08, 0.24, 0.22, 0.42))] }, // tilde
     '̌': { above: 1, s: () => [late(P(-0.18, 0.5, 0.0, 0.16, 0.18, 0.5))] },             // caron
     '̧': { above: 0, s: () => [late(P(0.06, 0.0, 0.1, -0.14, 0.2, -0.26, 0.1, -0.4, -0.06, -0.34))] }, // cédille
+    '\u030A': { above: 1, s: () => [late(E(0, 0.26, 0.11, 0.11, 90, 450))] },                     // rond en chef (å ů)
+    '\u0307': { above: 1, s: () => [dot(0, 0.34)] },                                              // point en chef (ż İ ė)
+    '\u0328': { above: 0, s: () => [late(P(0.2, 0.02, 0.1, -0.1, 0.2, -0.26, 0.38, -0.24))] },    // ogonek (ą ę į ų)
+    '\u0306': { above: 1, s: () => [late(P(-0.18, 0.42, -0.02, 0.2, 0.18, 0.42))] },              // brève (ğ ă ŭ)
+    '\u0304': { above: 1, s: () => [late(P(-0.18, 0.3, 0.18, 0.33))] },                           // macron (ā ē ō)
+    '\u030B': { above: 1, s: () => [late(P(-0.22, 0.12, -0.06, 0.42)), late(P(0.04, 0.12, 0.2, 0.42))] }, // double aigu (ő ű)
+    '\u0326': { above: 0, s: () => [late(P(0.04, -0.02, 0.08, -0.14, -0.02, -0.3))] },            // virgule souscrite (ș ț)
   };
 
   // alias typographiques
   const ALIAS = {
     '’': "'", '‘': "'", '`': "'", 'ʼ': "'",
     '“': '"', '”': '"', '„': '"',
+    'ẞ': 'ß',
     '‐': '-', '‑': '-', '−': '-', '­': '-',
     ' ': ' ', ' ': ' ', ' ': ' ', ' ': ' ', ' ': ' ',
   };
 
   const COMBINING = new RegExp('[̀-ͯ]', 'g');
+
+  /** Lettres barrées : lettre de base + trait ajouté (ø Ø ł Ł). */
+  const SLASHED = { 'ø': ['o', 'o'], 'Ø': ['O', 'o'], 'ł': ['l', 'l'], 'Ł': ['L', 'L'] };
 
   /** Ligatures œ æ composées de deux glyphes. */
   const LIGS = { 'œ': ['o', 'e'], 'æ': ['a', 'e'], 'Œ': ['O', 'E'], 'Æ': ['A', 'E'] };
@@ -350,6 +367,32 @@
         const shifted = b.s.map((t) => Object.assign({}, t, { p: t.p.map((q) => [q[0] + dx, q[1]]), cont: t === b.s[0] ? 0 : t.cont }));
         const g2 = { w: dx + b.w, noJoin: 1, s: a.s.map((t) => Object.assign({}, t)).concat(shifted) };
         return { g: prep(g2), ch: chIn };
+      }
+      // ı (i sans point)
+      if (ch === 'ı') {
+        const i = raw('i');
+        if (i) return { g: prep(Object.assign({}, i, { s: i.s.filter((t) => !t.dot) })), ch: chIn };
+      }
+      // ø Ø ł Ł : lettre de base + barre
+      if (SLASHED[ch]) {
+        const b = raw(SLASHED[ch][0]);
+        if (b) {
+          const xr = xRange(b.s), w = xr[1] - xr[0], kind = SLASHED[ch][1];
+          const H = SLASHED[ch][0] === 'O' ? 1.95 * style.cap : 1;
+          const bar = kind === 'o' ? P(xr[0] + 0.08 * w, -0.04, xr[1] - 0.08 * w, H + 0.04)
+            : ch === 'Ł' ? P(-0.08, 0.62, 0.44, 1.05)
+              : P(xr[0] - 0.12, 1.05, xr[0] + 0.44, 1.4);
+          return { g: prep(Object.assign({}, b, { noJoin: 1, s: b.s.map((t) => Object.assign({}, t)).concat([late(bar)]) })), ch: chIn };
+        }
+      }
+      // ¿ ¡ : « ? » et « ! » retournés d'un demi-tour (le tracé commence côté point)
+      if (ch === '¿' || ch === '¡') {
+        const q = raw(ch === '¿' ? '?' : '!');
+        if (q) {
+          const H = 1.95;
+          const g2 = Object.assign({}, q, { s: q.s.map((t) => Object.assign({}, t, { p: t.p.map((pt) => [q.w - pt[0], H - pt[1]]).reverse() })) });
+          return { g: prep(g2), ch: chIn };
+        }
       }
       // décomposition NFD : lettre de base + marques
       const d = ch.normalize('NFD');

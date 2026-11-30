@@ -87,3 +87,21 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
      automatique des tests ramassait les `.ts` de `web/` → script `npm test` du moteur rendu explicite.
 - Limites : aucune barre d'outils d'annotation tant que l'interface n'existe pas (jalon J4) ; les marqueurs sont du texte à saisir.
 
+## 2026-11-30 · J3 (2/3) et (3/3) — stylos, 12 styles, compléments latins
+
+- **Stylos** : gel, feutre fin, plume, crayon (`js/ink.js` : table `PENS` + `drawStrokePen`), grain du papier et teinte par stylo dans
+  `render.js`. Le stylo à bille n'est pas touché : une **signature figée** (600 traits, mesurée sur le `ink.js` du commit précédent
+  récupéré dans git) prouve que son arithmétique est identique ; les empreintes golden `scan150`/`photo150`/`marks150` sont inchangées.
+- Défaut trouvé à l'œil et corrigé : la plume ajoutait un point en fin de mot (« machine. », « Watt: ») qui se lisait comme de la
+  ponctuation — inacceptable pour un outil qui garantit le texte exact. Boulette de fin supprimée pour la plume, adoucie pour le feutre.
+- Mutation : 27 défauts introduits (sens de la plume, densités, bavure, teintes, constantes de la bille…) ; premier passage 4 survivants
+  (test qui relisait la table qu'il vérifiait ; arithmétique de la bille non épinglée ; 2 constantes à 2 % près) → signature élargie à
+  600 traits et listes explicites ; final 27/27.
+- **Styles 7–12** : écolier, compacte, technique, aérée, brouillon (adouci après un premier rendu peu lisible), élégante. STARTER peut
+  désormais honorer « 10 styles » : le test `it.fails` de J2 a été remplacé par un test normal.
+- **Latin** : å ø ß ẞ ł ą ę ż ğ ı İ ¿ ¡ ő ű ā ē ō ă ů ș ț… (marques ajoutées : rond, point en chef, ogonek, brève, macron, double aigu,
+  virgule souscrite ; ø/ł = lettre + barre ; ¿ ¡ = ? ! retournés). `tests/latin.test.js` : tous dessinés (aucun repli), bornés, dans les
+  12 styles, texte multilingue exact sur 72 combinaisons style × papier.
+- Droits par offre : `pens` et `annotations` ajoutés à `plans.ts` (prix inchangés, en attente de validation du plan tarifaire).
+- Reste hors périmètre : libellés imprimés de la feuille d'examen (français) ; grec/cyrillique.
+

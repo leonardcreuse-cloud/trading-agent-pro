@@ -92,10 +92,8 @@ describe('offres : cohérence avec le moteur', () => {
     expect(engine.styles.STYLES.length).toBeGreaterThanOrEqual(PLANS.free.features.styleLimit ?? 0);
   });
 
-  // PROMESSE ENCORE FAUSSE : STARTER annonce 10 styles, le moteur en a 6 (jalon J3 : en créer au moins 4).
-  // `it.fails` passe tant que la promesse est fausse et ÉCHOUE dès qu'elle devient vraie : il faudra alors retirer `.fails`.
-  // Aucune page de tarifs ne doit afficher « 10 styles » avant ce moment.
-  it.fails('STARTER : le moteur sait dessiner les 10 styles annoncés (à livrer en J3)', () => {
+  // Promesse tenue depuis J3 (12 styles). Si quelqu'un réduit la liste du moteur, ce test échoue avant toute page de tarifs fausse.
+  it('STARTER : le moteur sait dessiner les 10 styles annoncés', () => {
     const { engine } = loadEngine();
     expect(engine.styles.STYLES.length).toBeGreaterThanOrEqual(PLANS.starter.features.styleLimit ?? 0);
   });

@@ -15,7 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
-const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+// Connexion DIRECTE (sans pooleur) de préférence : le verrou consultatif de session ne survit pas à un pooleur en mode transaction.
+const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 if (!url) {
   console.error('DATABASE_URL (ou POSTGRES_URL) est requis.');
   process.exit(2);

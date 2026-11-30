@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 if (process.env.VERCEL_ENV !== 'production') {
   console.log(`[predeploy] ignoré (VERCEL_ENV=${process.env.VERCEL_ENV ?? 'absent'} : seule la production migre la base)`);
   process.exit(0);

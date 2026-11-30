@@ -157,8 +157,9 @@ compacte, technique, aérée, brouillon, élégante.
   (formule Pro). Root Directory `handwriting/web`, Node 22, fichiers hors racine inclus. **Non relié à git, aucun déploiement** : rien
   n'est public. Relier le dépôt GitHub (ou déployer à la main) est une décision à prendre.
 - **Store Blob privé `manuscrit-conversions`** (Francfort), connecté au projet (`BLOB_READ_WRITE_TOKEN` en production, preview, development).
-- **Base Neon : à faire une fois dans le tableau de bord** (l'API Vercel ne peut pas accepter les conditions de Neon) : projet `manuscrit` →
-  Storage → Create → Neon → connecter au projet. Vercel pose alors `DATABASE_URL`/`POSTGRES_URL`.
+- **Base Neon `neon-lime-car`** installée par l'utilisateur depuis le tableau de bord (conditions à accepter à la main) et connectée au projet :
+  `DATABASE_URL` (poolée), `DATABASE_URL_UNPOOLED` (directe, utilisée par les migrations) et les variables `PG*`/`POSTGRES_*`. L'installation a aussi
+  activé **Neon Auth** (`NEON_AUTH_BASE_URL`) : option sérieuse pour l'authentification du jalon J5, à évaluer à ce moment-là.
 - **Migrations au déploiement** : `vercel-build` exécute `scripts/predeploy.mjs` — migrations puis synchronisation des offres, **production
   seulement** ; les aperçus ne touchent jamais à la base ; un échec interrompt le déploiement. Personne n'a à manipuler la chaîne de connexion.
 

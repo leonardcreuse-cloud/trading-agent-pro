@@ -83,6 +83,12 @@ describe('db-migrate', () => {
     expect((await empty.pool.query('select count(*)::int as n from migrations.applied')).rows[0].n).toBe(before);
   });
 
+  it('préfère l\u2019URL directe (sans pooleur) à l\u2019URL poolée quand les deux existent', async () => {
+    const r = await run(MIGRATE, { DATABASE_URL_UNPOOLED: empty.url(), DATABASE_URL: 'postgres://u:x@127.0.0.1:1/inexistant' }, ['--status']);
+    expect(r.status, r.out).toBe(0);
+    expect(r.out).toMatch(/appliquée\(s\)/);
+  });
+
   it('refuse de démarrer sans URL (code 2) et ne divulgue pas l’URL en cas d’échec de connexion', async () => {
     expect((await run(MIGRATE, {})).status).toBe(2);
     const r = await run(MIGRATE, { DATABASE_URL: 'postgres://u:motdepasse-secret@127.0.0.1:1/x' });

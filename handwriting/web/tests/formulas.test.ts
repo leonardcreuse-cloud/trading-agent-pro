@@ -68,3 +68,21 @@ describe('tableaux : moteur dans Node (même chemin que le rendu serveur)', () =
     expect(doc.tables).toBeUndefined();
   });
 });
+
+describe('mode photo : décor et intensité', () => {
+  it('le décor et l\'intensité changent réellement la prise de vue (bureau sombre plus sombre que bureau blanc)', async () => {
+    const doc = engine.layout.buildDocument('Une page photographiée.', cfg());
+    const base = { pxPerMm: 50 / 25.4, inkColor: 'bleu' as const, seed: 'f', age: 0, mode: 'photo' as const, strength: 0.7, lid: 'white' as const, showThrough: 0.4, manip: 0.3 };
+    const mean = async (desk: 'wood' | 'white' | 'dark', strength = 0.7) => {
+      const cv = await engine.render.renderPage(doc, 0, { ...base, desk, strength });
+      const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      let t = 0;
+      for (let i = 0; i < d.length; i += 4) t += (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+      return t / (d.length / 4);
+    };
+    const [wood, white, dark] = [await mean('wood'), await mean('white'), await mean('dark')];
+    expect(dark).toBeLessThan(wood);
+    expect(white).toBeGreaterThan(dark);
+    expect(Math.abs((await mean('wood', 1)) - wood)).toBeGreaterThan(0.2);                 // l'intensité modifie le rendu
+  }, 120_000);
+});

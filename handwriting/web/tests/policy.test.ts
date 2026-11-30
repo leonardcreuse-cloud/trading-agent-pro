@@ -32,6 +32,11 @@ describe('mise en page : format, marges, alignement, en-tête', () => {
     for (const id of ['pro', 'premium']) expect(codes(id, base({ imperfections: 3 })), id).toEqual([]);
     for (const bad of [4, -1, 1.5, '2']) expect(codes('premium', { ...base(), imperfections: bad }), String(bad)).toEqual(['invalid']);
   });
+  it('mode photo : décor et intensité validés (bornes), acceptés dès que le rendu photo l\'est', () => {
+    expect(codes('pro', base({ mode: 'photo', scene: 'dark', photoStrength: 0.5, photoManip: 1 }))).toEqual([]);
+    expect(codes('free', base({ mode: 'photo', scene: 'dark' }))).toEqual(['mode_locked']);
+    for (const bad of [{ scene: 'plage' }, { photoStrength: 0.1 }, { photoStrength: 1.5 }, { photoManip: -0.1 }, { photoManip: 2 }]) expect(codes('premium', { ...base({ mode: 'photo' }), ...bad }), JSON.stringify(bad)).toEqual(['invalid']);
+  });
   it('formes invalides refusées : format inconnu, marges, alignement, en-tête trop long ou à clé inconnue', () => {
     for (const bad of [{ format: 'a3' }, { margins: 'xl' }, { align: 'justify' }, { pageNumbers: 'oui' }, { header: { nom: 'x'.repeat(61) } }, { header: { pirate: 'x' } }, { header: 'nom' }]) {
       expect(codes('premium', { ...base(), ...bad }), JSON.stringify(bad)).toEqual(['invalid']);

@@ -2,7 +2,7 @@
 
 import { useMemo, type KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ALIGN_IDS, HEADER_KEYS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, type InkId, type PaperId, type PenId } from '@/config/plans';
+import { ALIGN_IDS, HEADER_KEYS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, SCENE_IDS, type InkId, type PaperId, type PenId, type SceneId } from '@/config/plans';
 import type { Capabilities, SettingKey } from '@/lib/converter/policy';
 import { ChoiceCard, Section, useThumb } from './Gallery';
 import { Icon, type IconName } from './icons';
@@ -56,6 +56,11 @@ function ModeCard({ id, name, p }: { id: 'scan' | 'photo'; name: string; p: Base
   const bmp = useThumb(p.active, baseReq(p.state, p.sample, { mode: id }, 30), undefined, 60);
   const plan = ok ? null : unlockedBy((c) => c.modes.includes(id), p.styleIds);
   return <ChoiceCard selected={p.state.mode === id} locked={!ok} lockLabel={plan ?? undefined} onSelect={() => p.set({ mode: id })} title={name} bitmap={bmp} enabled={p.active} ratio="0.71" />;
+}
+
+function SceneCard({ id, name, p }: { id: SceneId; name: string; p: BaseProps }) {
+  const bmp = useThumb(p.active, baseReq(p.state, p.sample, { mode: 'photo', scene: id }, 30), undefined, 60);
+  return <ChoiceCard selected={p.state.scene === id} locked={false} onSelect={() => p.set({ scene: id })} title={name} bitmap={bmp} enabled={p.active} ratio="0.71" />;
 }
 
 /** Format, marges, alignement, numéros de page — et, sur la feuille d'examen, l'en-tête à remplir. */
@@ -179,12 +184,25 @@ export function Inspector({ state, caps, styleIds, set, meta, text, tab, onTab, 
           </>
         )}
         {currentTab === 'look' && (
-          <Section title={t('look.title')} hint={t('look.hint')}>
-            <div className={`${styles.cards} ${styles.cards3}`}>
-              <ModeCard id="scan" name={tc('modeScan')} p={base(true)} />
-              <ModeCard id="photo" name={tc('modePhoto')} p={base(true)} />
-            </div>
-          </Section>
+          <>
+            <Section title={t('look.title')} hint={t('look.hint')}>
+              <div className={`${styles.cards} ${styles.cards3}`}>
+                <ModeCard id="scan" name={tc('modeScan')} p={base(true)} />
+                <ModeCard id="photo" name={tc('modePhoto')} p={base(true)} />
+              </div>
+            </Section>
+            {state.mode === 'photo' && (
+              <Section title={t('scene.title')} hint={t('scene.hint')}>
+                <div className={`${styles.cards} ${styles.cards3}`}>
+                  {SCENE_IDS.map((id) => <SceneCard key={id} id={id} name={t(`scene.options.${id}`)} p={base(true)} />)}
+                </div>
+                <div className={styles.sliders}>
+                  <label className={styles.slider}><span>{t('scene.strength')}</span><input type="range" min={0.3} max={1} step={0.05} value={state.photoStrength} onChange={(e) => set({ photoStrength: Number(e.target.value) })} data-testid="photo-strength" /><output>{state.photoStrength.toFixed(2)}</output></label>
+                  <label className={styles.slider}><span>{t('scene.folds')}</span><input type="range" min={0} max={1} step={0.05} value={state.photoManip} onChange={(e) => set({ photoManip: Number(e.target.value) })} data-testid="photo-folds" /><output>{state.photoManip.toFixed(2)}</output></label>
+                </div>
+              </Section>
+            )}
+          </>
         )}
         {currentTab === 'adjust' && (
           <Section title={t('adjust.title')} hint={t('adjust.hint')}>

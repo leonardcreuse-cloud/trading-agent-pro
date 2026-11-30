@@ -307,3 +307,10 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - **Vérifié** : 6 tests moteur (identité au niveau 0, intégrité à tous les niveaux avec annotations/formules/tableaux/listes, taux par niveau, faute toujours distincte du mot, liaison au mot, taches sous la ligne et dans la page) ;
   **mutation : 11 défauts introduits, 11 détectés** (2 mutants équivalents écartés avec le code mort qu'ils révélaient) ; test serveur sur base réelle ; e2e navigateur.
 
+
+## 2026-11-30 · V2 (2/n) — Scène de la photo
+
+- Mode photo (Pro+) : **décor** (bureau en bois / blanc / sombre), **réalisme de la prise de vue** (0,3–1) et **pliures de la feuille** (0–1) réglables, avec vignettes vivantes des trois décors.
+  Aperçu et export utilisent les mêmes réglages (l'aperçu avait auparavant 0,2 de pliures contre 0,3 à l'export : harmonisé à 0,3). Défauts inchangés (bois, 0,7, 0,3) : golden identique.
+- Validation serveur (bornes) ; sans effet en mode scan. **Vérifié** : 3 tests (validation, modèle, rendu réel : bureau sombre plus sombre que bois, blanc plus clair que sombre, l'intensité change le rendu).
+

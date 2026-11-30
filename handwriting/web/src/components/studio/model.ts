@@ -1,4 +1,4 @@
-import { ALIGN_IDS, HEADER_KEYS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, type AlignId, type InkId, type MarginId, type PageSizeId, type PaperId, type PenId } from '@/config/plans';
+import { ALIGN_IDS, HEADER_KEYS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, SCENE_IDS, type AlignId, type InkId, type MarginId, type PageSizeId, type PaperId, type PenId, type SceneId } from '@/config/plans';
 import type { Capabilities, SettingKey } from '@/lib/converter/policy';
 
 /** État de l'Atelier : tout ce que l'utilisateur règle. Sérialisable (brouillon local) et adapté aux droits de l'offre. */
@@ -19,6 +19,10 @@ export interface StudioState {
   pageNumbers: boolean;
   /** Imperfections : 0 = propre ; 1–3 = mots ratés puis barrés et taches d'encre. */
   imperfections: number;
+  /** Mode photo : décor, intensité de la prise de vue (0,3–1), pliures de la feuille (0–1). */
+  scene: SceneId;
+  photoStrength: number;
+  photoManip: number;
   /** En-tête de la feuille d'examen (nom, prénom, n° étudiant, date, épreuve). */
   header: Partial<Record<(typeof HEADER_KEYS)[number], string>>;
 }
@@ -36,7 +40,7 @@ export function newSeed(): string {
 }
 
 export function defaultState(text: string): StudioState {
-  return { text, markdown: false, style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', settings: {}, seed: 'preview', exportDpi: 150, format: 'a4', margins: 'normal', align: 'left', pageNumbers: false, imperfections: 0, header: {} };
+  return { text, markdown: false, style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', settings: {}, seed: 'preview', exportDpi: 150, format: 'a4', margins: 'normal', align: 'left', pageNumbers: false, imperfections: 0, scene: 'wood', photoStrength: 0.7, photoManip: 0.3, header: {} };
 }
 
 const KEY = 'manuscrit.studio.v1';
@@ -77,6 +81,9 @@ export function sanitizeDraft(d: Record<string, unknown>): Partial<StudioState> 
   if (typeof d.margins === 'string' && (MARGIN_IDS as readonly string[]).includes(d.margins)) out.margins = d.margins as MarginId;
   if (typeof d.align === 'string' && (ALIGN_IDS as readonly string[]).includes(d.align)) out.align = d.align as AlignId;
   if (typeof d.pageNumbers === 'boolean') out.pageNumbers = d.pageNumbers;
+  if (typeof d.scene === 'string' && (SCENE_IDS as readonly string[]).includes(d.scene)) out.scene = d.scene as SceneId;
+  if (typeof d.photoStrength === 'number' && Number.isFinite(d.photoStrength)) out.photoStrength = Math.min(1, Math.max(0.3, d.photoStrength));
+  if (typeof d.photoManip === 'number' && Number.isFinite(d.photoManip)) out.photoManip = Math.min(1, Math.max(0, d.photoManip));
   if (typeof d.imperfections === 'number' && Number.isInteger(d.imperfections) && d.imperfections >= 0 && d.imperfections <= 3) out.imperfections = d.imperfections;
   if (d.header && typeof d.header === 'object') {
     const h: StudioState['header'] = {};
@@ -118,7 +125,7 @@ export function toRequest(s: StudioState, caps: Capabilities, dpi: number) {
   const settings: Record<string, number> = {};
   for (const k of caps.settings) { const v = s.settings[k]; if (v !== undefined) settings[k] = v; }
   return { text: s.text.length ? s.text : ' ', style: s.style, paper: s.paper, pen: s.pen, ink: s.ink, mode: s.mode, dpi, marks: true, markdown: s.markdown, settings,
-    format: s.format, margins: s.margins, align: s.align, pageNumbers: s.pageNumbers, imperfections: s.imperfections, header: s.paper === 'exam' ? s.header : {}, seed: s.seed === 'preview' ? undefined : s.seed };
+    format: s.format, margins: s.margins, align: s.align, pageNumbers: s.pageNumbers, imperfections: s.imperfections, scene: s.scene, photoStrength: s.photoStrength, photoManip: s.photoManip, header: s.paper === 'exam' ? s.header : {}, seed: s.seed === 'preview' ? undefined : s.seed };
 }
 
 export const countWords = (t: string): number => (t.trim() ? t.trim().split(/\s+/).length : 0);

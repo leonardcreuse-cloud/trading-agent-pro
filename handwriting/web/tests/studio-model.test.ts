@@ -17,6 +17,8 @@ describe('brouillon', () => {
     expect(d).toEqual({ format: 'a5', margins: 'wide', align: 'center', pageNumbers: true, imperfections: 2, header: { nom: 'Dupont', date: 'x'.repeat(60) } });
     expect(sanitizeDraft({ format: 'a3', margins: 'xl', align: 'justify', pageNumbers: 'oui', imperfections: 7, header: 'nom' })).toEqual({});
     expect(sanitizeDraft({ imperfections: 1.5 })).toEqual({});
+    expect(sanitizeDraft({ scene: 'dark', photoStrength: 9, photoManip: -3 })).toEqual({ scene: 'dark', photoStrength: 1, photoManip: 0 });
+    expect(sanitizeDraft({ scene: 'plage', photoStrength: 'x', photoManip: NaN })).toEqual({});
   });
   it('un brouillon altéré ne garde que des valeurs valides', () => {
     const d = sanitizeDraft({ text: 'ok', style: '../x', paper: 'inconnu', pen: 'constructor', ink: 5, mode: 'cinema', seed: 'A', exportDpi: 175, settings: { size: 99, slantOffset: 'x', pressure: -4, zzz: 1 }, markdown: 'oui' });

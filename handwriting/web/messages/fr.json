@@ -415,6 +415,17 @@
           "2": "Naturel",
           "3": "Pressé"
         }
+      },
+      "scene": {
+        "title": "Scène de la photo",
+        "hint": "Où la feuille est posée et à quoi ressemble la prise de vue.",
+        "strength": "Réalisme de la prise de vue",
+        "folds": "Pliures et manipulation",
+        "options": {
+          "wood": "Bureau en bois",
+          "white": "Bureau blanc",
+          "dark": "Bureau sombre"
+        }
       }
     },
     "export": {

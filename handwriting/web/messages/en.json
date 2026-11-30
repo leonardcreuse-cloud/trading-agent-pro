@@ -415,6 +415,17 @@
           "2": "Natural",
           "3": "Hurried"
         }
+      },
+      "scene": {
+        "title": "Photo scene",
+        "hint": "Where the sheet lies and how the phone shot looks.",
+        "strength": "Shot realism",
+        "folds": "Folds and handling",
+        "options": {
+          "wood": "Wooden desk",
+          "white": "White desk",
+          "dark": "Dark desk"
+        }
       }
     },
     "export": {

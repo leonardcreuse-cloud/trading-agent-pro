@@ -18,7 +18,7 @@ export type CreateResult =
   | { ok: true; id: string; pages: number; plan: string }
   | { ok: false; status: 400 | 402 | 403 | 409 | 422 | 429 | 500; code: string; violations?: Violation[]; details?: Record<string, unknown> };
 
-interface StoredParams { style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean; settings: ConvertRequest['settings']; watermark: boolean; format?: string; margins?: string; align?: string; pageNumbers?: boolean; header?: Record<string, string>; imperfections?: number }
+interface StoredParams { style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean; settings: ConvertRequest['settings']; watermark: boolean; format?: string; margins?: string; align?: string; pageNumbers?: boolean; header?: Record<string, string>; imperfections?: number; scene?: string; photoStrength?: number; photoManip?: number }
 
 function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: StoredParams, seed: string): LayoutConfig {
   const paper = engine.papers.PAPERS[p.paper];
@@ -32,8 +32,8 @@ function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: Stored
 
 function renderOptions(p: StoredParams, seed: string): RenderOptions {
   return {
-    pxPerMm: p.dpi / 25.4, inkColor: p.ink as RenderOptions['inkColor'], pen: p.pen as RenderOptions['pen'], seed, age: 0, mode: p.mode, strength: 0.7,
-    desk: 'wood', lid: 'white', showThrough: 0.4, manip: 0.3, watermark: p.watermark,
+    pxPerMm: p.dpi / 25.4, inkColor: p.ink as RenderOptions['inkColor'], pen: p.pen as RenderOptions['pen'], seed, age: 0, mode: p.mode, strength: p.photoStrength ?? 0.7,
+    desk: p.scene === 'white' || p.scene === 'dark' ? p.scene : 'wood', lid: 'white', showThrough: 0.4, manip: p.photoManip ?? 0.3, watermark: p.watermark,
   };
 }
 
@@ -49,7 +49,7 @@ export async function createConversion(userId: string, input: unknown): Promise<
   }
   const r = checked.request;
   const params: StoredParams = { style: r.style, paper: r.paper, pen: r.pen, ink: r.ink, mode: r.mode, dpi: r.dpi, marks: r.marks, markdown: r.markdown, settings: r.settings, watermark: plan.features.watermark,
-    format: r.format, margins: r.margins, align: r.align, pageNumbers: r.pageNumbers, header: r.header, imperfections: r.imperfections };
+    format: r.format, margins: r.margins, align: r.align, pageNumbers: r.pageNumbers, header: r.header, imperfections: r.imperfections, scene: r.scene, photoStrength: r.photoStrength, photoManip: r.photoManip };
   const seed = r.seed ?? randomBytes(8).toString('hex');
   let doc: LayoutDoc;
   try { doc = engine.layout.buildDocument(r.text, layoutConfig(engine, params, seed)); } catch { return { ok: false, status: 422, code: 'layout_failed' }; }

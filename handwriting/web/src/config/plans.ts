@@ -28,6 +28,9 @@ export const MARGIN_IDS = ['narrow', 'normal', 'wide'] as const;
 export type MarginId = (typeof MARGIN_IDS)[number];
 export const ALIGN_IDS = ['left', 'center', 'right'] as const;
 export type AlignId = (typeof ALIGN_IDS)[number];
+/** Décor et intensité de la photo (mode photo). */
+export const SCENE_IDS = ['wood', 'white', 'dark'] as const;
+export type SceneId = (typeof SCENE_IDS)[number];
 export const HEADER_KEYS = ['nom', 'prenom', 'numero', 'date', 'epreuve'] as const;
 export const ANNOTATION_KINDS = ['hl', 'ul', 'st', 'ci', 'bx'] as const;
 export type AnnotationKind = (typeof ANNOTATION_KINDS)[number];

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  ALIGN_IDS, ANNOTATION_KINDS, HEADER_KEYS, HIGHLIGHTER_COLORS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, getPlan,
+  ALIGN_IDS, ANNOTATION_KINDS, HEADER_KEYS, HIGHLIGHTER_COLORS, INK_IDS, MARGIN_IDS, PAGE_SIZE_IDS, PAPER_IDS, PEN_IDS, SCENE_IDS, getPlan,
   type AnnotationKind, type PlanConfig,
 } from '@/config/plans';
 
@@ -46,6 +46,10 @@ export const requestSchema = z.strictObject({
   pageNumbers: z.boolean().optional(),
   /** Imperfections 0–3 : mots ratés puis barrés, taches d'encre (plafond selon l'offre). */
   imperfections: z.number().int().min(0).max(3).optional(),
+  /** Mode photo : décor (bureau), intensité de la prise de vue, pliures de la feuille. Sans effet en mode scan. */
+  scene: z.enum(SCENE_IDS).optional(),
+  photoStrength: z.number().min(0.3).max(1).optional(),
+  photoManip: z.number().min(0).max(1).optional(),
   header: z.strictObject(Object.fromEntries(HEADER_KEYS.map((k) => [k, z.string().max(60).optional()])) as Record<(typeof HEADER_KEYS)[number], z.ZodOptional<z.ZodString>>).optional(),
   settings: z.strictObject({
     size: range('size').optional(), slantOffset: range('slantOffset').optional(), wordSpacing: range('wordSpacing').optional(),

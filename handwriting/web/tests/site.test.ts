@@ -87,13 +87,13 @@ describe('référencement', () => {
   });
 
   it('plan du site : chaque page publique dans chaque langue avec ses alternates ; les pages légales seulement une fois complétées', () => {
-    expect(legalComplete()).toBe(false);                                                   // état actuel : informations à compléter
+    expect(legalComplete()).toBe(true);                                                    // informations de l'éditeur renseignées : pages légales indexables
     const s = sitemap();
     const urls = s.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
     for (const u of urls) expect(u.startsWith('https://calamo.example/')).toBe(true);
     for (const path of PUBLIC_PATHS.filter((p) => !p.startsWith('/legal'))) for (const l of ['en', 'fr']) expect(urls).toContain(`https://calamo.example/${l}${path}`);
-    expect(urls.some((u) => u.includes('/legal/'))).toBe(false);
+    for (const p of ['terms', 'privacy', 'notice']) for (const l of ['en', 'fr']) expect(urls).toContain(`https://calamo.example/${l}/legal/${p}`);
     for (const e of s) { expect(Object.keys(e.alternates!.languages!).sort()).toEqual(['en', 'fr']); }
     for (const p of PRIVATE_PATHS) expect(urls.some((u) => u.endsWith(p)), p).toBe(false);
   });
@@ -113,7 +113,8 @@ describe('informations légales', () => {
   const filled = { publisher: 'X', address: 'Y', registration: 'Z', director: 'W', email: 'a@b.c' };
 
   it('rien n\'est inventé : tant que l\'éditeur n\'a rien renseigné, tout est signalé comme manquant', () => {
-    expect(missingLegalFields(LEGAL).sort()).toEqual(['address', 'director', 'email', 'publisher', 'registration']);
+    expect(missingLegalFields(LEGAL)).toEqual([]);
+    expect(missingLegalFields({ vatRegime: 'franchise' }).sort()).toEqual(['address', 'director', 'email', 'publisher', 'registration']);
     expect(legalComplete({ ...filled, vatRegime: 'franchise' })).toBe(true);
     expect(legalComplete({ ...filled, address: ' ', vatRegime: 'franchise' })).toBe(false);
   });

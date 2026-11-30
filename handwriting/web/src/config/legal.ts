@@ -31,16 +31,15 @@ export interface LegalInfo {
 }
 
 export const LEGAL: LegalInfo = {
-  publisher: undefined,
-  legalForm: undefined,
-  address: undefined,
-  registration: undefined,
+  publisher: 'Leonard Creuse',
+  legalForm: 'Entrepreneur individuel (micro-entreprise)',
+  address: '2 bis rue Dambourney, 76100 Rouen, France',
+  registration: '132312810 (SIREN)',
   vat: undefined,
-  // Hypothèse micro-entreprise : franchise en base de TVA tant que les seuils ne sont pas dépassés. À CONFIRMER auprès de l'administration
-  // (impots.gouv.fr) avant l'ouverture de la facturation ; passer à 'standard' dès l'assujettissement (et renseigner `vat`).
+  // Franchise en base de TVA (micro-entrepreneur, confirmé par le titulaire le 2026-11-30) ; passer à 'standard' dès l'assujettissement (et renseigner `vat`).
   vatRegime: 'franchise',
-  director: undefined,
-  email: undefined,
+  director: 'Leonard Creuse',
+  email: 'leonard.creuse@gmail.com',
   law: undefined,
 };
 

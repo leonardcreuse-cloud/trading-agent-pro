@@ -844,7 +844,7 @@
             "{publisher}",
             "Legal form: {legalForm}",
             "Address: {address}",
-            "SIRET: {registration}",
+            "SIREN / SIRET: {registration}",
             "{vatLine}",
             "Publication director: {director}",
             "Contact: {email}"

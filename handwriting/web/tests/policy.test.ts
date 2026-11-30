@@ -24,6 +24,14 @@ describe('mise en page : format, marges, alignement, en-tête', () => {
     for (const id of ['starter', 'pro', 'premium']) for (const f of ['a4', 'a5', 'letter'] as const) expect(codes(id, base({ format: f })), `${id} ${f}`).toEqual([]);
     for (const id of PLAN_IDS) expect(codes(id, base({ margins: 'narrow', align: 'center', pageNumbers: true })), id).toEqual([]);
   });
+  it('imperfections : plafond par offre (FREE 0, STARTER 2, PRO/PREMIUM 3), refusé avant tout rendu', () => {
+    expect(codes('free', base({ imperfections: 0 }))).toEqual([]);
+    expect(codes('free', base({ imperfections: 1 }))).toEqual(['imperfections_locked']);
+    expect(codes('starter', base({ imperfections: 2 }))).toEqual([]);
+    expect(codes('starter', base({ imperfections: 3 }))).toEqual(['imperfections_locked']);
+    for (const id of ['pro', 'premium']) expect(codes(id, base({ imperfections: 3 })), id).toEqual([]);
+    for (const bad of [4, -1, 1.5, '2']) expect(codes('premium', { ...base(), imperfections: bad }), String(bad)).toEqual(['invalid']);
+  });
   it('formes invalides refusées : format inconnu, marges, alignement, en-tête trop long ou à clé inconnue', () => {
     for (const bad of [{ format: 'a3' }, { margins: 'xl' }, { align: 'justify' }, { pageNumbers: 'oui' }, { header: { nom: 'x'.repeat(61) } }, { header: { pirate: 'x' } }, { header: 'nom' }]) {
       expect(codes('premium', { ...base(), ...bad }), JSON.stringify(bad)).toEqual(['invalid']);

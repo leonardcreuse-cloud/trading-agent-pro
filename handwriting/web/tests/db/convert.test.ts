@@ -163,6 +163,18 @@ describe('mise en page : formats, marges, alignement, en-tête', () => {
     expect(Math.round(svc.pageSizePt('letter').w)).toBe(612);
   }, 300_000);
 
+  it('imperfections : refusées en FREE avant tout quota, acceptées en STARTER jusqu\u2019au niveau 2, rendu intègre', async () => {
+    const u = await db.newUser('imp@x.test');
+    const before = await used(u);
+    expect(await svc.createConversion(u, { ...req(), imperfections: 1 })).toMatchObject({ ok: false, status: 403, code: 'not_in_plan' });
+    expect(await used(u)).toBe(before);
+    expect(await svc.createConversion(STARTER, { ...req({ dpi: 100 }), imperfections: 3 })).toMatchObject({ ok: false, status: 403 });
+    const r = await svc.createConversion(STARTER, { ...req({ text: 'Il y avait autrefois dans la maison un petit jardin entouré de grands arbres fruitiers. '.repeat(6), dpi: 100 }), imperfections: 2 });
+    expect(r.ok).toBe(true);
+    await drain();
+    if (r.ok) expect(await svc.getStatus(STARTER, r.id)).toMatchObject({ status: 'done' });
+  }, 300_000);
+
   it('en-tête de copie d\u2019examen : accepté avec la feuille d\u2019examen, valeurs trop longues refusées', async () => {
     const r = await svc.createConversion(STARTER, { ...req({ paper: 'exam', text: 'Réponse.', dpi: 100 }), header: { nom: 'Dupont', prenom: 'Marie' } });
     expect(r.ok).toBe(true);

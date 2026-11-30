@@ -49,6 +49,8 @@ export interface LayoutConfig {
   math?: boolean;
   /** Alignement du texte (titres et paragraphes) : défaut « left ». */
   align?: 'left' | 'center' | 'right';
+  /** Imperfections 0–3 : mots ratés puis barrés (décor), taches d'encre. Défaut 0. */
+  imperfections?: number;
   /** Active les tableaux (lignes `| a | b |`) : texte par cellule, grille tracée au stylo. Désactivé par défaut. */
   tables?: boolean;
   cache?: Map<unknown, unknown>;

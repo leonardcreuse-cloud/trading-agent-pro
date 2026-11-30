@@ -18,7 +18,7 @@ export type CreateResult =
   | { ok: true; id: string; pages: number; plan: string }
   | { ok: false; status: 400 | 402 | 403 | 409 | 422 | 429 | 500; code: string; violations?: Violation[]; details?: Record<string, unknown> };
 
-interface StoredParams { style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean; settings: ConvertRequest['settings']; watermark: boolean; format?: string; margins?: string; align?: string; pageNumbers?: boolean; header?: Record<string, string> }
+interface StoredParams { style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean; settings: ConvertRequest['settings']; watermark: boolean; format?: string; margins?: string; align?: string; pageNumbers?: boolean; header?: Record<string, string>; imperfections?: number }
 
 function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: StoredParams, seed: string): LayoutConfig {
   const paper = engine.papers.PAPERS[p.paper];
@@ -26,7 +26,7 @@ function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: Stored
   return {
     paper: engine.papers.withFormat(paper, p.format, p.margins), S: engine.styles.resolve(p.style, p.settings), seed, paragraphMode: 'both', keepBreaks: true, markdown: p.markdown, detectTitles: true,
     underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: !!p.pageNumbers, header: p.header ?? {}, cache: new Map(), marks: p.marks, math: true, tables: true,
-    align: p.align === 'center' || p.align === 'right' ? p.align : 'left',
+    align: p.align === 'center' || p.align === 'right' ? p.align : 'left', imperfections: p.imperfections ?? 0,
   };
 }
 
@@ -49,7 +49,7 @@ export async function createConversion(userId: string, input: unknown): Promise<
   }
   const r = checked.request;
   const params: StoredParams = { style: r.style, paper: r.paper, pen: r.pen, ink: r.ink, mode: r.mode, dpi: r.dpi, marks: r.marks, markdown: r.markdown, settings: r.settings, watermark: plan.features.watermark,
-    format: r.format, margins: r.margins, align: r.align, pageNumbers: r.pageNumbers, header: r.header };
+    format: r.format, margins: r.margins, align: r.align, pageNumbers: r.pageNumbers, header: r.header, imperfections: r.imperfections };
   const seed = r.seed ?? randomBytes(8).toString('hex');
   let doc: LayoutDoc;
   try { doc = engine.layout.buildDocument(r.text, layoutConfig(engine, params, seed)); } catch { return { ok: false, status: 422, code: 'layout_failed' }; }

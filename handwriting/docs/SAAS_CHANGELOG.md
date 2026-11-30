@@ -295,3 +295,15 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
   (A5 refusé en FREE sans consommer de quota, accepté en STARTER ; PDF A5 ; en-tête), e2e navigateur (A5/Letter verrouillés, marges/alignement/numéros redessinent la page).
 - **Outil** : `tools/render-sample.js` accepte `--format --margins --align --numbers --header` pour contrôler un rendu à l'œil.
 
+
+## 2026-11-30 · V2 (1/n) — Imperfections : mots barrés puis réécrits, taches d'encre
+
+- **Réalisme** : option « Naturel » (niveaux 0–3). Un mot de 4 lettres ou plus est parfois écrit avec une faute plausible (lettres échangées, doublée, oubliée ou voisine), **barré**, puis réécrit correctement ;
+  quelques gouttes d'encre tombent entre deux lignes. Taux : 1,2 % / 3 % / 6 % des mots, 0,5 / 1,3 / 2,6 taches par page.
+- **Le texte n'est jamais altéré** : le mot barré est un *décor* (aucun jeton, hors du contrôle d'intégrité) ; la décision est liée au **mot et à son rang d'apparition** (modifier le texte ailleurs ne déplace pas les ratures) ;
+  ni chiffres, ni ponctuation, ni mots courts, ni mots collés par une espace insécable, ni formules ; fonctionne dans les cellules de tableau. Niveau 0 ou absent : document strictement identique (golden inchangé).
+- **Droits** : plafond par offre (`features.maxImperfections` : FREE 0, STARTER 2, PRO/PREMIUM 3), refus serveur avant tout quota (`imperfections_locked`). **À synchroniser en base** au déploiement (`db:sync-plans`, automatique en production).
+- **Interface** : section « Naturel » de l'onglet Stylo (4 niveaux, cadenas et offre sur ceux qui sont verrouillés).
+- **Vérifié** : 6 tests moteur (identité au niveau 0, intégrité à tous les niveaux avec annotations/formules/tableaux/listes, taux par niveau, faute toujours distincte du mot, liaison au mot, taches sous la ligne et dans la page) ;
+  **mutation : 11 défauts introduits, 11 détectés** (2 mutants équivalents écartés avec le code mort qu'ils révélaient) ; test serveur sur base réelle ; e2e navigateur.
+

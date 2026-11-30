@@ -3,7 +3,7 @@
 /**
  * Rend du texte (ou un fichier) en PNG avec le moteur, dans Node, pour contrôler un tracé à l'œil pendant le développement.
  *   node tools/render-sample.js sortie.png "texte" [--style semi] [--paper ruled] [--pen ballpoint] [--ink bleu] [--dpi 110] [--page 0] [--seed s]
- *                                                  [--marks] [--math] [--tables] [--format a4|a5|letter] [--margins narrow|normal|wide] [--align left|center|right] [--numbers] [--header '{"nom":"…"}'] [--file chemin.txt] [--crop x,y,w,h (fractions)]
+ *                                                  [--marks] [--math] [--tables] [--format a4|a5|letter] [--margins narrow|normal|wide] [--align left|center|right] [--numbers] [--imperfections 0-3] [--header '{"nom":"…"}'] [--file chemin.txt] [--crop x,y,w,h (fractions)]
  * Utilise @napi-rs/canvas de web/node_modules (installé avec l'application web : `cd web && npm ci`).
  */
 const path = require('node:path');
@@ -42,7 +42,7 @@ if (!out || !text) { console.error('usage : node tools/render-sample.js sortie.p
 (async () => {
   const paper = HW.papers.withFormat(HW.papers.PAPERS[opts.paper || 'ruled'], opts.format, opts.margins);
   const S = HW.styles.resolve(opts.style || 'semi', {});
-  const doc = HW.layout.buildDocument(text, { paper, S, seed: opts.seed || 'sample', paragraphMode: 'both', keepBreaks: true, markdown: false, detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: !!opts.numbers, header: opts.header ? JSON.parse(opts.header) : {}, align: opts.align || 'left', cache: new Map(), marks: !!opts.marks, math: !!opts.math, tables: !!opts.tables });
+  const doc = HW.layout.buildDocument(text, { paper, S, seed: opts.seed || 'sample', paragraphMode: 'both', keepBreaks: true, markdown: false, detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: !!opts.numbers, header: opts.header ? JSON.parse(opts.header) : {}, align: opts.align || 'left', imperfections: Number(opts.imperfections || 0), cache: new Map(), marks: !!opts.marks, math: !!opts.math, tables: !!opts.tables });
   const dpi = Number(opts.dpi || 110);
   const cv = await HW.render.renderPage(doc, Number(opts.page || 0), { pxPerMm: dpi / 25.4, inkColor: opts.ink || 'bleu', pen: opts.pen || 'ballpoint', seed: opts.seed || 'sample', age: 0, mode: 'scan', strength: 0.7, desk: 'wood', lid: 'white', showThrough: 0.4, manip: 0.3 });
   let outCv = cv;

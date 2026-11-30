@@ -17,6 +17,8 @@ export interface StudioState {
   margins: MarginId;
   align: AlignId;
   pageNumbers: boolean;
+  /** Imperfections : 0 = propre ; 1–3 = mots ratés puis barrés et taches d'encre. */
+  imperfections: number;
   /** En-tête de la feuille d'examen (nom, prénom, n° étudiant, date, épreuve). */
   header: Partial<Record<(typeof HEADER_KEYS)[number], string>>;
 }
@@ -34,7 +36,7 @@ export function newSeed(): string {
 }
 
 export function defaultState(text: string): StudioState {
-  return { text, markdown: false, style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', settings: {}, seed: 'preview', exportDpi: 150, format: 'a4', margins: 'normal', align: 'left', pageNumbers: false, header: {} };
+  return { text, markdown: false, style: 'semi', paper: 'ruled', pen: 'ballpoint', ink: 'bleu', mode: 'scan', settings: {}, seed: 'preview', exportDpi: 150, format: 'a4', margins: 'normal', align: 'left', pageNumbers: false, imperfections: 0, header: {} };
 }
 
 const KEY = 'manuscrit.studio.v1';
@@ -75,6 +77,7 @@ export function sanitizeDraft(d: Record<string, unknown>): Partial<StudioState> 
   if (typeof d.margins === 'string' && (MARGIN_IDS as readonly string[]).includes(d.margins)) out.margins = d.margins as MarginId;
   if (typeof d.align === 'string' && (ALIGN_IDS as readonly string[]).includes(d.align)) out.align = d.align as AlignId;
   if (typeof d.pageNumbers === 'boolean') out.pageNumbers = d.pageNumbers;
+  if (typeof d.imperfections === 'number' && Number.isInteger(d.imperfections) && d.imperfections >= 0 && d.imperfections <= 3) out.imperfections = d.imperfections;
   if (d.header && typeof d.header === 'object') {
     const h: StudioState['header'] = {};
     for (const k of HEADER_KEYS) { const v = (d.header as Record<string, unknown>)[k]; if (typeof v === 'string' && v.trim()) h[k] = v.slice(0, 60); }
@@ -105,6 +108,7 @@ export function clampToCaps(s: StudioState, caps: Capabilities): StudioState {
     mode: first(caps.modes as readonly ('scan' | 'photo')[], s.mode, 'scan'),
     exportDpi: Math.min(s.exportDpi, caps.maxDpi),
     format: first(caps.pageSizes as readonly PageSizeId[], s.format, 'a4'),
+    imperfections: Math.min(s.imperfections, caps.maxImperfections),
     settings,
   };
 }
@@ -114,7 +118,7 @@ export function toRequest(s: StudioState, caps: Capabilities, dpi: number) {
   const settings: Record<string, number> = {};
   for (const k of caps.settings) { const v = s.settings[k]; if (v !== undefined) settings[k] = v; }
   return { text: s.text.length ? s.text : ' ', style: s.style, paper: s.paper, pen: s.pen, ink: s.ink, mode: s.mode, dpi, marks: true, markdown: s.markdown, settings,
-    format: s.format, margins: s.margins, align: s.align, pageNumbers: s.pageNumbers, header: s.paper === 'exam' ? s.header : {}, seed: s.seed === 'preview' ? undefined : s.seed };
+    format: s.format, margins: s.margins, align: s.align, pageNumbers: s.pageNumbers, imperfections: s.imperfections, header: s.paper === 'exam' ? s.header : {}, seed: s.seed === 'preview' ? undefined : s.seed };
 }
 
 export const countWords = (t: string): number => (t.trim() ? t.trim().split(/\s+/).length : 0);

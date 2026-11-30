@@ -82,6 +82,7 @@ try {
   await page.click('[data-testid="tab-pen"]');
   await page.waitForTimeout(1500);
   check(!(await card('Stylo à bille').isDisabled()) && (await card('Plume').isDisabled()) && (await card('Crayon').isDisabled()), 'stylos : bille ouvert, plume et crayon verrouillés');
+  check(!(await page.locator('[data-testid="natural-0"]').isDisabled()) && (await page.locator('[data-testid="natural-1"]').isDisabled()) && (await page.locator('[data-testid="natural-3"]').isDisabled()), 'naturel : « aucun » ouvert, les niveaux d\u2019imperfections verrouillés pour un visiteur');
   check(await page.getByRole('radio', { name: /Rouge/ }).isDisabled() && !(await page.getByRole('radio', { name: /Noir/ }).isDisabled()), 'encres : rouge verrouillée, noire ouverte');
   await page.screenshot({ path: path.join(OUT, 'e2e-studio-pens.png') });
 

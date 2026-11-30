@@ -44,6 +44,8 @@ export const requestSchema = z.strictObject({
   margins: z.enum(MARGIN_IDS).optional(),
   align: z.enum(ALIGN_IDS).optional(),
   pageNumbers: z.boolean().optional(),
+  /** Imperfections 0–3 : mots ratés puis barrés, taches d'encre (plafond selon l'offre). */
+  imperfections: z.number().int().min(0).max(3).optional(),
   header: z.strictObject(Object.fromEntries(HEADER_KEYS.map((k) => [k, z.string().max(60).optional()])) as Record<(typeof HEADER_KEYS)[number], z.ZodOptional<z.ZodString>>).optional(),
   settings: z.strictObject({
     size: range('size').optional(), slantOffset: range('slantOffset').optional(), wordSpacing: range('wordSpacing').optional(),
@@ -55,7 +57,7 @@ export type ConvertRequest = z.infer<typeof requestSchema>;
 export type Violation =
   | { code: 'invalid'; issues: string[] }
   | { code: 'unknown_plan' }
-  | { code: 'style_locked' | 'style_unknown' | 'paper_locked' | 'page_size_locked' | 'pen_locked' | 'ink_locked' | 'mode_locked' | 'dpi_too_high' | 'setting_locked'; value?: string }
+  | { code: 'style_locked' | 'style_unknown' | 'paper_locked' | 'page_size_locked' | 'imperfections_locked' | 'pen_locked' | 'ink_locked' | 'mode_locked' | 'dpi_too_high' | 'setting_locked'; value?: string }
   | { code: 'annotation_locked'; kind: AnnotationKind }
   | { code: 'highlighter_color_locked'; color: string };
 
@@ -66,6 +68,7 @@ export interface Capabilities {
   pens: readonly string[];
   modes: readonly string[];
   pageSizes: readonly string[];
+  maxImperfections: number;
   maxDpi: number;
   annotations: readonly AnnotationKind[];
   highlighterColors: readonly string[];
@@ -78,7 +81,7 @@ export function capabilities(plan: PlanConfig, engineStyleIds: readonly string[]
   const f = plan.features;
   return {
     styles: engineStyleIds.slice(0, f.styleLimit ?? engineStyleIds.length),
-    papers: f.papers, inks: f.inks, pens: f.pens, modes: f.modes, pageSizes: f.pageSizes, maxDpi: f.maxDpi,
+    papers: f.papers, inks: f.inks, pens: f.pens, modes: f.modes, pageSizes: f.pageSizes, maxImperfections: f.maxImperfections, maxDpi: f.maxDpi,
     annotations: f.annotations,
     highlighterColors: HIGHLIGHTER_COLORS.slice(0, f.highlighterColors),
     settings: SETTINGS_BY_LEVEL[f.settings],
@@ -110,6 +113,7 @@ export function checkRequest(planId: string, input: unknown, ctx: PolicyContext)
   if (!caps.inks.includes(r.ink)) v.push({ code: 'ink_locked', value: r.ink });
   if (!caps.modes.includes(r.mode)) v.push({ code: 'mode_locked', value: r.mode });
   if (r.format && !caps.pageSizes.includes(r.format)) v.push({ code: 'page_size_locked', value: r.format });
+  if ((r.imperfections ?? 0) > caps.maxImperfections) v.push({ code: 'imperfections_locked', value: String(r.imperfections) });
   if (r.dpi > caps.maxDpi) v.push({ code: 'dpi_too_high', value: String(r.dpi) });
   for (const k of Object.keys(r.settings) as SettingKey[]) if (!caps.settings.includes(k)) v.push({ code: 'setting_locked', value: k });
   if (r.marks) {

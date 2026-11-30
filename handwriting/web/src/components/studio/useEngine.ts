@@ -13,7 +13,7 @@ export interface Meta { styles: { id: string; name: string; sub: string }[]; pap
 export interface RenderReq {
   text: string; style: string; paper: string; pen: string; ink: string; mode: 'scan' | 'photo'; dpi: number; marks: boolean; markdown: boolean;
   settings: Record<string, number | undefined>; seed?: string; watermark?: boolean;
-  format?: string; margins?: string; align?: string; pageNumbers?: boolean; header?: Record<string, string>;
+  format?: string; margins?: string; align?: string; pageNumbers?: boolean; imperfections?: number; header?: Record<string, string>;
 }
 export interface RenderOut { pages: number; page: number; integrity: boolean; tokens: number; unsupported: string[]; math: { formulas: number; errors: number } | null; locked: { type: AnnotationKind; arg?: string }[]; bitmap: ImageBitmap }
 export interface Allow { kinds: AnnotationKind[]; colors: string[] }

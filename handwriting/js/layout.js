@@ -373,6 +373,35 @@
       }
       return out;
     }
+    // ---- imperfections (cfg.imperfections 0–3) : mot raté puis barré avant le bon mot ; taches d'encre. Rien n'est ajouté au texte : le mot barré est un décor
+    const impL = Math.max(0, Math.min(3, cfg.imperfections | 0));
+    const impSeen = new Map();
+    const IMP_RATE = [0, 0.012, 0.03, 0.06];
+    /** Faute de frappe plausible : lettres échangées, lettre doublée, oubliée ou voisine (jamais le mot lui-même). */
+    function typoOf(tok, R) {
+      const L = Array.from(tok), n = L.length;
+      const kind = Math.floor(R.range(0, 4));
+      let out = L.slice();
+      const i = 1 + Math.floor(R.range(0, n - 2));            // jamais la première ni la dernière lettre
+      if (kind === 0 && L[i] !== L[i + 1]) { out[i] = L[i + 1]; out[i + 1] = L[i]; }
+      else if (kind === 1) out.splice(i, 0, L[i]);
+      else if (kind === 2) out.splice(i, 1);
+      else { const near = { a: 'q', e: 'r', i: 'o', o: 'p', u: 'y', s: 'd', n: 'm', t: 'r', l: 'k', r: 't', c: 'v', d: 's' }[L[i].toLowerCase()]; out[i] = near || (L[i].toLowerCase() === 'z' ? 'x' : 'z'); }
+      return out.join('');                                     // toujours différent du mot : chaque branche change au moins une lettre (échange de lettres identiques → substitution)
+    }
+    function struckAtom(tok, occ, how) {
+      const R = rng.fork('imp/' + tok + '/' + occ);
+      const typo = typoOf(tok, R);
+      const key = 'imp|' + typo + '|' + occ;
+      let w = cache.get(key);
+      if (!w) {
+        const base = synth.synthWord(W, typo, 'imp' + typo + occ, 9000 + occ);
+        const mk = synth.synthMark(W, 'st', undefined, base.w, 'imp' + typo + occ);
+        w = { text: '', w: base.w, strokes: base.strokes.concat(mk.strokes), fallbacks: base.fallbacks, nChars: 0, struck: true, typo };
+        cache.set(key, w);
+      }
+      return { word: w, tok: '', how, space: 0.5, deco: true, imp: true };
+    }
     const ctx = {
       /** crée 1+ atomes pour un token (découpe les tokens plus longs qu'une ligne, sans rien ajouter) */
       makeAtoms(tok, how) {
@@ -388,10 +417,22 @@
           }
           if (cur) out.push(cur);
         } else out.push(tok);
-        return out.map((s, i) => {
+        const atoms = out.map((s, i) => {
           const spRng = rng.fork('sp' + wordIdx);
           return { word: getWord(s), tok: s, how: i > 0 ? 'cont' : how, space: Math.max(0.62, 1 + spRng.tgauss(1.8) * 0.26) };   // jamais un espace écrasé (« Weuse »)
         });
+        // mot raté, barré, puis réécrit : décision liée au MOT et à son rang d'apparition (modifier le texte ailleurs ne déplace pas les ratures)
+        if (impL > 0 && how === 'first' && atoms.length === 1 && /^[a-zà-ÿ]{4,18}$/i.test(tok)) {
+          const occ = (impSeen.get(tok) || 0) + 1;
+          impSeen.set(tok, occ);
+          if (prng.cyrb128(cfg.seed + '/imp?/' + tok + '/' + occ)[0] / 4294967296 < IMP_RATE[impL]) {
+            const first = atoms[0];
+            first.how = 'nb';
+            first.gap = 0.95;                                  // un vrai espace entre le mot barré et le bon mot
+            return [struckAtom(tok, occ, how), first];
+          }
+        }
+        return atoms;
       },
     };
 
@@ -533,7 +574,7 @@
           const lineH = P.rule ? step * P.rule.pitch : leading, per = Math.max(1, Math.ceil((3.3 * scU) / lineH - 0.1));      // lignes de papier par ligne de cellule : la grille ne doit pas écraser le texte
           const clW = (cl, k) => {                                   // largeur d'une grappe (mm) à l'échelle k, et décalage de chaque atome
             let w = 0; const offs = [];
-            cl.atoms.forEach((a, ai) => { if (ai > 0) w += (a.how === 'cont' ? 0 : a.how === 'glue' ? spw * 0.28 : spw * 0.5) * k; offs.push(w); w += a.word.w * scU * k; });
+            cl.atoms.forEach((a, ai) => { if (ai > 0) w += (a.gap !== undefined ? spw * a.gap : a.how === 'cont' ? 0 : a.how === 'glue' ? spw * 0.28 : spw * 0.5) * k; offs.push(w); w += a.word.w * scU * k; });
             return { w, offs };
           };
           const nat = new Array(ncol).fill(0), minw = new Array(ncol).fill(0);
@@ -616,7 +657,7 @@
           const offs = [];
           for (let ai = 0; ai < cl.atoms.length; ai++) {
             const a = cl.atoms[ai];
-            if (ai > 0) wcl += a.how === 'cont' ? 0 : a.how === 'glue' ? sp() * 0.28 : sp() * 0.5;
+            if (ai > 0) wcl += a.gap !== undefined ? sp() * a.gap : a.how === 'cont' ? 0 : a.how === 'glue' ? sp() * 0.28 : sp() * 0.5;
             offs.push(wcl);
             wcl += a.word.w * scU;
           }
@@ -731,6 +772,21 @@
           }
         }
       });
+      // taches d'encre : petites gouttes irrégulières près d'un mot (quelques-unes par page selon le niveau)
+      if (items.length) {                                       // (niveau 0 : l'espérance est nulle, rien n'est ajouté)
+        const BR = pr.fork('blots');
+        const expect = [0, 0.5, 1.3, 2.6][impL];
+        let nb = Math.floor(expect) + (BR.chance(expect - Math.floor(expect)) ? 1 : 0);
+        while (nb-- > 0) {
+          const it = items[Math.floor(BR.range(0, items.length))];
+          if (!it || it.deco || it.word.w <= 0) continue;
+          const bx = it.x + BR.range(0.1, 0.9) * it.word.w * it.sc, by = it.y + BR.range(0.6, 1.5) * it.sc;                 // sous la ligne d'écriture : la goutte tombe entre deux lignes
+          const st = [];
+          const nd = 1 + Math.floor(BR.range(0, 3));
+          for (let d = 0; d < nd; d++) st.push({ pts: new Float32Array([BR.tgauss() * 0.25, BR.tgauss() * 0.25, 1]), cont: false, dot: true, late: true, dotR: BR.range(1.8, 4.2), press: 1 });
+          decor.push({ word: { text: '', w: 0, strokes: st, fallbacks: [], nChars: 0, blot: true }, tok: '', x: bx, y: by, ang: 0, sc: it.sc, penMul: 1, decor: 1 });
+        }
+      }
       // grilles de tableaux : traits à main levée (débordements aux angles), double trait sous la ligne d'en-tête
       (pg.tbs || []).forEach((rec, ti) => {
         const R = pr.fork('tb' + rec.id + '_' + ti), sc = res.xh;

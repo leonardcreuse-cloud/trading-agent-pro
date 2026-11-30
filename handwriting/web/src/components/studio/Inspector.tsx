@@ -153,6 +153,15 @@ export function Inspector({ state, caps, styleIds, set, meta, text, tab, onTab, 
                 {PEN_IDS.map((id) => <PenCard key={id} id={id} name={tc(`pens.${id}`)} p={base(true)} />)}
               </div>
             </Section>
+            <Section title={t('natural.title')} hint={t('natural.hint')}>
+              <div className={styles.group} role="radiogroup" aria-label={t('natural.title')}>
+                {[0, 1, 2, 3].map((lv) => {
+                  const ok = lv <= caps.maxImperfections;
+                  const plan = ok ? null : unlockedBy((c) => c.maxImperfections >= lv, styleIds);
+                  return <button key={lv} type="button" role="radio" aria-checked={state.imperfections === lv} className={styles.segBtn} data-active={state.imperfections === lv} disabled={!ok} onClick={() => set({ imperfections: lv })} title={plan ? tc('lockedBy', { plan }) : t(`natural.levels.${lv}` as never)} data-testid={`natural-${lv}`}>{t(`natural.levels.${lv}` as never)}{plan && <Icon name="lock" size={12} />}</button>;
+                })}
+              </div>
+            </Section>
             <Section title={t('ink.title')}>
               <div className={styles.inkRow} role="radiogroup" aria-label={t('ink.title')}>
                 {INK_IDS.map((id) => {

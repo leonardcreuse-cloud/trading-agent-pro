@@ -405,6 +405,16 @@
           "date": "Date",
           "epreuve": "Subject / exam"
         }
+      },
+      "natural": {
+        "title": "Natural touches",
+        "hint": "Words crossed out and rewritten, ink drops: the text itself is never changed.",
+        "levels": {
+          "0": "None",
+          "1": "Light",
+          "2": "Natural",
+          "3": "Hurried"
+        }
       }
     },
     "export": {

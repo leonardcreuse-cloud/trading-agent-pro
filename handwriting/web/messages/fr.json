@@ -405,6 +405,16 @@
           "date": "Date",
           "epreuve": "Épreuve / matière"
         }
+      },
+      "natural": {
+        "title": "Naturel",
+        "hint": "Mots barrés puis réécrits, gouttes d'encre : le texte lui-même n'est jamais modifié.",
+        "levels": {
+          "0": "Aucun",
+          "1": "Léger",
+          "2": "Naturel",
+          "3": "Pressé"
+        }
       }
     },
     "export": {

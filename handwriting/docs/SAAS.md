@@ -155,7 +155,8 @@ compacte, technique, aérée, brouillon, élégante.
 
 - **Projet Vercel `manuscrit`** (`prj_PDXyyNbmbYPAWF8KjVQhdJuyd2Tk`), **distinct** du projet `allo-nuisibles` (jamais modifié), dans la même équipe
   (formule Pro). Root Directory `handwriting/web`, Node 22, fichiers hors racine inclus. **Non relié à git, aucun déploiement** : rien
-  n'est public. Relier le dépôt GitHub (ou déployer à la main) est une décision à prendre.
+  n'est public. **Dépôt GitHub relié le 2026-11-30** (application Vercel limitée au seul dépôt) ; branche de production encore `main` (qui contient
+  autre chose) : à régler sur la branche de développement tant qu'il n'y a pas de branche de production dédiée.
 - **Store Blob privé `manuscrit-conversions`** (Francfort), connecté au projet (`BLOB_READ_WRITE_TOKEN` en production, preview, development).
 - **Base Neon `neon-lime-car`** installée par l'utilisateur depuis le tableau de bord (conditions à accepter à la main) et connectée au projet :
   `DATABASE_URL` (poolée), `DATABASE_URL_UNPOOLED` (directe, utilisée par les migrations) et les variables `PG*`/`POSTGRES_*`. L'installation a aussi

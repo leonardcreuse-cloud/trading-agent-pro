@@ -58,7 +58,7 @@ try {
       check(JSON.stringify(info.alt) === JSON.stringify(['en', 'fr', 'x-default']), `${tag} : hreflang en, fr, x-default`, JSON.stringify(info.alt));
       check(info.title.length > 0 && info.desc.length > 20 && info.ogImage.endsWith(`/og-${locale}.jpg`) && info.ogTitle.length > 0, `${tag} : titre, description, image de partage`);
       const legal = p.startsWith('/legal');
-      check(!info.robots.includes('noindex'), `${tag} : indexable`, info.robots);
+      check(legal ? info.robots.includes('noindex') : !info.robots.includes('noindex'), `${tag} : ${legal ? 'noindex tant que les informations légales manquent' : 'indexable'}`, info.robots);
       check(!/\bManuscrit\b/.test(info.text) && /Calamo/.test(info.text), `${tag} : nom « Calamo » (jamais l'ancien)`);
       if (!legal) check(!/\{[a-zA-Z]+\}/.test(info.text), `${tag} : aucun repère {…} non résolu`);
       check(info.ld.every((x) => x !== null), `${tag} : données structurées valides`, String(info.ld.length));
@@ -74,8 +74,7 @@ try {
         const n = await page.locator('main details').count();
         check(faq && faq.mainEntity.length === n && n >= 10, `${tag} : FAQPage cohérente avec la page`, `${faq?.mainEntity?.length} / ${n}`);
       }
-      if (legal) check(!/\[(à compléter|to be completed)\]/.test(info.text) && !/\{[a-zA-Z]+\}/.test(info.text), `${tag} : informations de l'éditeur renseignées, aucun repère à compléter`);
-      if (p === '/legal/notice') check(info.text.includes('Creuse') && info.text.includes('132312810') && /293 B/.test(info.text), `${tag} : éditeur, SIREN et mention de TVA affichés`);
+      if (legal) check(await page.locator('[role="note"]').count() >= 1 && /\[(à compléter|to be completed)\]/.test(info.text), `${tag} : bandeau « version provisoire » et repères à compléter visibles`);
     }
   }
 
@@ -110,7 +109,7 @@ try {
 
   // ---- ressources statiques et fichiers d'indexation
   const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
-  check(sm.includes('/fr/pricing') && sm.includes('/en/faq') && sm.includes('/fr/convert') && sm.includes('/fr/legal/notice') && sm.includes('hreflang="fr"'), 'sitemap.xml : pages publiques, alternates hreflang, pas de pages légales incomplètes');
+  check(sm.includes('/fr/pricing') && sm.includes('/en/faq') && sm.includes('/fr/convert') && !sm.includes('/legal/') && sm.includes('hreflang="fr"'), 'sitemap.xml : pages publiques, alternates hreflang, pas de pages légales incomplètes');
   const rb = await (await fetch(`${BASE}/robots.txt`)).text();
   check(rb.includes('Disallow: /api/') && rb.includes('Disallow: /fr/account') && rb.includes('Sitemap:'), 'robots.txt : API et comptes interdits, plan du site indiqué');
   for (const f of ['/og-en.jpg', '/og-fr.jpg', '/icon.svg', '/samples/hero-fr.jpg', '/samples/math.jpg']) { const r = await fetch(BASE + f); check(r.status === 200, `ressource ${f}`, r.headers.get('content-type') ?? ''); }

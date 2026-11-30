@@ -1,8 +1,8 @@
 # Plan tarifaire — Calamo
 
 > **Statut : grille v2 DÉCIDÉE par le titulaire et appliquée dans `web/src/config/plans.ts` (2026-11-30).** Gratuit = **3 pages de bienvenue**, une
-> seule fois (jamais renouvelées) ; abonnements **alignés sur la concurrence, « un poil moins cher »** ; le titulaire **est en
-> micro-entreprise** (EI, SIREN 132312810 ; franchise en base de TVA confirmée le 2026-11-30 : les prix affichés sont des prix nets, sans TVA — voir §8).
+> seule fois (jamais renouvelées) ; abonnements **alignés sur la concurrence, « un poil moins cher »** ; le titulaire **reste en
+> micro-entreprise** (franchise en base de TVA : les prix affichés sont des prix nets, sans TVA — voir §8).
 > **Phase 2 (non construite) : offre BUSINESS, publipostage, API, packs de pages.** Les chiffres ci-dessous sont **calculés** à partir d'hypothèses
 > explicites ; celles marquées « à mesurer » ou « à vérifier » doivent l'être avant lancement.
 
@@ -108,8 +108,8 @@ La marge ci-dessous est **avant cotisations sociales** (voir plus bas).
 * **Compte gratuit** : 3 pages **une seule fois** coûtent au plus **0,009 €** par compte (l'ancien « 2 pages par jour » coûtait jusqu'à 0,18 € par
   mois et par compte actif). Même 10 000 faux comptes ne coûteraient que 90 € : le risque est la charge, pas la facture, d'où l'e-mail
   vérifié obligatoire et les limites par IP (J9 : Turnstile).
-* **Cotisations de micro-entrepreneur** : proportionnelles au chiffre d'affaires **encaissé** (activité déclarée : **libérale non réglementée**, donc cotisations de l'ordre de 25 à 26 % —
-  **taux à vérifier** sur autoentrepreneur.urssaf.fr ; **ACRE** accordée : taux réduit pendant la première période, sans changer les prix) ; aucune charge n'est déductible (abattement
+* **Cotisations de micro-entrepreneur** : proportionnelles au chiffre d'affaires **encaissé** (activité déclarée : libérale non réglementée, donc de l'ordre de 25 à 26 % —
+  **taux à vérifier** sur autoentrepreneur.urssaf.fr ; ACRE accordée : taux réduit la première période) ; aucune charge n'est déductible (abattement
   forfaitaire). Les frais Stripe et l'hébergement restent à votre charge sans réduire l'assiette : la marge réelle est donc plus basse que ci-dessus.
 
 ### Scénarios (illustratifs, pas des prévisions)

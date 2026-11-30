@@ -7,7 +7,7 @@ import { loadEngine } from '@/lib/engine';
 
 const { engine } = loadEngine();
 const STYLE_IDS = engine.styles.STYLES.map((s) => s.id);
-const ctx = { engineStyleIds: STYLE_IDS, listMarks: (t: string, o?: { markdown?: boolean }) => engine.layout.listMarks(t, o) };
+const ctx = { engineStyleIds: STYLE_IDS, listMarks: (t: string, o?: { markdown?: boolean; math?: boolean }) => engine.layout.listMarks(t, o) };
 const capsOf = (id: keyof typeof PLANS) => capabilities(PLANS[id], STYLE_IDS);
 
 describe('brouillon', () => {

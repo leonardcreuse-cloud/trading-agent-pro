@@ -139,9 +139,32 @@ try {
   check((await page.inputValue('#studio-text')) === 'début ', 'collage sans structure : laissé au navigateur (non intercepté)');
 
   // caractères non dessinés signalés (grec : pas encore pris en charge)
-  await page.fill('#studio-text', 'Alpha α et bêta β');
+  await page.fill('#studio-text', 'Привет мир');
   await page.waitForFunction(() => document.body.innerText.includes('pas encore dessinés'), null, { timeout: 30_000 });
-  check(true, 'caractères non pris en charge signalés (α β)');
+  check(true, 'caractères non pris en charge signalés (cyrillique)');
+  await page.fill('#studio-text', 'Alpha α et bêta β, Σ ∫ ≤');
+  const greekOk = await page.waitForFunction(() => !document.body.innerText.includes('pas encore dessinés') && !!document.querySelector('[data-testid="verified"]'), null, { timeout: 30_000 }).then(() => true, () => false);
+  check(greekOk, 'lettres grecques et symboles mathématiques désormais dessinés');
+
+  // ---- formules : dessinées à la main, texte vérifié ; palette d'insertion
+  await page.fill('#studio-text', 'Soit $f(x) = x^2 + \\frac{a}{b}$ une fonction.\n\n$$\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$$\n\nFin.');
+  await page.waitForSelector('[data-testid="verified"]', { timeout: 30_000 });
+  await settle(page);
+  const fx = await stats(page);
+  check(fx.ink > 1000 && (await page.locator('[data-testid="alert"]').count()) === 0, 'formules en ligne et isolée : page écrite, aucun avertissement', `${fx.ink} pixels d’encre`);
+  await page.fill('#studio-text', 'Soit $\\foo$ ici');
+  await page.waitForFunction(() => document.body.innerText.includes('entièrement comprise'), null, { timeout: 30_000 });
+  check(true, 'formule mal formée signalée (écrite telle que saisie)');
+  await page.fill('#studio-text', 'abc');
+  await page.evaluate(() => { const t = document.getElementById('studio-text'); t.focus(); t.setSelectionRange(0, 3); });
+  await page.click('[data-testid="formula-menu"]');
+  await page.click('[data-testid="formula-frac"]');
+  check((await page.inputValue('#studio-text')) === '$\\frac{abc}{}$', 'palette : fraction autour de la sélection, entourée de $', await page.inputValue('#studio-text'));
+  await page.fill('#studio-text', '$a+$');
+  await page.evaluate(() => { const t = document.getElementById('studio-text'); t.focus(); t.setSelectionRange(3, 3); });
+  await page.click('[data-testid="formula-menu"]');
+  await page.click('[data-testid="formula-root"]');
+  check((await page.inputValue('#studio-text')) === '$a+\\sqrt{}$', 'palette : dans une formule, pas de $ en trop', await page.inputValue('#studio-text'));
 
   // ---- modèles : remplace le texte, annulable
   await page.fill('#studio-text', 'Mon texte à conserver');

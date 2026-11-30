@@ -247,7 +247,8 @@
       "notVerified": "Warning: the page does not contain every word of your text.",
       "unsupported": "Characters not drawn yet: {chars}. They appear in a plain font so nothing is silently lost.",
       "watermarkNote": "Free plan: a small watermark is added to the page. Paid plans remove it.",
-      "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade."
+      "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade.",
+      "mathErrors": "{n, plural, one {# formula was not fully understood and is written as typed.} other {# formulas were not fully understood and are written as typed.}}"
     },
     "editor": {
       "title": "Your text",
@@ -304,7 +305,28 @@
         "orange": "orange"
       },
       "pasted": "Pasted: headings, lists and tables are kept.",
-      "pastedFormulas": "Pasted. Formulas are kept as LaTeX for now: handwritten formulas are coming."
+      "pastedFormulas": "Pasted. Formulas are kept as LaTeX for now: handwritten formulas are coming.",
+      "formula": {
+        "label": "Formula",
+        "hint": "Inserts LaTeX at the cursor. Formulas are drawn by hand on the page.",
+        "inline": "Inline formula",
+        "display": "On its own line",
+        "structures": "Structures",
+        "greek": "Greek letters",
+        "symbols": "Symbols",
+        "s": {
+          "frac": "Fraction",
+          "power": "Power",
+          "sub": "Subscript",
+          "root": "Square root",
+          "sum": "Sum",
+          "int": "Integral",
+          "lim": "Limit",
+          "parens": "Brackets",
+          "matrix": "Matrix",
+          "cases": "System of cases"
+        }
+      }
     },
     "inspector": {
       "title": "Look",

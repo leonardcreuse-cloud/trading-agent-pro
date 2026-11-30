@@ -6,7 +6,7 @@ import { Icon } from './icons';
 import styles from './Studio.module.css';
 
 export type Zoom = 'fit' | 1 | 2;
-export interface SceneInfo { pages: number; page: number; integrity: boolean; tokens: number; unsupported: string[]; locked: { type: string; arg?: string }[] }
+export interface SceneInfo { pages: number; page: number; integrity: boolean; tokens: number; unsupported: string[]; math: { formulas: number; errors: number } | null; locked: { type: string; arg?: string }[] }
 
 /** Scène d'aperçu : page à l'échelle (ajustée, 100 %, 200 %), pagination, bande de vignettes, « une autre main ». */
 export function Stage({ bitmap, dpi, info, busy, zoom, onZoom, page, onPage, thumbs, onVariation, seed, advanced, error, lockedMessage, watermarked }: {
@@ -67,6 +67,7 @@ export function Stage({ bitmap, dpi, info, busy, zoom, onZoom, page, onPage, thu
           ? <p className={styles.ok} data-testid="verified"><Icon name="check" size={14} /> {t('verified', { n: info.tokens })}</p>
           : <p role="alert" data-testid="alert" className={styles.bad}>{t('notVerified')}</p>)}
         {lockedMessage && <p role="alert" data-testid="alert" className={styles.warn}>{lockedMessage}</p>}
+        {info?.math && info.math.errors > 0 && <p className={styles.warn}>{t('mathErrors', { n: info.math.errors })}</p>}
         {info && info.unsupported.length > 0 && <p className={styles.warn}>{t('unsupported', { chars: info.unsupported.join(' ') })}</p>}
         {watermarked && <p className={styles.hintLine}>{t('watermarkNote')}</p>}
       </div>

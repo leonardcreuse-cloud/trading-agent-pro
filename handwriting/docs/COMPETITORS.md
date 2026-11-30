@@ -24,8 +24,8 @@
 Business avec publipostage, traceur et API, et un éditeur riche.
 
 ## Où ils sont en avance sur nous (à combler)
-1. **Formules mathématiques**, **tableaux**, **images** dans le document, texte enrichi (gras, couleur, alignement).
-2. **Collage intelligent** depuis ChatGPT / Word (titres, listes, tableaux, formules conservés).
+1. ~~**Formules mathématiques**~~ (faites le 2026-11-30 : LaTeX, fractions, racines, sommes, matrices… écrits à la main), **tableaux**, **images** dans le document, texte enrichi (gras, couleur, alignement).
+2. ~~**Collage intelligent** depuis ChatGPT / Word~~ (fait : titres, listes, tableaux, formules conservés).
 3. **Publipostage, enveloppes, cartes, API, traceur** (offre Business) ; **police personnelle** ; « 4K ».
 4. **Imperfections** naturelles (mot barré puis corrigé) ; écritures plus nombreuses (96 contre nos 12) ; guides, tutoriel, preuve sociale.
 5. Parcours d'accueil en 3 étapes, exemple en un clic.

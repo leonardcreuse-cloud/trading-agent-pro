@@ -25,7 +25,7 @@ function layoutConfig(engine: ReturnType<typeof loadEngine>['engine'], p: Stored
   if (!paper) throw new Error('papier inconnu');
   return {
     paper, S: engine.styles.resolve(p.style, p.settings), seed, paragraphMode: 'both', keepBreaks: true, markdown: p.markdown, detectTitles: true,
-    underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: {}, cache: new Map(), marks: p.marks,
+    underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: {}, cache: new Map(), marks: p.marks, math: true,
   };
 }
 

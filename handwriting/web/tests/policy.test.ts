@@ -5,7 +5,7 @@ import { loadEngine } from '@/lib/engine';
 
 const { engine } = loadEngine();
 const STYLE_IDS = engine.styles.STYLES.map((s) => s.id);
-const ctx = { engineStyleIds: STYLE_IDS, listMarks: (t: string, o?: { markdown?: boolean }) => engine.layout.listMarks(t, o) };
+const ctx = { engineStyleIds: STYLE_IDS, listMarks: (t: string, o?: { markdown?: boolean; math?: boolean }) => engine.layout.listMarks(t, o) };
 
 const base = (o: Partial<ConvertRequest> = {}): ConvertRequest => ({
   text: 'Bonjour', style: STYLE_IDS[0]!, paper: 'blank', pen: 'ballpoint', ink: 'bleu', mode: 'scan', dpi: 150, marks: true, markdown: false, settings: {}, ...o,

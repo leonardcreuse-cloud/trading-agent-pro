@@ -45,6 +45,8 @@ export interface LayoutConfig {
   header: Record<string, string>;
   /** Active les annotations en ligne (==surligné==, ++souligné++, ~~barré~~, {{entouré}}, [[encadré]]). Désactivé par défaut. */
   marks?: boolean;
+  /** Active les formules (`$…$` en ligne, `$$…$$` isolée) : LaTeX usuel écrit à la main. Désactivé par défaut. */
+  math?: boolean;
   cache?: Map<unknown, unknown>;
 }
 
@@ -53,6 +55,8 @@ export interface LayoutDoc {
   paper: PaperDef;
   S: ResolvedStyle;
   integrity: { ok: boolean; expected: number; got: number; firstDiff?: unknown };
+  /** Présent si le texte contient des formules : nombre dessiné et nombre dont une commande était inconnue ou mal formée. */
+  math?: { formulas: number; errors: number };
 }
 
 export type InkColor = 'bleu' | 'noir' | 'rouge';
@@ -113,7 +117,7 @@ export interface Engine {
   layout: {
     buildDocument(text: string, cfg: LayoutConfig): LayoutDoc;
     /** Annotations employées par un texte (même analyse que le rendu) : sert à appliquer les droits de l'offre avant tout rendu. */
-    listMarks(text: string, opt?: { markdown?: boolean }): { type: 'hl' | 'ul' | 'st' | 'ci' | 'bx'; arg?: string }[];
+    listMarks(text: string, opt?: { markdown?: boolean; math?: boolean }): { type: 'hl' | 'ul' | 'st' | 'ci' | 'bx'; arg?: string }[];
   };
   render: { renderPage(doc: LayoutDoc, pageIdx: number, o: RenderOptions): Promise<Canvas> };
   pdf: {

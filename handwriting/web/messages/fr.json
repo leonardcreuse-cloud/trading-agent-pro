@@ -247,7 +247,8 @@
       "notVerified": "Attention : la page ne contient pas tous les mots de votre texte.",
       "unsupported": "Caractères pas encore dessinés : {chars}. Ils apparaissent dans une police simple : rien n'est perdu en silence.",
       "watermarkNote": "Offre gratuite : un petit filigrane est ajouté sur la page. Les offres payantes le retirent.",
-      "markLocked": "Non disponible avec votre offre : {marks} (à partir de l'offre {plan}). Les marqueurs restent du texte simple tant que vous n'avez pas changé d'offre."
+      "markLocked": "Non disponible avec votre offre : {marks} (à partir de l'offre {plan}). Les marqueurs restent du texte simple tant que vous n'avez pas changé d'offre.",
+      "mathErrors": "{n, plural, one {# formule n'a pas été entièrement comprise et est écrite telle que saisie.} other {# formules n'ont pas été entièrement comprises et sont écrites telles que saisies.}}"
     },
     "editor": {
       "title": "Votre texte",
@@ -304,7 +305,28 @@
         "orange": "orange"
       },
       "pasted": "Collé : titres, listes et tableaux conservés.",
-      "pastedFormulas": "Collé. Les formules restent en LaTeX pour l’instant : les formules manuscrites arrivent."
+      "pastedFormulas": "Collé. Les formules restent en LaTeX pour l’instant : les formules manuscrites arrivent.",
+      "formula": {
+        "label": "Formule",
+        "hint": "Insère du LaTeX au curseur. Les formules sont dessinées à la main sur la page.",
+        "inline": "Formule en ligne",
+        "display": "Sur sa propre ligne",
+        "structures": "Structures",
+        "greek": "Lettres grecques",
+        "symbols": "Symboles",
+        "s": {
+          "frac": "Fraction",
+          "power": "Puissance",
+          "sub": "Indice",
+          "root": "Racine carrée",
+          "sum": "Somme",
+          "int": "Intégrale",
+          "lim": "Limite",
+          "parens": "Parenthèses",
+          "matrix": "Matrice",
+          "cases": "Système"
+        }
+      }
     },
     "inspector": {
       "title": "Apparence",

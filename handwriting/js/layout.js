@@ -10,6 +10,7 @@
   const prng = req('prng', './prng.js');
   const synth = req('synth', './synth.js');
   const papersMod = req('papers', './papers.js');
+  const mathMod = req('math', './math.js');          // formules ($…$) : facultatif, inactif sans cfg.math
 
   // ---------------------------------------------------------------- parsing
   const MD_HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
@@ -108,6 +109,7 @@
   function listMarks(text, opt) {
     opt = opt || {};
     const out = [];
+    if (opt.math && mathMod) text = mathMod.extractMath(text).text;
     for (const raw of String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n')) {
       let t = raw;
       if (opt.markdown) { const mh = MD_HEAD.exec(raw); t = mh ? mdStrip(mh[2]) : mdStrip(raw); }
@@ -290,7 +292,17 @@
           atoms.push(a);
         }
       }
-      return { atoms };
+      return atoms;
+    }).flatMap((atoms) => {
+      // morceaux d'une formule trop large : chacun est sa propre grappe (la ligne peut être coupée entre deux) ; ils héritent des annotations du premier
+      const cls = [];
+      for (const a of atoms) {
+        const prev = cls.length ? cls[cls.length - 1].atoms : null;
+        if (a.brk && prev) { const f = prev[prev.length - 1]; if (f.marks && !a.marks) { a.marks = f.marks; a.mo = f.mo; } cls.push({ atoms: [a] }); }
+        else if (prev) prev.push(a);
+        else cls.push({ atoms: [a] });
+      }
+      return cls;
     });
   }
 
@@ -321,9 +333,39 @@
       for (const f of w.fallbacks) fallback.add(f.ch);
       return w;
     }
+    function getMathWords(idx) {
+      const f = ex.table[idx];
+      const maxW = maxUnits * (f.display ? 0.98 : 0.92);
+      const key = 'm|' + idx + '|' + f.src + '|' + (f.display ? 'D' : 'I') + '|' + maxW.toFixed(2);
+      let ws = cache.get(key);
+      if (!ws) { ws = mathMod.synthMathRuns(W, f.src, idx, { display: f.display, maxW }); cache.set(key, ws); }
+      nChars += f.src.length; nWords++; mathCount++; mathErrors += ws[0].errors ? 1 : 0;
+      for (const w of ws) for (const fb of w.fallbacks) fallback.add(fb.ch);
+      return ws;
+    }
+    /** token contenant des formules → atomes : texte avant / formule / texte après (collés : jamais d'espace entre eux).
+     *  Une formule coupée en plusieurs morceaux (trop large pour la ligne) donne un atome par morceau : les suivants ont `tok` vide et `brk`
+     *  (nouvelle grappe : la ligne peut y être coupée) ; l'intégrité du texte voit toujours la formule entière. */
+    function mathAtoms(tok, how) {
+      const out = [];
+      for (const part of mathMod.splitToken(tok)) {
+        const h = out.length ? 'cont' : how;
+        if (part.text !== undefined) {
+          for (const a of ctx.makeAtoms(part.text, h)) out.push(a);
+        } else {
+          const f = ex.table[part.math];
+          if (!f) { for (const a of ctx.makeAtoms(part.tok, h)) out.push(a); continue; }
+          const spRng = rng.fork('spm' + part.math);
+          const ws = getMathWords(part.math);
+          ws.forEach((w, k) => out.push({ word: w, tok: k === 0 ? part.tok : '', how: k === 0 ? h : 'cont', space: k === ws.length - 1 ? Math.max(0.62, 1 + spRng.tgauss(1.8) * 0.26) : 0.12, math: true, display: f.display && ws.length === 1, brk: k > 0 }));
+        }
+      }
+      return out;
+    }
     const ctx = {
       /** crée 1+ atomes pour un token (découpe les tokens plus longs qu'une ligne, sans rien ajouter) */
       makeAtoms(tok, how) {
+        if (ex.table.length && /[\uE000\uE002]/.test(tok)) return mathAtoms(tok, how);
         const nominal = synth.nominalWidth(W, tok);
         const out = [];
         if (nominal > maxUnits * 0.85) {
@@ -344,7 +386,11 @@
 
     // 1) parse + atomes
     const opt = { markdown: !!cfg.markdown, keepBreaks: cfg.keepBreaks !== false, detectTitles: cfg.detectTitles, marks: !!cfg.marks };
-    const units = parseUnits(text, opt);
+    // formules : remplacées par des jetons opaques AVANT toute heuristique (Markdown, annotations, titres) : rien ne peut les altérer
+    const ex = cfg.math && mathMod ? mathMod.extractMath(text) : { text, table: [] };
+    const srcText = ex.text;
+    let mathCount = 0, mathErrors = 0;
+    const units = parseUnits(srcText, opt);
     for (const u of units) {
       if (u.kind === 'gap') continue;
       u.clusters = makeClusters(u.text, ctx, u.spans);
@@ -415,6 +461,7 @@
       };
       newPage();
 
+      const limitFromPage = () => P.w - P.right;
       let prevKind = null;
       for (let ui = 0; ui < units.length; ui++) {
         const u = units[ui];
@@ -437,6 +484,22 @@
           if (nj < units.length && remaining() < (doSkip ? 4 : 3)) newPage();
         }
 
+        // formule isolée « $$…$$ » : ligne centrée, réserve autant de lignes que sa hauteur l'exige (une fraction chevauche volontiers deux lignes)
+        const dm = u.kind === 'p' && u.clusters.length === 1 && u.clusters[0].atoms.length === 1 && u.clusters[0].atoms[0].math && u.clusters[0].atoms[0].display ? u.clusters[0].atoms[0] : null;
+        if (dm) {
+          const lineH = P.rule ? step * P.rule.pitch : leading;
+          const rows = Math.max(1, Math.min(4, Math.ceil(((dm.word.asc + dm.word.desc) * scU) / lineH - 0.3)));       // scU : mm par hauteur de x
+          let yy = null;
+          for (let r = 0; r < rows; r++) yy = ensure();
+          const pg = pages[pages.length - 1];
+          const wmm = dm.word.w * scU;
+          const ln = { y: yy, items: [{ atom: dm, dx: 0, sc: scU }], x: 0, head: false, sc: scU, kind: 'm', page: pg.index };
+          ln.x0 = P.left + Math.max(0, (P.w - P.left - P.right - wmm) / 2);
+          ln.cursor = wmm; ln.w = wmm; ln.limit = limitFromPage(); ln.hasWord = true;
+          pg.lines.push(ln);
+          prevKind = 'm';
+          continue;
+        }
         const leftBase = P.left + (u.kind === 'li' ? 6 * u.level : u.kind === 'p' ? 4 * u.level : 0);
         let hang = 0;
         const clusters = u.clusters.slice();
@@ -618,7 +681,7 @@
       if (it.deco) continue;                                  // puce tracée à la place d'un « * » : pas un mot du texte
       if (it.cont && got.length) got[got.length - 1] += it.tok; else got.push(it.tok);
     }
-    const exp = expectedTokens(text, opt);
+    const exp = expectedTokens(srcText, opt);
     let ok = exp.length === got.length, firstDiff = -1;
     for (let i = 0; i < Math.max(exp.length, got.length); i++) {
       if (exp[i] !== got[i]) { ok = false; firstDiff = i; break; }
@@ -627,8 +690,9 @@
       paper: P, S, xh: res.xh, fit: f, step: res.step, overflow,
       pages: pagesOut,
       stats: { words: nWords, chars: nChars, pages: pagesOut.length, lines: pagesOut.reduce((a, p) => a + p.lineCount, 0), tokens: exp.length },
+      math: ex.table.length ? { formulas: mathCount, errors: mathErrors } : undefined,      // formules dessinées ; `errors` : formules dont une commande était inconnue ou mal formée (écrites au mieux)
       fallback: Array.from(fallback),
-      integrity: { ok, expected: exp.length, got: got.length, firstDiff, expectedTok: exp[firstDiff], gotTok: got[firstDiff] },
+      integrity: { ok, expected: exp.length, got: got.length, firstDiff, expectedTok: ex.table.length && exp[firstDiff] !== undefined ? mathMod.unextract(exp[firstDiff], ex.table) : exp[firstDiff], gotTok: ex.table.length && got[firstDiff] !== undefined ? mathMod.unextract(got[firstDiff], ex.table) : got[firstDiff] },
       cache,
     };
   }

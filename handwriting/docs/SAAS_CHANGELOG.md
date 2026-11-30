@@ -240,3 +240,26 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - **Parcours d'accueil** en 3 étapes à la première visite (fermable, retenu sur l'appareil). **Défaut trouvé par le test e2e** : les préférences d'affichage (mode avancé, onglet,
   accueil) étaient écrasées par leurs valeurs par défaut AVANT d'être lues → jamais restaurées. Corrigé (écriture seulement après lecture) et couvert par le test.
 
+
+## 2026-11-30 · V2a — Formules mathématiques écrites à la main
+
+- **Syntaxe** : `$…$` (dans une ligne) et `$$…$$` (formule isolée, centrée, qui réserve autant de lignes que sa hauteur l'exige) avec du LaTeX usuel : fractions, exposants/indices,
+  racines (`\sqrt[3]{x}`), `\left( … \right)` étirés, `\sum \prod \int \lim` avec bornes (empilées en display, sur le côté en ligne), fonctions (`\sin`, `\log`…), lettres grecques,
+  symboles (`\leq \to \infty \partial \in`…), accents (`\vec \hat \bar`), `\text{…}`, matrices et systèmes (`pmatrix`, `bmatrix`, `cases`, `aligned`).
+- **Principe** (`js/math.js`) : le LaTeX est analysé en arbre ; chaque feuille est écrite par le MÊME moteur de tracé que le texte (aucune occurrence identique) ; les boîtes sont
+  assemblées à la façon de TeX (fraction = numérateur / trait tracé à la main / dénominateur ; exposant réduit et relevé ; racine = signe + trait de dessus ; délimiteurs étirés tracés).
+  Le résultat a le format d'un mot : toute la chaîne (stylos, papiers, scan/photo, PDF) le traite comme du texte. **Grec et symboles** ajoutés aux glyphes (aussi dessinés dans le texte courant).
+- **Le texte n'est jamais altéré** : les formules sont remplacées par un jeton opaque AVANT toute heuristique (Markdown, annotations, titres) ; l'intégrité compte une formule comme un mot.
+  Règles de Pandoc contre les faux positifs (« coûte $5 et $6 » reste du texte). Une formule illisible (commande inconnue, accolade manquante) est dessinée au mieux, signalée
+  (« n formule(s) écrites telles que saisies ») et jamais perdue. Une formule plus large que la ligne est **coupée après un opérateur** (+, −, =, ≤…) puis répartie sur les lignes
+  (annotation et intégrité conservées), ou réduite uniformément (plancher 50 %) si aucun point de coupure.
+- **Compatibilité** : option `cfg.math` (désactivée par défaut) ; sans elle, chemin d'origine inchangé (tests golden identiques). Éditer une formule ne change pas l'écriture du texte autour
+  (clés de variation indépendantes). Incluses dans toutes les offres (levier tarifaire possible plus tard : un seul `if`).
+- **Interface** : bouton Σ dans l'éditeur (palette : fraction, puissance, indice, racine, somme, intégrale, limite, parenthèses, matrice, système, grec, symboles) ; insère du LaTeX au curseur,
+  entoure de `$` seulement hors formule, remplace la sélection. Les formules collées depuis ChatGPT (KaTeX) arrivent déjà en `$…$` (V1c).
+- **Vérifié** : 21 tests moteur (extraction et faux positifs, analyse, tolérance, géométrie, déterminisme, largeur/coupure, intégrité, annotations/Markdown intacts, cache partagé, formules
+  hostiles : 3 000 accolades imbriquées, 450 formules…) ; **mutation : 33 défauts introduits, 33 détectés** ; 5 tests serveur (rendu Node, droits) ; e2e navigateur (palette, formule mal formée,
+  grec). Défauts trouvés par ces tests et corrigés : `\frac13` lu comme « 13 », espace final de `\text{si }` perdue, formule en ligne débordant de la marge, cache périmé après modification d'une formule.
+- **Limites connues** : une formule inline très haute (fraction empilée) chevauche les lignes voisines, comme à la main ; les fallbacks de caractères non dessinés dans un exposant restent à la ligne de base ;
+  pas de `\binom` hors parenthèses, d'alignement `&` multi-colonnes avancé ni de `\overbrace`.
+

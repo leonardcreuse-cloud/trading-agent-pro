@@ -305,3 +305,11 @@ summary.ghostBtn::-webkit-details-marker { display: none; }
 @media (max-width: 960px) {
   .welcome ol { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* ------------------------------------------------------------------ palette de formules */
+.formulaPop { min-width: 300px; }
+.fRow { display: flex; gap: 6px; }
+.fRow .menuItem { flex: 1; text-align: center; }
+.fGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
+.fKey { height: 34px; display: grid; place-items: center; font: inherit; font-size: 1.05rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.fKey:hover { border-color: var(--accent); color: var(--accent); }

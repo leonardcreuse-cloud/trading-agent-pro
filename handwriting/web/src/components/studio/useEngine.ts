@@ -15,7 +15,7 @@ export interface RenderReq {
   settings: Record<string, number | undefined>; seed?: string; watermark?: boolean;
   format?: string; margins?: string; align?: string; header?: Record<string, string>;
 }
-export interface RenderOut { pages: number; page: number; integrity: boolean; tokens: number; unsupported: string[]; locked: { type: AnnotationKind; arg?: string }[]; bitmap: ImageBitmap }
+export interface RenderOut { pages: number; page: number; integrity: boolean; tokens: number; unsupported: string[]; math: { formulas: number; errors: number } | null; locked: { type: AnnotationKind; arg?: string }[]; bitmap: ImageBitmap }
 export interface Allow { kinds: AnnotationKind[]; colors: string[] }
 
 type Pending = { resolve: (r: RenderOut) => void; reject: (e: Error) => void };

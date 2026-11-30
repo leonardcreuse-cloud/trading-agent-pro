@@ -3,7 +3,7 @@
  *
  * Messages :
  *   { type: 'meta' }                                          → { meta: { styles, papers }, version }
- *   { type: 'render', id, key, req, page, crop?, allow? }     → { pages, page, integrity, tokens, unsupported, locked, bitmap }
+ *   { type: 'render', id, key, req, page, crop?, allow? }     → { pages, page, integrity, tokens, unsupported, math, locked, bitmap }
  *     req   : demande de conversion (voir src/lib/converter/policy.ts) + { watermark }
  *     crop  : { x, y, w, h } en FRACTIONS de la page : ne renvoie que cette zone (vignettes, galeries)
  *     allow : { kinds, colors } annotations autorisées par l'offre
@@ -43,7 +43,7 @@ function layout(HW, req, marks) {
     const paper = HW.papers.PAPERS[req.paper];
     doc = HW.layout.buildDocument(req.text, {
       paper, S, seed: req.seed || 'preview', paragraphMode: 'both', keepBreaks: true, markdown: !!req.markdown,
-      detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: req.header || {}, cache: words, marks,
+      detectTitles: true, underlineTitles: true, titleAlign: 'left', pages: 'auto', pageNumbers: false, header: req.header || {}, cache: words, marks, math: true,
     });
     docs.set(k, doc);
     if (docs.size > 4) docs.delete(docs.keys().next().value);
@@ -58,7 +58,7 @@ self.onmessage = async (e) => {
     if (type === 'meta') { self.postMessage({ id, type: 'meta', meta, version }); return; }
     const { req, page, key, allow, crop } = e.data, HW = self.HW;
     // droits : une annotation que l'offre n'accorde pas n'est PAS interprétée (le marqueur reste du texte) et est signalée
-    const used = req.marks ? HW.layout.listMarks(req.text, { markdown: !!req.markdown }) : [];
+    const used = req.marks ? HW.layout.listMarks(req.text, { markdown: !!req.markdown, math: true }) : [];
     const locked = allow ? used.filter((m) => !allow.kinds.includes(m.type) || (m.type === 'hl' && m.arg && !allow.colors.includes(m.arg))) : [];
     const marks = !!req.marks && locked.length === 0;
     const doc = layout(HW, req, marks);
@@ -75,7 +75,7 @@ self.onmessage = async (e) => {
     }
     const unsupported = [...new Set([...req.text].filter((ch) => !/\s/.test(ch) && !HW.glyphs.supports(ch)))].slice(0, 30);
     const bitmap = cv.transferToImageBitmap ? cv.transferToImageBitmap() : await createImageBitmap(cv);
-    self.postMessage({ id, key, type: 'render', locked: locked.slice(0, 5), pages: doc.pages.length, page: idx, integrity: doc.integrity.ok, tokens: doc.integrity.expected, unsupported, bitmap }, [bitmap]);
+    self.postMessage({ id, key, type: 'render', locked: locked.slice(0, 5), pages: doc.pages.length, page: idx, integrity: doc.integrity.ok, tokens: doc.integrity.expected, unsupported, math: doc.math || null, bitmap }, [bitmap]);
   } catch (err) {
     self.postMessage({ id, key: e.data.key, type: 'error', message: String(err && err.message ? err.message : err) });
   }

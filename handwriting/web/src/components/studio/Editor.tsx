@@ -6,7 +6,9 @@ import { ANNOTATION_KINDS, HIGHLIGHTER_COLORS, type AnnotationKind } from '@/con
 import type { Capabilities } from '@/lib/converter/policy';
 import { importFile, ImportError } from '@/lib/import';
 import { MAX_PASTE_HTML, htmlToMarkup } from '@/lib/paste/html';
+import { FormulaMenu } from './FormulaMenu';
 import { Icon, type IconName } from './icons';
+import { insertKeepingUndo } from './insert';
 import { TEMPLATES, applyTemplate, localized, type Template } from './templates';
 import { unlockedBy } from './plans-util';
 import styles from './Studio.module.css';
@@ -19,16 +21,6 @@ export interface EditorProps {
   text: string; onText: (t: string, opts?: { markdown?: boolean; undoable?: boolean }) => void; caps: Capabilities; styleIds: string[];
   words: number; pages: number | null; draftSaved: boolean; areaRef: RefObject<HTMLTextAreaElement | null>;
   onTemplate: (patch: ReturnType<typeof applyTemplate>) => void; disabled?: boolean;
-}
-
-/** Insère à la sélection en conservant l'historique « annuler » natif du navigateur (execCommand), avec repli si indisponible. */
-function insertKeepingUndo(el: HTMLTextAreaElement, from: number, to: number, text: string): void {
-  el.focus();
-  el.setSelectionRange(from, to);
-  if (!document.execCommand('insertText', false, text)) {
-    el.setRangeText(text, from, to, 'end');
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  }
 }
 
 export function Editor({ text, onText, caps, styleIds, words, pages, draftSaved, areaRef, onTemplate, disabled }: EditorProps) {
@@ -114,6 +106,8 @@ export function Editor({ text, onText, caps, styleIds, words, pages, draftSaved,
       <div className={styles.tools} role="toolbar" aria-label={t('annotate')}>
         <button type="button" className={styles.iconBtn} aria-label={t('undo')} title={t('undo')} onClick={() => { areaRef.current?.focus(); document.execCommand('undo'); }}><Icon name="undo" /></button>
         <button type="button" className={styles.iconBtn} aria-label={t('redo')} title={t('redo')} onClick={() => { areaRef.current?.focus(); document.execCommand('redo'); }}><Icon name="redo" /></button>
+        <span className={styles.sep} />
+        <FormulaMenu areaRef={areaRef} />
         <span className={styles.sep} />
         {ANNOTATION_KINDS.map((k) => {
           const ok = caps.annotations.includes(k);

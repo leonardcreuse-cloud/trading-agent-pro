@@ -82,7 +82,7 @@ export function capabilities(plan: PlanConfig, engineStyleIds: readonly string[]
 export interface PolicyContext {
   engineStyleIds: readonly string[];
   /** engine.layout.listMarks — même analyse que le rendu. */
-  listMarks: (text: string, opt?: { markdown?: boolean }) => { type: AnnotationKind; arg?: string }[];
+  listMarks: (text: string, opt?: { markdown?: boolean; math?: boolean }) => { type: AnnotationKind; arg?: string }[];
 }
 
 export type Checked = { ok: true; request: ConvertRequest; caps: Capabilities } | { ok: false; violations: Violation[] };
@@ -106,7 +106,7 @@ export function checkRequest(planId: string, input: unknown, ctx: PolicyContext)
   for (const k of Object.keys(r.settings) as SettingKey[]) if (!caps.settings.includes(k)) v.push({ code: 'setting_locked', value: k });
   if (r.marks) {
     const seen = new Set<string>();
-    for (const m of ctx.listMarks(r.text, { markdown: r.markdown })) {
+    for (const m of ctx.listMarks(r.text, { markdown: r.markdown, math: true })) {
       if (!ANNOTATION_KINDS.includes(m.type)) continue;
       if (!caps.annotations.includes(m.type) && !seen.has(m.type)) { seen.add(m.type); v.push({ code: 'annotation_locked', kind: m.type }); }
       if (m.type === 'hl' && m.arg && !caps.highlighterColors.includes(m.arg) && !seen.has('c:' + m.arg)) { seen.add('c:' + m.arg); v.push({ code: 'highlighter_color_locked', color: m.arg }); }

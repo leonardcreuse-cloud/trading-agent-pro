@@ -110,7 +110,7 @@ export function Studio({ account }: { account: Account | null }) {
         setBitmap(out.bitmap);
         setBitmapDpi(req.dpi);
         if (prev) setTimeout(() => prev.close(), 200);
-        setInfo({ pages: out.pages, page: out.page, integrity: out.integrity, tokens: out.tokens, unsupported: out.unsupported, locked: out.locked });
+        setInfo({ pages: out.pages, page: out.page, integrity: out.integrity, tokens: out.tokens, unsupported: out.unsupported, math: out.math, locked: out.locked });
         if (out.page !== page) setPage(out.page);
         setError(null);
         setDoneKey(sceneKey);

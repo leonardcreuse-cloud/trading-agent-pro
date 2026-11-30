@@ -22,7 +22,6 @@ beforeAll(async () => {
     await db.rpc('complete_render_task', [id, 0, `${u}/${id}/0.jpg`, 100, 100, 100]);
   }
   await db.owner(async (c) => {
-    for (const [u, id] of [[A, convA], [B, convB]]) await c.query(`insert into storage.objects (bucket_id, name) values ('conversions', $1)`, [`${u}/${id}/0.jpg`]);
     for (const u of [A, B]) {
       await c.query(`insert into public.payments (user_id, stripe_invoice_id, amount_cents, currency, status) values ($1, $2, 999, 'eur', 'paid')`, [u, 'in_' + uuid().slice(0, 10)]);
       await c.query(`insert into public.billing_customers (user_id, stripe_customer_id) values ($1, $2)`, [u, 'cus_' + uuid().slice(0, 10)]);
@@ -57,11 +56,6 @@ describe('lecture : A ne voit que ses propres lignes, dans CHAQUE table', () => 
     const rows = await asA((q) => q(`select conversion_id from public.conversion_pages`).then((r) => r.rows));
     expect(rows.length).toBe(2);
     expect(rows.every((r) => r.conversion_id === convA)).toBe(true);
-  });
-
-  it('Storage : A ne voit que son dossier', async () => {
-    const rows = await asA((q) => q(`select name from storage.objects`).then((r) => r.rows.map((x) => x.name as string)));
-    expect(rows).toEqual([`${A}/${convA}/0.jpg`]);
   });
 
   it('demander explicitement l’identifiant d’une ligne de B ne renvoie rien', async () => {
@@ -133,14 +127,6 @@ describe('écriture : A ne peut rien modifier chez B, ni se donner des droits', 
     expect(await db.owner(async (c) => (await c.query(`select name from public.custom_handwritings where id = $1`, [hwB])).rows[0].name)).toBe('Mon B');
   });
 
-  it('Storage : A ne peut ni envoyer, ni modifier, ni supprimer de fichier (le serveur seul écrit)', async () => {
-    for (const sql of [
-      `insert into storage.objects (bucket_id, name) values ('conversions', '${A}/x/0.jpg')`,
-      `update storage.objects set name = 'pirate'`,
-      `delete from storage.objects`,
-    ]) await expect(asA((q) => q(sql)), sql).rejects.toThrow(/permission denied/);
-  });
-
   it('élévation de privilèges : être administrateur exige une ligne que seul le serveur peut écrire', async () => {
     expect(await asA((q) => q(`select public.is_admin() as r`).then((r) => r.rows[0]!.r))).toBe(false);
     await db.owner((c) => c.query(`insert into public.admin_users (user_id) values ($1)`, [A]));
@@ -162,6 +148,5 @@ describe('anonyme', () => {
     for (const [t, id] of [['documents', docB], ['conversions', convB]]) {
       await expect(db.anon((c) => c.query(`select 1 from public.${t} where id = $1`, [id]))).rejects.toThrow(/permission denied/);
     }
-    await expect(db.anon((c) => c.query(`select name from storage.objects`))).rejects.toThrow(/permission denied/);
   });
 });

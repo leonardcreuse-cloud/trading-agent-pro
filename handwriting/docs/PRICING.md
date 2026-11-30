@@ -70,7 +70,7 @@ Ordre conseillé après l'interface de base : **1 → 4 → 5 → 6 → 8** (les
 Hypothèses : TVA 20 % (France ; la TVA des autres pays de l'UE varie) ; frais Stripe 1,9 % + 0,25 € (cartes européennes standard
 1,5 % + 0,25 €, plus une marge pour les cartes premium/hors UE — **à vérifier** sur la page tarifaire Stripe) ; coût variable
 **0,003 €/page** (calcul ≈ 1,8 s mesuré + stockage + téléchargements, volontairement pessimiste — **à mesurer en production**) ;
-coûts fixes ≈ 80 €/mois (Vercel Pro, Supabase Pro, e-mail, domaine, surveillance — **à vérifier**, Vercel Pro est requis pour un usage commercial).
+coûts fixes ≈ 80 €/mois (Vercel Pro, Neon (Postgres), Blob, e-mail, domaine, surveillance — **à vérifier**, Vercel Pro est requis pour un usage commercial).
 
 | Offre | Prix TTC | Net après TVA et Stripe | Infra, quota plein | Marge au pire | Marge à 30 % d'usage |
 |---|---|---|---|---|---|

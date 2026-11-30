@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Synchronise les offres de src/config/plans.ts (source de vérité) vers la table `plans` de Supabase, via la fonction
- * `public.sync_plans`. À exécuter à CHAQUE déploiement, après l'application des migrations.
+ * Synchronise les offres de src/config/plans.ts (source de vérité) vers la table `plans`, via la fonction `public.sync_plans`.
+ * À exécuter à CHAQUE déploiement, après `npm run db:migrate`.
  *
- *   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run db:sync-plans
+ *   DATABASE_URL=postgres://… npm run db:sync-plans
  *
- * La clé « service role » n'est lue que depuis l'environnement (jamais écrite, jamais journalisée). Le script refuse de
- * tourner si elle ressemble à une clé publique de navigateur.
+ * L'URL (qui contient le mot de passe) n'est lue que depuis l'environnement, jamais écrite ni journalisée.
  */
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error('NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis.');
+import pg from 'pg';
+
+const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+if (!url) {
+  console.error('DATABASE_URL (ou POSTGRES_URL) est requis.');
   process.exit(2);
 }
-if (!/^https?:\/\//.test(url)) {
-  console.error('NEXT_PUBLIC_SUPABASE_URL invalide.');
+if (!/^postgres(ql)?:\/\//.test(url)) {
+  console.error('DATABASE_URL invalide (attendu : postgres://…).');
   process.exit(2);
 }
 
@@ -23,14 +23,14 @@ if (!/^https?:\/\//.test(url)) {
 const { plansForSync } = await import('../src/config/plans.ts');
 const rows = plansForSync();
 
-const res = await fetch(new URL('/rest/v1/rpc/sync_plans', url), {
-  method: 'POST',
-  headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json', prefer: 'return=representation' },
-  body: JSON.stringify({ p_plans: rows }),
-});
-const text = await res.text();
-if (!res.ok) {
-  console.error(`sync_plans a échoué (${res.status}) : ${text.slice(0, 500)}`);
-  process.exit(1);
+const client = new pg.Client({ connectionString: url });
+try {
+  await client.connect();
+  const r = await client.query('select public.sync_plans($1::jsonb) as n', [JSON.stringify(rows)]);
+  console.log(`offres synchronisées : ${r.rows[0].n} (${rows.map((p) => `${p.id} ${(p.price_cents / 100).toFixed(2)} €`).join(', ')})`);
+} catch (e) {
+  console.error(`sync_plans a échoué : ${(e instanceof Error ? e.message : String(e)).split(url)[0].slice(0, 300)}`);
+  process.exitCode = 1;
+} finally {
+  await client.end().catch(() => {});
 }
-console.log(`offres synchronisées : ${text.trim()} (${rows.map((r) => `${r.id} ${(r.price_cents / 100).toFixed(2)} €`).join(', ')})`);

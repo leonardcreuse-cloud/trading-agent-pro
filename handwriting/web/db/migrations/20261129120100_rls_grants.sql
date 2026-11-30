@@ -67,9 +67,8 @@ create policy documents_update_own on public.documents for update to authenticat
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy documents_delete_own on public.documents for delete to authenticated using (user_id = (select auth.uid()));
 
--- ---------------------------------------------------------------- Storage : bucket privé, lecture limitée au dossier de l'utilisateur
--- Chemin des fichiers : <user_id>/<conversion_id>/<page>.jpg. Les envois et suppressions passent par le serveur (service_role).
-insert into storage.buckets (id, name, public) values ('conversions', 'conversions', false) on conflict (id) do nothing;
+-- ---------------------------------------------------------------- Fichiers (pages rendues)
+-- Les images vivent dans Vercel Blob (store PRIVÉ), pas dans la base. Chemin : <user_id>/<conversion_id>/<page>.jpg. Aucun accès direct
+-- du navigateur : le serveur vérifie, via la table `conversions` (donc sous RLS), que la conversion appartient à l'utilisateur, puis
+-- délivre une URL signée à durée courte. Les écritures passent toujours par le serveur.
 
-create policy conversions_storage_read_own on storage.objects for select to authenticated
-  using (bucket_id = 'conversions' and (storage.foldername(name))[1] = (select auth.uid())::text);

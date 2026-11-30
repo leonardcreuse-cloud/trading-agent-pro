@@ -69,6 +69,6 @@ jobs:
       # Aucune référence à un secret serveur dans le code envoyé au navigateur
       - name: Pas de secret serveur dans le paquet client
         run: |
-          if grep -rEl "SUPABASE_SERVICE_ROLE_KEY|STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|TURNSTILE_SECRET_KEY" .next/static; then
+          if grep -rEl "DATABASE_URL|BLOB_READ_WRITE_TOKEN|RESEND_API_KEY|STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|TURNSTILE_SECRET_KEY" .next/static; then
             echo "Un nom de secret serveur apparaît dans le paquet client"; exit 1
           fi

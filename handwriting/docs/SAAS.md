@@ -23,7 +23,7 @@ Document vivant. Le détail du moteur est dans `ARCHITECTURE.md` ; l'historique 
 ## 2. Architecture
 
 ```
-Navigateur ─► Next.js 16 (Vercel) ─┬─► Supabase : Auth · Postgres + RLS · Storage privé (URLs signées)
+Navigateur ─► Next.js 16 (Vercel) ─┬─► Postgres Vercel (Neon) : RLS · quotas · file de rendu   |  Vercel Blob privé (URLs signées)
  aperçu : moteur dans un Worker     ├─► Stripe : Checkout · Portal · webhooks signés et idempotents
  (≤ 110 dpi, sans quota)            └─► Rendu final : moteur inchangé + canvas natif, 1 page par appel
 ```
@@ -32,7 +32,7 @@ Règles non négociables (toutes côté serveur) :
 1. Le serveur recalcule la pagination et vérifie l'offre (zod, depuis `config/plans.ts`), **puis** consomme le quota
    (`consume_pages()` SQL atomique et idempotent) *avant* de rendre ; un échec déclenche un remboursement automatique.
 2. L'abonnement n'est écrit **que** par le webhook Stripe vérifié ; la page de succès affiche « en attente de confirmation ».
-3. RLS sur toutes les tables ; écritures sensibles par le service role côté serveur ; Storage privé, URLs signées courtes.
+3. RLS sur toutes les tables ; écritures sensibles par la connexion serveur (`withService`) ; fichiers dans un store Vercel Blob PRIVÉ, appartenance vérifiée en base puis URL signée courte.
 4. Admin = rôle en base vérifié côté serveur (404 pour les autres) + journal d'audit.
 5. Secrets uniquement en variables serveur ; `.env.example` sans valeur ; la CI échoue si un nom de secret apparaît côté client.
 
@@ -70,7 +70,7 @@ du moteur → `styles.customStyle()` → utilisé comme n'importe quel style.
 
 ## 5. Base de données, quotas et file de rendu (J2)
 
-Migrations dans `web/supabase/migrations/` (5 fichiers, ordre alphabétique = ordre d'application ; `…129900_lockdown.sql` est TOUJOURS la dernière).
+Migrations dans `web/db/migrations/` (6 fichiers, `…110000_platform.sql` en premier : rôles, `auth.users`, `auth.uid()` ; sur n'importe quel Postgres ≥ 15, aucune dépendance à un hébergeur ; ordre alphabétique = ordre d'application ; `…129900_lockdown.sql` est TOUJOURS la dernière).
 
 **Tables** (16, toutes en RLS) : `plans`, `profiles`, `admin_users`, `billing_customers`, `subscriptions`, `stripe_events`, `payments`,
 `documents`, `custom_handwritings`, `conversions`, `conversion_pages`, `usage_tracking`, `usage_events`, `rate_limits`, `app_errors`, `audit_log`.
@@ -78,7 +78,7 @@ Migrations dans `web/supabase/migrations/` (5 fichiers, ordre alphabétique = or
 **Principes**
 - Le navigateur ne **lit** que ses propres lignes (RLS `user_id = auth.uid()`) et n'**écrit** que ses documents et 3 colonnes de son profil.
   Abonnements, paiements, usage, conversions, « Mon écriture » : écrits par le serveur uniquement (rôle `service_role`).
-- Supabase accorde par défaut tous les droits à `anon`/`authenticated` : les migrations les **retirent** puis accordent le strict minimum
+- Certains hébergeurs accordent par défaut tous les droits à `anon`/`authenticated` (le test le reproduit) : les migrations les **retirent** puis accordent le strict minimum
   (RLS *et* privilèges). Le rôle admin vit dans une table à part (une colonne de profil modifiable serait une élévation de privilège).
 - Toutes les fonctions sont `SECURITY DEFINER` avec `search_path` figé et réservées à `service_role`, sauf `my_usage()` et `is_admin()`
   (liste blanche appliquée par la migration de verrouillage **et** vérifiée par un test).
@@ -98,14 +98,21 @@ remboursement). L'historique expire en deux temps (le serveur supprime les fichi
 
 **RGPD** : supprimer l'utilisateur efface tout (cascade) sauf les factures, conservées (obligation comptable) mais détachées de la personne.
 
-**Appliquer sur Supabase** : `supabase db push` (CLI) ou coller les 5 fichiers dans l'éditeur SQL, dans l'ordre ; puis
-`NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run db:sync-plans` (synchronise `src/config/plans.ts` → table `plans`).
+**Appliquer** : `DATABASE_URL=… npm run db:migrate` (transaction par fichier, empreinte SHA-256 : une migration appliquée puis modifiée est
+refusée), puis `DATABASE_URL=… npm run db:sync-plans` (synchronise `src/config/plans.ts` → table `plans`). `--status` n'écrit rien.
 
-**Tests** (`npm run test:db`, 107 tests, vrai Postgres 16, ~6 s) : sécurité (RLS partout, liste blanche de fonctions), quotas avec
+**Accès depuis l'application** (`src/lib/db.ts`) : une seule connexion serveur ; `withUser(id, …)` ouvre une transaction, bascule vers le rôle
+`authenticated` et pose `app.user_id` (`set local` : rien ne survit à la transaction, compatible avec le pooleur de Neon) ; `withService(…)`
+pour les opérations du serveur. **Authentification** (J5) : bibliothèque Next.js (Better Auth ou Auth.js, à valider en J5) écrivant dans
+`auth.users` ; vérification d'e-mail et réinitialisation par un fournisseur d'e-mails (Resend via Marketplace Vercel).
+**Fichiers** : Vercel Blob en store privé (le mode d'accès est fixé à la création du store).
+
+
+**Tests** (`npm run test:db`, 119 tests, vrai Postgres 16, ~6 s) : sécurité (RLS partout, liste blanche de fonctions), quotas avec
 **concurrence réelle** (16 à 80 requêtes simultanées), conversions/file, isolation entre utilisateurs (scénario 12), « Mon écriture »,
 limitation de débit, suppression de compte. Chaque suite a été **validée par mutation** : on introduit volontairement l'erreur
 que le test prétend détecter (lecture puis écriture au lieu d'un UPDATE atomique, RLS oubliée, fonction exposée…) et on vérifie
-que le test échoue. Environnement : Postgres nu avec une imitation minimale de Supabase (`tests/db/prelude.sql` : rôles, `auth`,
+que le test échoue. Environnement : Postgres nu avec un prélude qui reproduit le piège des privilèges permissifs par défaut (`tests/db/prelude.sql`) ;
 `storage`) ; le comportement de GoTrue et du vrai Storage sera vérifié au jalon J5.
 
 ## 5bis. Annotations : surligneurs, soulignés, barrés, entourés, encadrés (moteur, jalon J3)
@@ -156,7 +163,7 @@ compacte, technique, aérée, brouillon, élégante.
 | J3 (2/3) | 4 types de stylo (gel, feutre fin, plume, crayon) + 6 nouveaux styles → **12** | ✔ 15 tests stylos (27 mutations détectées), golden par stylo, 12 styles × 6 papiers en intégrité |
 | J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡ ő ā ș…) | ✔ 4 tests ; libellés imprimés de la feuille d'examen : restent en français (à localiser avec l'interface, J4) |
 | J4 | convertisseur (UI, API, exports, import) | à faire |
-| J5 | comptes | à faire (Supabase requis) |
+| J5 | comptes | à faire (base Neon + e-mails requis) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |
 | J7 | site, SEO | à faire |
 | J8 | admin | à faire |
@@ -167,4 +174,4 @@ compacte, technique, aérée, brouillon, élégante.
 
 Vrais e-mails de vérification/réinitialisation, paiement par carte réel et livraison réelle des webhooks Stripe, DNS/SSL,
 limites et temps sur l'infrastructure Vercel réelle. Docker n'est pas disponible dans l'environnement de développement :
-pas de pile Supabase locale ; le SQL (RLS, quotas) est testé sur un Postgres 16 local.
+pas de pile locale complète ; le SQL (RLS, quotas, scripts de migration) est testé sur un Postgres 16 local.

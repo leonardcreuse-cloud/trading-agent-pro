@@ -1,6 +1,6 @@
 /**
- * Banc de test SQL : crée une base jetable, y applique l'imitation de Supabase (prelude.sql) puis les VRAIES migrations,
- * et permet d'exécuter des requêtes sous le rôle voulu avec les claims JWT que PostgREST positionnerait.
+ * Banc de test SQL : crée une base jetable, y applique le prélude (privilèges par défaut permissifs) puis les VRAIES migrations,
+ * et permet d'exécuter des requêtes sous le rôle voulu avec l'identité `app.user_id` que le serveur positionne (src/lib/db.ts).
  *
  * Source de Postgres : PG_TEST_URL (service externe, ex. CI) sinon le serveur local éphémère de scripts/pg-local.mjs
  * (dossier du socket dans PG_TEST_HOST, posé par global-setup.ts).
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { plansForSync } from '@/config/plans';
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MIGRATIONS = process.env.MIGRATIONS_DIR ?? path.join(ROOT, 'supabase', 'migrations');
+const MIGRATIONS = process.env.MIGRATIONS_DIR ?? path.join(ROOT, 'db', 'migrations');
 
 export type Json = Record<string, unknown>;
 export type Role = 'service_role' | 'authenticated' | 'anon';
@@ -26,6 +26,11 @@ function connConfig(database: string): PoolConfig {
   const host = process.env.PG_TEST_HOST;
   if (!host) throw new Error('Postgres de test introuvable : définissez PG_TEST_URL, ou lancez `npm run test:db`.');
   return { host, user: 'postgres', database };
+}
+
+export function dbUrl(database: string): string {
+  if (process.env.PG_TEST_URL) { const u = new URL(process.env.PG_TEST_URL); u.pathname = '/' + database; return u.toString(); }
+  return `postgresql://postgres@localhost/${database}?host=${encodeURIComponent(process.env.PG_TEST_HOST ?? '')}`;
 }
 
 let rolesReady: Promise<void> | null = null;
@@ -57,10 +62,7 @@ export class TestDb {
     try {
       await c.query('begin');
       if (role) await c.query(`set local role ${role}`);
-      if (uid || role) {
-        const claims = JSON.stringify(uid ? { sub: uid, role } : { role });
-        await c.query(`select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true), set_config('request.jwt.claim.role', $3, true)`, [claims, uid ?? '', role ?? '']);
-      }
+      if (uid) await c.query(`select set_config('app.user_id', $1, true)`, [uid]);
       const out = await fn(c);
       await c.query(opts.commit === false ? 'rollback' : 'commit');
       return out;
@@ -101,6 +103,9 @@ export class TestDb {
     ));
   }
 
+  /** URL de connexion à CETTE base (pour lancer les scripts réels : db-migrate, db-sync-plans). */
+  url(): string { return dbUrl(this.name); }
+
   async destroy(): Promise<void> {
     await this.pool.end();
     const admin = new Pool({ ...connConfig('postgres'), max: 1 });
@@ -108,13 +113,16 @@ export class TestDb {
   }
 }
 
-/** Base neuve : prélude Supabase + toutes les migrations + offres synchronisées depuis src/config/plans.ts. */
-export async function createTestDb(opts: { plans?: boolean } = {}): Promise<TestDb> {
+/** Base neuve : prélude + toutes les migrations + offres synchronisées depuis src/config/plans.ts. */
+export async function createTestDb(opts: { plans?: boolean; empty?: boolean } = {}): Promise<TestDb> {
   await ensureRoles();
   const name = 'test_' + randomUUID().replace(/-/g, '').slice(0, 12);
   const admin = new Pool({ ...connConfig('postgres'), max: 1 });
   try { await admin.query(`create database ${name}`); } finally { await admin.end(); }
   const pool = new Pool({ ...connConfig(name), max: 30 });
+  // 57P01 = connexion coupée par `drop database … with (force)` au démontage : attendu, ne doit pas faire échouer l'exécution
+  pool.on('error', (e: Error & { code?: string }) => { if (e.code !== '57P01') throw e; });
+  if (opts.empty) return new TestDb(name, pool);                       // base vierge : pour tester les scripts de migration eux-mêmes
   await pool.query(readFileSync(path.join(__dirname, 'prelude.sql'), 'utf8'));
   for (const f of readdirSync(MIGRATIONS).filter((n) => n.endsWith('.sql')).sort()) await pool.query(readFileSync(path.join(MIGRATIONS, f), 'utf8'));
   const db = new TestDb(name, pool);

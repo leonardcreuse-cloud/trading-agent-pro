@@ -118,3 +118,19 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - Vérifié : moteur 74/74, web 31/31, SQL 107/107, `tsc` + ESLint propres, golden existants inchangés.
 - Reste pour les packs : solde de pages + paiement unique Stripe (jalon J6) ; l'annuel : deux prix Stripe de plus (J6).
 
+## 2026-11-30 · Plateforme : Supabase remplacé par Postgres de Vercel (Neon) + Vercel Blob
+
+- Demande de l'utilisateur. Faisabilité vérifiée : Vercel fournit Postgres (Neon, via la Marketplace) et un stockage de fichiers privé
+  (Blob, URLs signées) mais **pas d'authentification** : elle sera assurée par une bibliothèque Next.js (jalon J5, choix à valider).
+- Couche base rendue **neutre** : migration `…110000_platform.sql` (rôles, `auth.users`, `auth.uid()` lu depuis `app.user_id`), blocs Storage
+  Supabase retirés, dossier `supabase/migrations` → `db/migrations`. Les 5 migrations d'origine et leurs politiques RLS sont inchangées.
+- Nouveaux : `src/lib/db.ts` (`withUser` = RLS réelle via `set local role`, `withService`), `scripts/db-migrate.mjs` (suivi + empreinte +
+  transaction par fichier + verrou), `scripts/db-sync-plans.mjs` réécrit en SQL direct ; `@supabase/*` retirés des dépendances.
+- Tests : 119 SQL (107 − 2 tests de stockage Supabase devenus sans objet + 14 nouveaux : migrations idempotentes / modifiées / atomiques,
+  synchronisation des offres, client `withUser`/`withService` sans fuite d'identité sur 40 transactions alternées). Mutation : 8 défauts
+  introduits, 7 détectés d'emblée ; le survivant (transaction explicite autour d'une migration, redondante pour un fichier simple car le
+  protocole l'enveloppe déjà) a donné un test d'atomicité trace/migration → 8/8.
+- Défaut de banc de test corrigé au passage : erreurs « connexion coupée » (57P01) non gérées au démontage des bases jetables.
+- **Rien n'a été créé chez Vercel** : le compte est relié (équipe existante avec d'autres projets) ; aucun projet, base ni store n'est
+  créé sans votre accord explicite sur l'équipe à utiliser.
+

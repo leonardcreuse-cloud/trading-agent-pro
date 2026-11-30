@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
+    "@vercel/blob": "^2.9.0",
     "better-auth": "^1.7.29",
     "next": "^16.4.6",
     "next-intl": "^4.16.2",

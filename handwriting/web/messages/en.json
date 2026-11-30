@@ -130,7 +130,34 @@
       }
     },
     "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade.",
-    "optionLocked": "One of the selected options is not available on your plan. Pick another option."
+    "optionLocked": "One of the selected options is not available on your plan. Pick another option.",
+    "export": {
+      "title": "Export",
+      "usageDay": "{used, plural, one {# page} other {# pages}} of {limit} used today",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
+      "quality": "Export quality",
+      "generate": "Generate the document ({pages, plural, one {# page} other {# pages}})",
+      "working": "Generating…",
+      "progress": "Rendering: {done} of {pages} pages done",
+      "ready": "Your document is ready ({pages, plural, one {# page} other {# pages}}).",
+      "pngPage": "PNG page",
+      "pageN": "Page {n}",
+      "visitor": "Create a free account to export your document as PDF (2 pages a day, free).",
+      "signup": "Create a free account",
+      "login": "Log in",
+      "errors": {
+        "generic": "The document could not be generated. Nothing was charged.",
+        "quota_exceeded": "You have used all the pages of your plan for this period.",
+        "document_too_long": "This document is longer than your plan allows.",
+        "too_many_active": "Several documents are already being generated. Wait for one to finish.",
+        "not_in_plan": "One of the selected options is not included in your plan.",
+        "rate_limited": "Too many requests. Try again in a few minutes.",
+        "unauthenticated": "Please log in again.",
+        "text_missing": "The document could not be generated. Nothing was charged.",
+        "pagination_changed": "The document could not be generated. Nothing was charged.",
+        "render_timeout": "The document took too long to generate. Nothing was charged."
+      }
+    }
   },
   "Auth": {
     "signupTitle": "Create your account",
@@ -183,8 +210,8 @@
     "account": {
       "title": "Your account",
       "plan": "Plan",
-      "usageDay": "{used} of {limit} pages used today",
-      "usageMonth": "{used} of {limit} pages used this period",
+      "usageDay": "{used, plural, one {# page} other {# pages}} of {limit} used today",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
       "emailLabel": "Email",
       "verifiedYes": "confirmed",
       "preferences": "Preferences",

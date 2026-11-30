@@ -16,6 +16,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // dossier de sortie dédié aux tests de bout en bout en développement : un serveur `next dev` ne doit pas partager `.next` avec un build de production
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
   allowedDevOrigins: ['127.0.0.1'],            // tests de bout en bout en développement (jamais utilisé en production)
   poweredByHeader: false,

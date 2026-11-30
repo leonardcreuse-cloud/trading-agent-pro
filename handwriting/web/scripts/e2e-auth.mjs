@@ -27,7 +27,7 @@ const admin = new pg.Client({ host: sock, user: 'postgres', database: 'postgres'
 await admin.connect();
 await admin.query(`create database ${dbName}`);
 const DATABASE_URL = `postgresql://postgres@localhost/${dbName}?host=${encodeURIComponent(sock)}`;
-const env = { ...process.env, DATABASE_URL, BETTER_AUTH_SECRET: 'e2e-'.padEnd(48, 'x'), NEXT_PUBLIC_SITE_URL: BASE, MAIL_OUTBOX_DIR: mkdtempSync(path.join(os.tmpdir(), 'outbox-')), NODE_ENV: 'development' };
+const env = { ...process.env, DATABASE_URL, BETTER_AUTH_SECRET: 'e2e-'.padEnd(48, 'x'), NEXT_PUBLIC_SITE_URL: BASE, MAIL_OUTBOX_DIR: mkdtempSync(path.join(os.tmpdir(), 'outbox-')), STORAGE_DIR: mkdtempSync(path.join(os.tmpdir(), 'e2e-pages-')), NODE_ENV: 'development', NEXT_DIST_DIR: '.next-e2e' };
 for (const s of ['db-migrate.mjs', 'db-sync-plans.mjs']) execFileSync(process.execPath, [path.join(root, 'scripts', s)], { env, stdio: 'ignore' });
 const db = new pg.Client({ host: sock, user: 'postgres', database: dbName });
 await db.connect();
@@ -50,7 +50,8 @@ try {
   page.on('pageerror', (e) => errors.push(String(e)));
 
   // inscription
-  await page.goto(`${BASE}/fr/signup`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/fr/signup`, { waitUntil: 'load', timeout: 120_000 });
+  await page.waitForTimeout(2500);                       // hydratation (le formulaire est en POST : jamais de mot de passe dans l'URL si on le soumet trop tôt)
   await page.fill('input[name="name"]', 'Alice');
   await page.fill('input[name="email"]', EMAIL);
   await page.fill('input[name="password"]', PW);
@@ -75,7 +76,7 @@ try {
   await page.goto(linkIn(verifyMail));
   await page.waitForURL(/\/fr\/account/);
   check((await page.textContent('[data-testid="plan"]')) === 'Free', 'après confirmation : connecté, offre Free');
-  check((await page.textContent('[data-testid="usage"]')).includes('0 pages sur 2'), 'quota du jour affiché (0 sur 2)');
+  check((await page.textContent('[data-testid="usage"]')).includes('0 page sur 2'), 'quota du jour affiché (0 sur 2)');
   await page.screenshot({ path: path.join(OUT, 'e2e-account.png') });
 
   // préférences (écriture sous RLS)
@@ -120,7 +121,33 @@ try {
   await page.waitForURL(/\/fr\/account/);
   check(true, 'le nouveau mot de passe fonctionne');
 
+  // génération et téléchargement d'un vrai document, quotas
+  await page.goto(`${BASE}/fr/convert`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid="export-panel"]');
+  await page.waitForSelector('[data-testid="verified"]');
+  check((await page.textContent('[data-testid="export-panel"]')).includes('0 page sur 2'), 'convertisseur : offre et quota du compte affichés');
+  const genBtn = page.getByRole('button', { name: /Générer le document/ });
+  await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Générer le document')); return b && !b.disabled; });
+  await genBtn.click();
+  await page.waitForSelector('[data-testid="downloads"]', { timeout: 180_000 });
+  const pdfHref = await page.getAttribute('[data-testid="downloads"] a:has-text("PDF")', 'href');
+  const pdf = await page.request.get(BASE + pdfHref);
+  const bytes = await pdf.body();
+  check(pdf.status() === 200 && bytes.subarray(0, 5).toString() === '%PDF-' && bytes.length > 20_000, 'le PDF généré se télécharge et est un vrai PDF', `${bytes.length} octets`);
+  check((await page.locator('[data-testid="downloads"] a').count()) === 1, 'offre Free : PDF seulement (ni PNG, ni ZIP)');
+  await page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('1 page sur 2'), null, { timeout: 30_000 });
+  check(true, 'le quota du jour est décompté (1 sur 2) après la génération');
+  await page.screenshot({ path: path.join(OUT, 'e2e-export.png') });
+  // 2e page puis dépassement du quota
+  for (let i = 0; i < 2; i++) {
+    await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Générer le document')); return b && !b.disabled; }, null, { timeout: 60_000 });
+    await genBtn.click();
+    await Promise.race([page.waitForSelector('[data-testid="alert"]:has-text("toutes les pages")', { timeout: 180_000 }), i === 0 ? page.waitForFunction(() => document.querySelector('[data-testid="export-panel"]').textContent.includes('2 pages sur 2'), null, { timeout: 180_000 }) : new Promise(() => {})]);
+  }
+  check((await db.query(`select coalesce(sum(used), 0)::int as n from public.usage_tracking`)).rows[0].n === 2, 'quota : 2 pages consommées, la 3e demande est refusée sans rien facturer');
+
   // suppression du compte
+  await page.goto(`${BASE}/fr/account`, { waitUntil: 'networkidle' });
   await page.fill('form:has(h2:has-text("Supprimer")) input[name="password"]', 'mauvais-mot-de-passe');
   await page.click('button:has-text("Supprimer mon compte définitivement")');
   await page.waitForSelector('[data-testid="auth-error"]');
@@ -142,7 +169,7 @@ try {
   check(errors.length === 0, 'aucune erreur JavaScript dans le navigateur', errors.slice(0, 2).join(' | '));
 } catch (e) {
   check(false, 'exception', String(e).slice(0, 400));
-  if (process.env.E2E_DEBUG) { console.log('--- journal du serveur ---\n' + serverLog.slice(-2500)); try { console.log('--- texte de la page ---\n' + (await browser.contexts()[0].pages()[0].innerText('body')).slice(0, 800)); } catch { /* page fermée */ } }
+  if (process.env.E2E_DEBUG) { console.log('--- journal du serveur ---\n' + serverLog.slice(0, 3500)); try { console.log('--- texte de la page ---\n' + (await browser.contexts()[0].pages()[0].innerText('body')).slice(0, 800)); } catch { /* page fermée */ } }
 } finally {
   await browser.close();
   server.kill('SIGTERM');

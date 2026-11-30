@@ -180,3 +180,23 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - `scripts/predeploy.mjs` + `vercel-build` : migrations et synchronisation des offres au déploiement de PRODUCTION uniquement ; 2 tests
   (jamais hors production, interruption sur erreur sans divulguer l'URL) → 121 tests SQL.
 
+
+## 2026-11-30 · J4 (2/3) — conversions côté serveur, quotas, exports
+
+- Migration `…110000_conversion_texts` : le texte (≤ 150 000 caractères) ne tient pas dans `params` (20 Ko) ; il vit dans une table sans aucun droit pour les
+  rôles d'application et un déclencheur le **supprime dès que la conversion est terminée** (réussie, échouée, annulée, expirée).
+- `src/lib/converter/service.ts` : création (droits → mise en page → quota + texte en UNE transaction), `workOnce` (une page de la file, rendu réel, JPEG stocké),
+  statut / historique / export / suppression. Routes `/api/convert*` (session, origine contre le CSRF, débit par utilisateur), cron de rétention, `vercel.json`.
+- **Vérifié** (23 tests sur vrai Postgres + vrai moteur de rendu + stockage temporaire) : quota exact (2 pages/jour FREE, refus 402 sans rien consommer), plafond de pages
+  par document, options et annotations hors offre refusées AVANT le quota, échec de rendu ⇒ nouvel essai puis remboursement, pagination recalculée au rendu
+  (changement ⇒ échec + remboursement), PDF réel (une page par page), PNG signé PNG avec résolution, ZIP, formats selon l'offre, isolation entre utilisateurs (statut,
+  export, suppression), texte supprimé, filigrane décidé par l'offre, rétention (fichiers puis ligne), chemins de stockage verrouillés (aucune traversée de dossier).
+- Mutation : 11 défauts introduits sur le service et le déclencheur, 11 détectés ; 1 survivant assumé (garde d'intégrité à la création : le moteur la garantit déjà
+  et la re-contrôle au rendu, impossible à provoquer sans casser le moteur).
+- **Interface** : le convertisseur lit l'offre et le quota du compte (droits réels, filigrane seulement en FREE), propose la qualité d'export (≤ DPI de l'offre),
+  « Générer » avec progression page par page, puis PDF / PNG (page au choix) / ZIP selon l'offre. Visiteur : invitation à créer un compte (liens réels).
+- **Test e2e navigateur du parcours complet** (`scripts/e2e-auth.mjs`, 25 contrôles) : inscription, confirmation, génération d'un document, PDF réel téléchargé (320 Ko),
+  quota décompté (1 sur 2), 3e demande refusée sans rien facturer. Corrigés en route : pluriel « 1 pages » ; test instable (le serveur de développement du test
+  partageait `.next` avec le build de production → dossier dédié `.next-e2e`).
+- Infrastructure : `CRON_SECRET` créé (production, sensible). **Non vérifié ici** : l'écriture/lecture réelle dans Vercel Blob (réseau fermé dans l'environnement de
+  développement) — c'est le premier point à contrôler sur le site en ligne.

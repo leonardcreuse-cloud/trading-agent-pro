@@ -28,6 +28,7 @@ export const HIGHLIGHTER_COLORS = ['yellow', 'pink', 'green', 'blue', 'orange'] 
 
 export type RenderMode = 'scan' | 'photo';
 export type ExportFormat = 'pdf' | 'png' | 'zip';
+export const EXPORT_FORMATS = ['pdf', 'png', 'zip'] as const;
 export type Dpi = 100 | 150 | 200 | 300;
 /** Niveau de réglages exposés : basic = taille, inclinaison, pression ; extended = + espacement ; advanced = tous les curseurs, graine, en-tête d'examen. */
 export type SettingsLevel = 'basic' | 'extended' | 'advanced';

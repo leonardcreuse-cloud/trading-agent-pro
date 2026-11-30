@@ -35,3 +35,15 @@
 .ok { margin: 0; color: var(--ok); background: var(--ok-bg); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.875rem; }
 .bad { margin: 0; color: var(--bad); background: var(--bad-bg); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.875rem; }
 .warn { margin: 0; color: var(--text); background: var(--accent-soft); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.875rem; }
+
+.export { border-top: 1px solid var(--line); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.export h3 { margin: 0; font-size: 1rem; }
+.export p { margin: 0; font-size: 0.875rem; }
+.primary { display: inline-block; text-align: center; padding: 0.65rem 1rem; border: 0; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.secondary { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; text-decoration: none; }
+.downloads { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.downloads .ok { flex-basis: 100%; }
+.pngrow { display: inline-flex; gap: 0.4rem; align-items: center; }
+.pngrow select { padding: 0.45rem; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: inherit; }

@@ -130,7 +130,34 @@
       }
     },
     "markLocked": "Non disponible avec votre offre : {marks} (à partir de l'offre {plan}). Les marqueurs restent du texte simple tant que vous n'avez pas changé d'offre.",
-    "optionLocked": "Une des options choisies n'est pas disponible avec votre offre. Choisissez-en une autre."
+    "optionLocked": "Une des options choisies n'est pas disponible avec votre offre. Choisissez-en une autre.",
+    "export": {
+      "title": "Export",
+      "usageDay": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) aujourd'hui",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) sur la période",
+      "quality": "Qualité d'export",
+      "generate": "Générer le document ({pages, plural, one {# page} other {# pages}})",
+      "working": "Génération…",
+      "progress": "Rendu : {done} page(s) sur {pages} terminée(s)",
+      "ready": "Votre document est prêt ({pages, plural, one {# page} other {# pages}}).",
+      "pngPage": "Page du PNG",
+      "pageN": "Page {n}",
+      "visitor": "Créez un compte gratuit pour exporter votre document en PDF (2 pages par jour, gratuit).",
+      "signup": "Créer un compte gratuit",
+      "login": "Connexion",
+      "errors": {
+        "generic": "Le document n'a pas pu être généré. Rien n'a été facturé.",
+        "quota_exceeded": "Vous avez utilisé toutes les pages de votre offre pour cette période.",
+        "document_too_long": "Ce document est plus long que ce que votre offre permet.",
+        "too_many_active": "Plusieurs documents sont déjà en cours de génération. Attendez qu'un document se termine.",
+        "not_in_plan": "Une des options choisies n'est pas incluse dans votre offre.",
+        "rate_limited": "Trop de requêtes. Réessayez dans quelques minutes.",
+        "unauthenticated": "Veuillez vous reconnecter.",
+        "text_missing": "Le document n'a pas pu être généré. Rien n'a été facturé.",
+        "pagination_changed": "Le document n'a pas pu être généré. Rien n'a été facturé.",
+        "render_timeout": "Le document a mis trop de temps à se générer. Rien n'a été facturé."
+      }
+    }
   },
   "Auth": {
     "signupTitle": "Créer votre compte",
@@ -183,8 +210,8 @@
     "account": {
       "title": "Votre compte",
       "plan": "Offre",
-      "usageDay": "{used} pages sur {limit} utilisées aujourd'hui",
-      "usageMonth": "{used} pages sur {limit} utilisées sur la période",
+      "usageDay": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) aujourd'hui",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} sur {limit} utilisée(s) sur la période",
       "emailLabel": "E-mail",
       "verifiedYes": "confirmé",
       "preferences": "Préférences",

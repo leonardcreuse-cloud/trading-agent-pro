@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
-import { ANNOTATION_KINDS, HIGHLIGHTER_COLORS, PAPER_IDS, PEN_IDS, PLAN_LIST, PLANS, type AnnotationKind, type PlanConfig } from '@/config/plans';
+import { Link, useRouter } from '@/i18n/navigation';
+import { ANNOTATION_KINDS, HIGHLIGHTER_COLORS, PAPER_IDS, PEN_IDS, PLAN_LIST, PLANS, getPlan, type AnnotationKind, type ExportFormat, type PlanConfig } from '@/config/plans';
 import { capabilities, checkRequest, type ConvertRequest } from '@/lib/converter/policy';
 import styles from './Converter.module.css';
 
-/** Le visiteur non connecté a les droits de l'offre gratuite ; la logique de droits est celle du serveur (src/lib/converter/policy.ts). */
-const VISITOR = PLANS.free;
+/** Un visiteur non connecté a les droits de l'offre gratuite ; la logique de droits est celle du serveur (src/lib/converter/policy.ts), qui fait foi. */
+export interface Account { plan: string; used: number; limit: number; windowKind: 'day' | 'period' }
+const DPIS = [100, 150, 200, 300] as const;
 const INKS = ['noir', 'bleu', 'rouge'] as const;
 const MARKS: Record<AnnotationKind, [string, string]> = { hl: ['==', '=='], ul: ['++', '++'], st: ['~~', '~~'], ci: ['{{', '}}'], bx: ['[[', ']]'] };
 const COLOR_CSS: Record<string, string> = { yellow: '#ffe814', pink: '#ff69b9', green: '#73ec4b', blue: '#46c0ff', orange: '#ff9e26' };
@@ -36,6 +37,7 @@ Remember: ==the world of work changes for good==.`;
 
 interface Meta { styles: { id: string; name: string; sub: string }[]; papers: { id: string }[] }
 type Locked = { type: AnnotationKind; arg?: string };
+type Gen = { state: 'idle' } | { state: 'creating' } | { state: 'rendering'; id: string; pages: number; done: number } | { state: 'done'; id: string; pages: number } | { state: 'error'; code: string };
 type Result = { pages: number; page: number; integrity: boolean; tokens: number; unsupported: string[]; locked: Locked[] };
 
 /** Offre la plus basse qui accorde une capacité (pour l'afficher sur ce qui est verrouillé). */
@@ -44,7 +46,7 @@ function unlockedBy(test: (caps: ReturnType<typeof capabilities>, plan: PlanConf
   return p ? p.name : null;
 }
 
-export function Converter() {
+export function Converter({ account }: { account: Account | null }) {
   const t = useTranslations('Converter');
   const locale = useLocale();
   const [text, setText] = useState(locale === 'fr' ? SAMPLE_FR : SAMPLE_EN);
@@ -58,13 +60,17 @@ export function Converter() {
   const [result, setResult] = useState<Result | null>(null);
   const [doneKey, setDoneKey] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [exportDpi, setExportDpi] = useState<number>(Math.min(150, getPlan(account?.plan ?? 'free')?.features.maxDpi ?? 150));
+  const [gen, setGen] = useState<Gen>({ state: 'idle' });
+  const [pngPage, setPngPage] = useState(1);
   const canvas = useRef<HTMLCanvasElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const worker = useRef<Worker | null>(null);
   const seq = useRef(0);
 
   const styleIds = useMemo(() => meta?.styles.map((s) => s.id) ?? [], [meta]);
-  const caps = useMemo(() => capabilities(VISITOR, styleIds), [styleIds]);
+  const plan = getPlan(account?.plan ?? 'free') ?? PLANS.free;
+  const caps = useMemo(() => capabilities(plan, styleIds), [plan, styleIds]);
 
   // Worker : une instance pour la vie de la page
   useEffect(() => {
@@ -94,9 +100,9 @@ export function Converter() {
   const key = useMemo(() => JSON.stringify(request), [request]);
   const violations = useMemo(() => {
     if (!meta) return [];
-    const c = checkRequest('free', request, { engineStyleIds: styleIds, listMarks: () => [] });
+    const c = checkRequest(plan.id, request, { engineStyleIds: styleIds, listMarks: () => [] });
     return c.ok ? [] : c.violations;
-  }, [request, meta, styleIds]);
+  }, [request, meta, styleIds, plan.id]);
   const busy = !meta || (violations.length === 0 && doneKey !== key);
 
   // Aperçu : rendu dans le Worker, avec temporisation ; seul le résultat de la dernière saisie est affiché
@@ -104,9 +110,36 @@ export function Converter() {
     if (!meta || !worker.current || violations.length) return;
     const id = ++seq.current;
     const allow = { kinds: [...caps.annotations], colors: [...caps.highlighterColors] };
-    const h = setTimeout(() => worker.current?.postMessage({ id, key, type: 'render', req: { ...request, watermark: VISITOR.features.watermark }, page: 0, allow }), 350);
+    const h = setTimeout(() => worker.current?.postMessage({ id, key, type: 'render', req: { ...request, watermark: plan.features.watermark }, page: 0, allow }), 350);
     return () => clearTimeout(h);
-  }, [request, meta, violations, key, caps]);
+  }, [request, meta, violations, key, caps, plan.features.watermark]);
+
+
+  const router = useRouter();
+  async function generate() {
+    setGen({ state: 'creating' });
+    try {
+      const res = await fetch('/api/convert', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...request, dpi: exportDpi }) });
+      const data = (await res.json().catch(() => ({}))) as { id?: string; pages?: number; error?: string };
+      if (!res.ok || !data.id) { setGen({ state: 'error', code: data.error ?? 'generic' }); return; }
+      const id = data.id, pages = data.pages ?? 1;
+      setGen({ state: 'rendering', id, pages, done: 0 });
+      let stop = false;
+      const pump = async () => { while (!stop) { const r = await fetch('/api/convert/work', { method: 'POST' }).then((x) => x.json()).catch(() => ({ worked: 0 })) as { worked?: number }; if (!r.worked) await new Promise((ok) => setTimeout(ok, 1000)); } };
+      const pumps = [pump(), pump()];                         // 2 pages en parallèle
+      for (let i = 0; i < 600; i++) {
+        const st = await fetch(`/api/convert/${id}`).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { status: string; done: number; error?: string } | null;
+        if (st?.status === 'done') { stop = true; setGen({ state: 'done', id, pages }); router.refresh(); break; }
+        if (st?.status === 'failed') { stop = true; setGen({ state: 'error', code: st.error ?? 'failed' }); router.refresh(); break; }
+        if (st) setGen({ state: 'rendering', id, pages, done: st.done });
+        await new Promise((ok) => setTimeout(ok, 1200));
+      }
+      stop = true;
+      await Promise.all(pumps);
+    } catch {
+      setGen({ state: 'error', code: 'generic' });
+    }
+  }
 
   const wrap = useCallback((kind: AnnotationKind, color?: string) => {
     const el = area.current;
@@ -243,7 +276,42 @@ export function Converter() {
             ? <p className={styles.ok} data-testid="verified">{t('verified', { n: result.tokens })}</p>
             : <p role="alert" data-testid="alert" className={styles.bad}>{t('notVerified')}</p>)}
           {result && result.unsupported.length > 0 && <p className={styles.warn}>{t('unsupported', { chars: result.unsupported.join(' ') })}</p>}
-          <p className={`muted ${styles.hint}`}>{t('previewOnly')}</p>
+          {!account && <p className={`muted ${styles.hint}`}>{t('previewOnly')}</p>}
+          {account ? (
+            <div className={styles.export} data-testid="export-panel">
+              <h3>{t('export.title')}</h3>
+              <p className="muted">{t(account.windowKind === 'day' ? 'export.usageDay' : 'export.usageMonth', { used: account.used, limit: account.limit })}</p>
+              <label className={styles.field}>
+                <span>{t('export.quality')}</span>
+                <select value={exportDpi} onChange={(e) => setExportDpi(Number(e.target.value))}>
+                  {DPIS.map((d) => <option key={d} value={d} disabled={d > plan.features.maxDpi}>{d} dpi{d > plan.features.maxDpi ? lockLabel(unlockedBy((c, pl) => pl.features.maxDpi >= d, styleIds)) : ''}</option>)}
+                </select>
+              </label>
+              <button type="button" className={styles.primary} onClick={generate} disabled={!result || busy || violations.length > 0 || gen.state === 'creating' || gen.state === 'rendering'}>
+                {gen.state === 'creating' || gen.state === 'rendering' ? t('export.working') : t('export.generate', { pages: result?.pages ?? 1 })}
+              </button>
+              {gen.state === 'rendering' && <p role="status" data-testid="gen-progress">{t('export.progress', { done: gen.done, pages: gen.pages })}</p>}
+              {gen.state === 'error' && <p role="alert" data-testid="alert" className={styles.bad}>{t.has(`export.errors.${gen.code}` as never) ? t(`export.errors.${gen.code}` as never) : t('export.errors.generic')}</p>}
+              {gen.state === 'done' && (
+                <div data-testid="downloads" className={styles.downloads}>
+                  <p className={styles.ok}>{t('export.ready', { pages: gen.pages })}</p>
+                  {plan.features.formats.includes('pdf' as ExportFormat) && <a className={styles.primary} href={`/api/convert/${gen.id}/download?format=pdf`} download>PDF</a>}
+                  {plan.features.formats.includes('png' as ExportFormat) && (
+                    <span className={styles.pngrow}>
+                      {gen.pages > 1 && <select aria-label={t('export.pngPage')} value={pngPage} onChange={(e) => setPngPage(Number(e.target.value))}>{Array.from({ length: gen.pages }, (_, i) => <option key={i} value={i + 1}>{t('export.pageN', { n: i + 1 })}</option>)}</select>}
+                      <a className={styles.secondary} href={`/api/convert/${gen.id}/download?format=png&page=${gen.pages > 1 ? pngPage : 1}`} download>PNG</a>
+                    </span>
+                  )}
+                  {plan.features.formats.includes('zip' as ExportFormat) && <a className={styles.secondary} href={`/api/convert/${gen.id}/download?format=zip`} download>ZIP</a>}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className={styles.export}>
+              <p>{t('export.visitor')}</p>
+              <p><Link href="/signup" className={styles.primary}>{t('export.signup')}</Link> <Link href="/login">{t('export.login')}</Link></p>
+            </div>
+          )}
         </section>
       </div>
     </main>

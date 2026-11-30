@@ -175,7 +175,9 @@ compacte, technique, aérée, brouillon, élégante.
 | J3 (1/3) | annotations : surligneurs 5 couleurs, souligné simple/double/ondulé, barré, entouré, encadré | ✔ 13 tests, 34 mutations détectées, golden `marks150` |
 | J3 (2/3) | 4 types de stylo (gel, feutre fin, plume, crayon) + 6 nouveaux styles → **12** | ✔ 15 tests stylos (27 mutations détectées), golden par stylo, 12 styles × 6 papiers en intégrité |
 | J3 (3/3) | compléments latins (å ø ß ł ą ę ż ğ ı ¿ ¡ ő ā ș…) | ✔ 4 tests ; libellés imprimés de la feuille d'examen : restent en français (à localiser avec l'interface, J4) |
-| J4 | convertisseur (UI, API, exports, import) | à faire |
+| J4 (1/3) | convertisseur : droits côté serveur, aperçu dans le navigateur (Worker), page `/convert` EN/FR, test e2e Chromium | ✔ en ligne |
+| J4 (2/3) | API de rendu serveur + quotas, exports PDF/PNG/ZIP, historique | à faire (après J5 : comptes) |
+| J4 (3/3) | import de fichiers (TXT/MD/DOCX/PDF-texte), préréglages | à faire |
 | J5 | comptes | à faire (base Neon + e-mails requis) |
 | J6 | Stripe + dashboard | à faire (Stripe requis) |
 | J7 | site, SEO | à faire |

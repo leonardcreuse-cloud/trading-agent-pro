@@ -8,7 +8,8 @@
     "eyebrow": "Under construction",
     "title": "Handwriting that reads like yours.",
     "lead": "Manuscrit turns typed text into pages written by hand: unique letters, ballpoint ink, real paper, and the look of a scan or a phone photo.",
-    "soon": "The converter, accounts and plans are being built. Nothing on this page is a placeholder for features that do not exist yet."
+    "soon": "The converter, accounts and plans are being built. Nothing on this page is a placeholder for features that do not exist yet.",
+    "cta": "Try the converter"
   },
   "Common": {
     "language": "Language",
@@ -19,5 +20,116 @@
     "title": "Page not found",
     "body": "This page does not exist or has moved.",
     "home": "Back to the home page"
+  },
+  "Converter": {
+    "title": "Converter",
+    "lead": "Type or paste your text. The preview is computed in your browser: your text is not sent anywhere.",
+    "textLabel": "Your text",
+    "textPlaceholder": "Paste or type the text to turn into handwriting…",
+    "loadSample": "Load an example",
+    "clear": "Clear",
+    "styleLabel": "Handwriting style",
+    "paperLabel": "Paper",
+    "penLabel": "Pen",
+    "inkLabel": "Ink",
+    "modeLabel": "Rendering",
+    "modeScan": "Scan",
+    "modePhoto": "Phone photo",
+    "settingsTitle": "Adjustments",
+    "size": "Size",
+    "slant": "Slant",
+    "pressure": "Ink pressure",
+    "annotationsTitle": "Mark up",
+    "annotationsHint": "Select text, then click a tool. Plain text between markers stays exactly as you typed it.",
+    "ann": {
+      "hl": "Highlighter",
+      "ul": "Underline",
+      "st": "Strike-through",
+      "ci": "Circle",
+      "bx": "Box"
+    },
+    "previewTitle": "Preview",
+    "rendering": "Rendering…",
+    "loading": "Loading the writing engine…",
+    "verified": "Text checked: all {n} words are on the page, unchanged.",
+    "notVerified": "Warning: the page does not contain every word of your text.",
+    "pageOf": "Page {page} of {pages}",
+    "previewOnly": "Preview of the first page, low resolution, with a watermark. PDF and PNG export arrives with free accounts, which open soon.",
+    "unsupported": "Characters not drawn yet: {chars}. They appear in a plain font so nothing is silently lost.",
+    "lockedBy": "{plan} plan",
+    "error": "The preview could not be computed: {message}",
+    "needsJs": "The converter needs JavaScript.",
+    "pens": {
+      "ballpoint": "Ballpoint",
+      "gel": "Gel pen",
+      "felt": "Felt-tip",
+      "fountain": "Fountain pen",
+      "pencil": "Pencil"
+    },
+    "inks": {
+      "noir": "Black",
+      "bleu": "Blue",
+      "rouge": "Red"
+    },
+    "papers": {
+      "blank": "Blank sheet",
+      "seyes": "French ruled (Seyès)",
+      "grid": "Grid 5 mm",
+      "ruled": "Ruled",
+      "exam": "University exam sheet",
+      "aged": "Aged paper"
+    },
+    "styles": {
+      "semi": {
+        "name": "Semi-joined",
+        "sub": "Student, natural rhythm"
+      },
+      "cursive": {
+        "name": "Neat cursive",
+        "sub": "Joined, regular, slanted"
+      },
+      "script": {
+        "name": "Block script",
+        "sub": "Detached letters, careful"
+      },
+      "rapide": {
+        "name": "Exam rush",
+        "sub": "Hurried, tight, irregular"
+      },
+      "gaucher": {
+        "name": "Backslant",
+        "sub": "Angular, leaning back"
+      },
+      "ronde": {
+        "name": "Round hand",
+        "sub": "Big loops, soft stroke"
+      },
+      "ecolier": {
+        "name": "Schoolbook",
+        "sub": "Large, joined, very even"
+      },
+      "compacte": {
+        "name": "Compact",
+        "sub": "Small, tight, space-saving"
+      },
+      "architecte": {
+        "name": "Technical",
+        "sub": "Upright, angular, very legible"
+      },
+      "aeree": {
+        "name": "Airy",
+        "sub": "Wide, spaced, easy to read"
+      },
+      "brouillon": {
+        "name": "Rough notes",
+        "sub": "Taken at full speed"
+      },
+      "elegante": {
+        "name": "Elegant",
+        "sub": "Slanted, slender, tall strokes"
+      }
+    },
+    "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade.",
+    "optionLocked": "One of the selected options is not available on your plan. Pick another option."
   }
 }

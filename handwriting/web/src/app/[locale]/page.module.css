@@ -50,3 +50,17 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+.cta {
+  display: inline-block;
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta:hover {
+  filter: brightness(1.08);
+}

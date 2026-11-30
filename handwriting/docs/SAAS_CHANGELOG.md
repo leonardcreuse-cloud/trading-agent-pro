@@ -133,6 +133,22 @@ Format : date · jalon · ce qui change · comment c'est vérifié. Les chiffres
 - Défaut de banc de test corrigé au passage : erreurs « connexion coupée » (57P01) non gérées au démontage des bases jetables.
 - Au moment de ce commit, rien n'avait été créé chez Vercel ; voir l'entrée suivante.
 
+## 2026-11-30 · J4 (1/3) — convertisseur : droits, aperçu dans le navigateur, page /convert
+
+- `src/lib/converter/policy.ts` : forme de la demande (zod strict) PUIS droits de l'offre (styles, papiers, stylos, encres, rendu, DPI, réglages,
+  annotations et couleurs de surligneur lus sur le texte via `layout.listMarks`). Pur, partagé par l'interface et le futur serveur. Tests (8) ;
+  mutation : 13 contrôles retirés un à un, 13/13 détectés. Un test garde les valeurs par défaut de l'interface dans les droits du visiteur.
+- Aperçu : le moteur tourne dans un **Web Worker** (`public/preview-worker.js`, moteur servi depuis `/engine/`, copie générée par `sync-engine`) :
+  le texte ne quitte pas le navigateur, aucun quota, rendu à 100 dpi avec le filigrane de l'offre gratuite. Une annotation hors offre n'est pas
+  interprétée (le marqueur reste du texte) et est signalée avec l'offre qui l'accorde.
+- Page `/[locale]/convert` (EN/FR) : zone de texte, barre d'annotations (outils verrouillés grisés avec l'offre requise), style/papier/stylo/encre/rendu,
+  réglages, aperçu, **vérification du texte affichée** (« les N mots sont sur la page »), caractères non dessinés signalés (grec…).
+- **Test e2e dans un vrai Chromium** (`scripts/e2e.mjs`, Playwright, sur le build de production) : 15 contrôles — aperçu non vide, texte vérifié, droits
+  (photo, plume, styles, souligné verrouillés), annotation interdite signalée, surligneur visible (1 171 pixels jaunes), caractères grecs signalés,
+  version anglaise, aucune erreur de console. Il a révélé 3 défauts de MA page, corrigés : papier par défaut (Seyès) hors de l'offre gratuite
+  (l'aperçu restait bloqué), texte d'exemple utilisant des annotations interdites, code d'erreur brut affiché.
+- Pas encore : export (PDF/PNG), rendu serveur avec quota, comptes — le texte de la page le dit sans bouton mort.
+
 ## 2026-11-30 · Infrastructure Vercel créée (nouveau projet, hébergement existant intact)
 
 - Sur instruction de l'utilisateur (« nouveau projet, ne touche pas à l'hébergement d'Allo Nuisibles ») : lecture seule d'abord (équipe,

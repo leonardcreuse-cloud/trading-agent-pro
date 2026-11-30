@@ -5,7 +5,7 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', 'engine/**', 'node_modules/**', 'next-env.d.ts', 'coverage/**']),
+  globalIgnores(['.next/**', 'engine/**', 'public/engine/**', 'public/preview-worker.js', 'node_modules/**', 'next-env.d.ts', 'coverage/**']),
   {
     rules: {
       // une interface sans `any` implicite : on type, ou on assume `unknown` + validation

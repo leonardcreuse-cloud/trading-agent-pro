@@ -8,7 +8,8 @@
     "eyebrow": "En construction",
     "title": "Une écriture qui se lit comme la vôtre.",
     "lead": "Manuscrit transforme du texte tapé en pages écrites à la main : des lettres uniques, de l'encre de stylo bille, du vrai papier, et le rendu d'un scan ou d'une photo de téléphone.",
-    "soon": "Le convertisseur, les comptes et les offres sont en cours de construction. Rien sur cette page ne remplace une fonctionnalité qui n'existe pas encore."
+    "soon": "Le convertisseur, les comptes et les offres sont en cours de construction. Rien sur cette page ne remplace une fonctionnalité qui n'existe pas encore.",
+    "cta": "Essayer le convertisseur"
   },
   "Common": {
     "language": "Langue",
@@ -19,5 +20,116 @@
     "title": "Page introuvable",
     "body": "Cette page n'existe pas ou a été déplacée.",
     "home": "Retour à l'accueil"
+  },
+  "Converter": {
+    "title": "Convertisseur",
+    "lead": "Tapez ou collez votre texte. L'aperçu est calculé dans votre navigateur : votre texte n'est envoyé nulle part.",
+    "textLabel": "Votre texte",
+    "textPlaceholder": "Collez ou tapez le texte à transformer en écriture manuscrite…",
+    "loadSample": "Charger un exemple",
+    "clear": "Effacer",
+    "styleLabel": "Style d'écriture",
+    "paperLabel": "Papier",
+    "penLabel": "Stylo",
+    "inkLabel": "Encre",
+    "modeLabel": "Rendu",
+    "modeScan": "Scan",
+    "modePhoto": "Photo de téléphone",
+    "settingsTitle": "Réglages",
+    "size": "Taille",
+    "slant": "Inclinaison",
+    "pressure": "Pression de l'encre",
+    "annotationsTitle": "Annoter",
+    "annotationsHint": "Sélectionnez du texte, puis cliquez sur un outil. Le texte entre les marqueurs reste exactement tel que vous l'avez tapé.",
+    "ann": {
+      "hl": "Surligneur",
+      "ul": "Souligné",
+      "st": "Barré",
+      "ci": "Entouré",
+      "bx": "Encadré"
+    },
+    "previewTitle": "Aperçu",
+    "rendering": "Rendu en cours…",
+    "loading": "Chargement du moteur d'écriture…",
+    "verified": "Texte vérifié : les {n} mots sont tous sur la page, inchangés.",
+    "notVerified": "Attention : la page ne contient pas tous les mots de votre texte.",
+    "pageOf": "Page {page} sur {pages}",
+    "previewOnly": "Aperçu de la première page, basse résolution, avec filigrane. L'export PDF et PNG arrive avec les comptes gratuits, bientôt ouverts.",
+    "unsupported": "Caractères pas encore dessinés : {chars}. Ils apparaissent dans une police simple : rien n'est perdu en silence.",
+    "lockedBy": "Offre {plan}",
+    "error": "L'aperçu n'a pas pu être calculé : {message}",
+    "needsJs": "Le convertisseur a besoin de JavaScript.",
+    "pens": {
+      "ballpoint": "Stylo à bille",
+      "gel": "Stylo gel",
+      "felt": "Feutre fin",
+      "fountain": "Plume",
+      "pencil": "Crayon"
+    },
+    "inks": {
+      "noir": "Noir",
+      "bleu": "Bleu",
+      "rouge": "Rouge"
+    },
+    "papers": {
+      "blank": "Feuille blanche",
+      "seyes": "Grands carreaux Seyès",
+      "grid": "Petits carreaux 5 mm",
+      "ruled": "Feuille lignée",
+      "exam": "Feuille d'examen universitaire",
+      "aged": "Papier vieilli"
+    },
+    "styles": {
+      "semi": {
+        "name": "Semi-liée",
+        "sub": "Étudiant, rythme naturel"
+      },
+      "cursive": {
+        "name": "Cursive soignée",
+        "sub": "Liée, régulière, penchée"
+      },
+      "script": {
+        "name": "Script bâton",
+        "sub": "Lettres détachées, appliquées"
+      },
+      "rapide": {
+        "name": "Rapide d'examen",
+        "sub": "Pressé, serré, irrégulier"
+      },
+      "gaucher": {
+        "name": "Penchée à gauche",
+        "sub": "Anguleuse, inclinée en arrière"
+      },
+      "ronde": {
+        "name": "Ronde appliquée",
+        "sub": "Grosses boucles, trait doux"
+      },
+      "ecolier": {
+        "name": "Écolier appliqué",
+        "sub": "Grande, liée, très régulière"
+      },
+      "compacte": {
+        "name": "Compacte",
+        "sub": "Petite, serrée, économe en place"
+      },
+      "architecte": {
+        "name": "Technique",
+        "sub": "Droite, anguleuse, très lisible"
+      },
+      "aeree": {
+        "name": "Aérée",
+        "sub": "Large, espacée, facile à lire"
+      },
+      "brouillon": {
+        "name": "Brouillon",
+        "sub": "Notes prises à toute vitesse"
+      },
+      "elegante": {
+        "name": "Élégante",
+        "sub": "Penchée, élancée, hampes hautes"
+      }
+    },
+    "markLocked": "Non disponible avec votre offre : {marks} (à partir de l'offre {plan}). Les marqueurs restent du texte simple tant que vous n'avez pas changé d'offre.",
+    "optionLocked": "Une des options choisies n'est pas disponible avec votre offre. Choisissez-en une autre."
   }
 }

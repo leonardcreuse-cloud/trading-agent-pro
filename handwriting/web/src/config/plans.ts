@@ -23,6 +23,8 @@ export const PEN_IDS = ['ballpoint', 'gel', 'felt', 'fountain', 'pencil'] as con
 export type PenId = (typeof PEN_IDS)[number];
 export const ANNOTATION_KINDS = ['hl', 'ul', 'st', 'ci', 'bx'] as const;
 export type AnnotationKind = (typeof ANNOTATION_KINDS)[number];
+/** Couleurs de surligneur, dans l'ordre d'octroi (engine/marker.js COLORS) : une offre « N couleurs » donne les N premières. */
+export const HIGHLIGHTER_COLORS = ['yellow', 'pink', 'green', 'blue', 'orange'] as const;
 
 export type RenderMode = 'scan' | 'photo';
 export type ExportFormat = 'pdf' | 'png' | 'zip';

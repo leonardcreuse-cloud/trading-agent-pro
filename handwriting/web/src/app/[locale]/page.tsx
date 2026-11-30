@@ -17,6 +17,11 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       <h1 className={styles.title}>{t('title')}</h1>
       <p className={styles.lead}>{t('lead')}</p>
       <p className={`muted ${styles.soon}`}>{t('soon')}</p>
+      <p>
+        <Link href="/convert" className={styles.cta}>
+          {t('cta')}
+        </Link>
+      </p>
       <nav aria-label={c('language')} className={styles.lang}>
         <Link href="/" locale="en" hrefLang="en" aria-current={locale === 'en' ? 'true' : undefined}>
           {c('english')}

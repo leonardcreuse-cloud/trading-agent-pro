@@ -1,0 +1,872 @@
+{
+  "Meta": {
+    "title": "Text to realistic handwriting",
+    "description": "Turn typed text into pages written by hand: unique letters, real pens and paper, formulas, tables, scan or phone-photo look. Free preview, PDF export."
+  },
+  "Common": {
+    "language": "Language",
+    "english": "English",
+    "french": "Français"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "This page does not exist or has moved.",
+    "home": "Back to the home page"
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Nothing was charged. You can try again or go back to the home page.",
+    "reference": "Reference: {code}",
+    "retry": "Try again",
+    "home": "Back to the home page"
+  },
+  "Converter": {
+    "title": "Converter",
+    "lead": "Type or paste your text. The preview is computed in your browser: your text is not sent anywhere.",
+    "textLabel": "Your text",
+    "textPlaceholder": "Paste or type the text to turn into handwriting…",
+    "loadSample": "Load an example",
+    "clear": "Clear",
+    "styleLabel": "Handwriting style",
+    "paperLabel": "Paper",
+    "penLabel": "Pen",
+    "inkLabel": "Ink",
+    "modeLabel": "Rendering",
+    "modeScan": "Scan",
+    "modePhoto": "Phone photo",
+    "settingsTitle": "Adjustments",
+    "size": "Size",
+    "slant": "Slant",
+    "pressure": "Ink pressure",
+    "annotationsTitle": "Mark up",
+    "annotationsHint": "Select text, then click a tool. Plain text between markers stays exactly as you typed it.",
+    "ann": {
+      "hl": "Highlighter",
+      "ul": "Underline",
+      "st": "Strike-through",
+      "ci": "Circle",
+      "bx": "Box"
+    },
+    "previewTitle": "Preview",
+    "rendering": "Rendering…",
+    "loading": "Loading the writing engine…",
+    "verified": "Text checked: all {n} words are on the page, unchanged.",
+    "notVerified": "Warning: the page does not contain every word of your text.",
+    "pageOf": "Page {page} of {pages}",
+    "previewOnly": "Preview of the first page, low resolution, with a watermark. PDF and PNG export arrives with free accounts, which open soon.",
+    "unsupported": "Characters not drawn yet: {chars}. They appear in a plain font so nothing is silently lost.",
+    "lockedBy": "{plan} plan",
+    "error": "The preview could not be computed: {message}",
+    "needsJs": "The converter needs JavaScript.",
+    "pens": {
+      "ballpoint": "Ballpoint",
+      "gel": "Gel pen",
+      "felt": "Felt-tip",
+      "fountain": "Fountain pen",
+      "pencil": "Pencil"
+    },
+    "inks": {
+      "noir": "Black",
+      "bleu": "Blue",
+      "rouge": "Red"
+    },
+    "papers": {
+      "blank": "Blank sheet",
+      "seyes": "French ruled (Seyès)",
+      "grid": "Grid 5 mm",
+      "ruled": "Ruled",
+      "exam": "University exam sheet",
+      "aged": "Aged paper"
+    },
+    "styles": {
+      "semi": {
+        "name": "Semi-joined",
+        "sub": "Student, natural rhythm"
+      },
+      "cursive": {
+        "name": "Neat cursive",
+        "sub": "Joined, regular, slanted"
+      },
+      "script": {
+        "name": "Block script",
+        "sub": "Detached letters, careful"
+      },
+      "rapide": {
+        "name": "Exam rush",
+        "sub": "Hurried, tight, irregular"
+      },
+      "gaucher": {
+        "name": "Backslant",
+        "sub": "Angular, leaning back"
+      },
+      "ronde": {
+        "name": "Round hand",
+        "sub": "Big loops, soft stroke"
+      },
+      "ecolier": {
+        "name": "Schoolbook",
+        "sub": "Large, joined, very even"
+      },
+      "compacte": {
+        "name": "Compact",
+        "sub": "Small, tight, space-saving"
+      },
+      "architecte": {
+        "name": "Technical",
+        "sub": "Upright, angular, very legible"
+      },
+      "aeree": {
+        "name": "Airy",
+        "sub": "Wide, spaced, easy to read"
+      },
+      "brouillon": {
+        "name": "Rough notes",
+        "sub": "Taken at full speed"
+      },
+      "elegante": {
+        "name": "Elegant",
+        "sub": "Slanted, slender, tall strokes"
+      }
+    },
+    "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade.",
+    "optionLocked": "One of the selected options is not available on your plan. Pick another option."
+  },
+  "Auth": {
+    "signupTitle": "Create your account",
+    "signupLead": "Free to start: {n, plural, one {# welcome page} other {# welcome pages}} included. Confirm your email to activate the account.",
+    "loginTitle": "Log in",
+    "loginLead": "Welcome back.",
+    "forgotTitle": "Forgot your password?",
+    "forgotLead": "Enter your email and we will send you a link to choose a new one.",
+    "resetTitle": "Choose a new password",
+    "resetLead": "At least {min} characters.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "signup": "Create account",
+    "login": "Log in",
+    "sendLink": "Send the link",
+    "savePassword": "Save password",
+    "working": "Please wait…",
+    "haveAccount": "Already have an account?",
+    "noAccount": "No account yet?",
+    "forgot": "Forgot your password?",
+    "backToLogin": "Back to log in",
+    "consent": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
+    "checkInboxTitle": "Check your inbox",
+    "checkInboxBody": "If this address can be used, a confirmation email is on its way. The link is valid for one hour. Check your spam folder too.",
+    "resetSentTitle": "Check your inbox",
+    "resetSentBody": "If an account exists for this address, a link to choose a new password is on its way (valid for one hour).",
+    "resetDoneTitle": "Password updated",
+    "resetDoneBody": "You can now log in with your new password.",
+    "resetInvalid": "This link is invalid or has expired. Ask for a new one.",
+    "signupClosedTitle": "Sign-ups open soon",
+    "signupClosedBody": "We are finishing the email service that confirms new accounts. The converter preview works without an account.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalid": "Incorrect email or password.",
+      "notVerified": "Please confirm your email address first: check your inbox.",
+      "tooShort": "The password is too short (minimum {min} characters).",
+      "tooLong": "The password is too long (maximum 128 characters).",
+      "tooMany": "Too many attempts. Try again in a few minutes.",
+      "badEmail": "This email address does not look valid.",
+      "mismatch": "Incorrect password."
+    },
+    "nav": {
+      "converter": "Converter",
+      "login": "Log in",
+      "signup": "Sign up",
+      "account": "Account"
+    },
+    "account": {
+      "title": "Your account",
+      "plan": "Plan",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
+      "emailLabel": "Email",
+      "verifiedYes": "confirmed",
+      "preferences": "Preferences",
+      "marketing": "Send me product news (optional, one click to stop)",
+      "save": "Save",
+      "saved": "Saved.",
+      "logout": "Log out",
+      "dangerTitle": "Delete my account",
+      "dangerBody": "This permanently deletes your account, your history and your saved handwriting. Payment records required by law are kept without your identity. This cannot be undone.",
+      "dangerPassword": "Confirm with your password",
+      "dangerButton": "Delete my account permanently",
+      "usageTotal": "Welcome pages used: {used} of {limit}",
+      "seePlans": "See the plans"
+    }
+  },
+  "Studio": {
+    "stage": {
+      "title": "Preview",
+      "toolbar": "Page controls",
+      "loading": "Loading the writing engine…",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}",
+      "zoom": "Zoom",
+      "fit": "Fit to width",
+      "variation": "Another hand",
+      "variationHint": "Redraw the same text with a slightly different hand: no two takes are identical",
+      "seed": "Hand #",
+      "seedHint": "Identifier of this take (the export keeps the one you see)",
+      "pagesRail": "Pages",
+      "goTo": "Go to page {n}",
+      "page": "Handwritten page preview",
+      "error": "The preview could not be computed: {message}",
+      "verified": "Text checked: all {n} words are on the page, unchanged.",
+      "notVerified": "Warning: the page does not contain every word of your text.",
+      "unsupported": "Characters not drawn yet: {chars}. They appear in a plain font so nothing is silently lost.",
+      "watermarkNote": "Free plan: a small watermark is added to the page. Paid plans remove it.",
+      "markLocked": "Not available on your plan: {marks} (from the {plan} plan). The markers stay as plain text until you upgrade.",
+      "mathErrors": "{n, plural, one {# formula was not fully understood and is written as typed.} other {# formulas were not fully understood and are written as typed.}}"
+    },
+    "editor": {
+      "title": "Your text",
+      "templates": "Templates",
+      "templatesHint": "Start from an example. It replaces your text, and you can undo.",
+      "audience": {
+        "students": "Study",
+        "business": "Business",
+        "both": "Everyone"
+      },
+      "import": "Import",
+      "imported": "{name} imported.",
+      "importTruncated": "{name} imported, but it was longer than the limit and was cut.",
+      "importErrors": {
+        "unsupported": "This file type is not supported. Use .txt, .md or .docx.",
+        "file_too_large": "This file is too large.",
+        "not_a_docx": "This is not a valid Word document.",
+        "corrupt_zip": "This Word document seems damaged.",
+        "not_a_zip": "This is not a valid Word document.",
+        "docx_too_large": "This Word document is too large.",
+        "unsupported_compression": "This Word document uses an unsupported format. Save it again as .docx.",
+        "empty": "This file contains no text.",
+        "read": "The file could not be read."
+      },
+      "annotate": "Mark up",
+      "undo": "Undo",
+      "redo": "Redo",
+      "ann": {
+        "hl": "Highlighter",
+        "ul": "Underline",
+        "st": "Strike-through",
+        "ci": "Circle",
+        "bx": "Box"
+      },
+      "colorHint": "Highlighter colour",
+      "ulSingle": "Single underline",
+      "ulDouble": "Double underline",
+      "ulWavy": "Wavy underline",
+      "lockedBy": "{plan} plan",
+      "placeholder": "Type or paste your text here…",
+      "drop": "Drop your file here",
+      "counts": "{words, plural, one {# word} other {# words}} · {chars, plural, one {# character} other {# characters}}",
+      "pagesEst": "{pages, plural, one {# page} other {# pages}}",
+      "draftSaved": "Draft kept on this device",
+      "draftOff": "Draft not saved on this device",
+      "hint": "Select text, then click a tool. Plain text between markers stays exactly as you typed it.",
+      "replaced": "Text replaced.",
+      "undoReplace": "Undo",
+      "colors": {
+        "yellow": "yellow",
+        "pink": "pink",
+        "green": "green",
+        "blue": "blue",
+        "orange": "orange"
+      },
+      "pasted": "Pasted: headings, lists and tables are kept.",
+      "pastedFormulas": "Pasted. Formulas are kept as LaTeX for now: handwritten formulas are coming.",
+      "formula": {
+        "label": "Formula",
+        "hint": "Inserts LaTeX at the cursor. Formulas are drawn by hand on the page.",
+        "inline": "Inline formula",
+        "display": "On its own line",
+        "structures": "Structures",
+        "greek": "Greek letters",
+        "symbols": "Symbols",
+        "s": {
+          "frac": "Fraction",
+          "power": "Power",
+          "sub": "Subscript",
+          "root": "Square root",
+          "sum": "Sum",
+          "int": "Integral",
+          "lim": "Limit",
+          "parens": "Brackets",
+          "matrix": "Matrix",
+          "cases": "System of cases"
+        }
+      },
+      "table": "Table",
+      "tableCol": "Column"
+    },
+    "inspector": {
+      "title": "Look",
+      "level": "Level of detail",
+      "simple": "Simple",
+      "advanced": "Advanced",
+      "tabs": {
+        "style": "Writing",
+        "paper": "Paper",
+        "pen": "Pen",
+        "look": "Rendering",
+        "adjust": "Adjust",
+        "export": "Export"
+      },
+      "style": {
+        "title": "Handwriting",
+        "hint": "Each card shows the beginning of your own text."
+      },
+      "paper": {
+        "title": "Paper",
+        "hint": "The sheet your text is written on."
+      },
+      "pen": {
+        "title": "Pen",
+        "hint": "Each pen has its own line, ink flow and texture."
+      },
+      "ink": {
+        "title": "Ink colour"
+      },
+      "look": {
+        "title": "Rendering",
+        "hint": "A flat scan, or a photo of the sheet taken with a phone."
+      },
+      "adjust": {
+        "title": "Fine adjustments",
+        "hint": "Everything is drawn from your text: sliders never change a word.",
+        "reset": "Reset adjustments",
+        "size": "Size",
+        "slantOffset": "Slant",
+        "pressure": "Ink pressure",
+        "wordSpacing": "Word spacing",
+        "density": "Ink density",
+        "penWidth": "Pen width",
+        "irregularity": "Irregularity"
+      },
+      "page": {
+        "title": "Page",
+        "hint": "Size of the sheet, margins and text alignment.",
+        "examNote": "The exam sheet has a fixed printed header: A4 only, margins as printed. Fill in the header below.",
+        "format": "Size",
+        "formats": {
+          "a4": "A4",
+          "a5": "A5",
+          "letter": "US Letter"
+        },
+        "margins": "Margins",
+        "marginsOpts": {
+          "narrow": "Narrow",
+          "normal": "Normal",
+          "wide": "Wide"
+        },
+        "align": "Alignment",
+        "alignOpts": {
+          "left": "Left",
+          "center": "Centered",
+          "right": "Right"
+        },
+        "numbers": "Number the pages",
+        "header": {
+          "title": "Exam header",
+          "nom": "Last name",
+          "prenom": "First name",
+          "numero": "Student number",
+          "date": "Date",
+          "epreuve": "Subject / exam"
+        }
+      },
+      "natural": {
+        "title": "Natural touches",
+        "hint": "Words crossed out and rewritten, ink drops: the text itself is never changed.",
+        "levels": {
+          "0": "None",
+          "1": "Light",
+          "2": "Natural",
+          "3": "Hurried"
+        }
+      },
+      "scene": {
+        "title": "Photo scene",
+        "hint": "Where the sheet lies and how the phone shot looks.",
+        "strength": "Shot realism",
+        "folds": "Folds and handling",
+        "options": {
+          "wood": "Wooden desk",
+          "white": "White desk",
+          "dark": "Dark desk"
+        }
+      }
+    },
+    "export": {
+      "title": "Export",
+      "visitor": "Create a free account to export your document as PDF: {n, plural, one {# welcome page} other {# welcome pages}} included.",
+      "signup": "Create a free account",
+      "login": "Log in",
+      "usageMonth": "{used, plural, one {# page} other {# pages}} of {limit} used this period",
+      "quality": "Export quality",
+      "lockedBy": "{plan} plan",
+      "generate": "Generate the document ({pages, plural, one {# page} other {# pages}})",
+      "working": "Generating…",
+      "progress": "Rendering: {done} of {pages} pages done",
+      "ready": "Your document is ready ({pages, plural, one {# page} other {# pages}}).",
+      "pngPage": "PNG page",
+      "pageN": "Page {n}",
+      "errors": {
+        "generic": "The document could not be generated. Nothing was charged.",
+        "failed": "The document could not be generated. Nothing was charged.",
+        "quota_exceeded": "You have used all the pages of your plan for this period.",
+        "document_too_long": "This document is longer than your plan allows.",
+        "too_many_active": "Several documents are already being generated. Wait for one to finish.",
+        "not_in_plan": "One of the selected options is not included in your plan.",
+        "rate_limited": "Too many requests. Try again in a few minutes.",
+        "unauthenticated": "Please log in again.",
+        "text_missing": "The document could not be generated. Nothing was charged.",
+        "pagination_changed": "The document could not be generated. Nothing was charged.",
+        "render_timeout": "The document took too long to generate. Nothing was charged.",
+        "welcome_used": "{n, plural, one {You have used your # welcome page.} other {You have used your # welcome pages.}} Choose a plan to keep creating.",
+        "welcome_short": "Not enough welcome pages left for this document ({remaining} remaining). Shorten the text or choose a plan."
+      },
+      "history": "Recent documents",
+      "historyHint": "Kept for {days, plural, one {# day} other {# days}} on your plan, then deleted.",
+      "historyEmpty": "Nothing yet. Your generated documents appear here.",
+      "loading": "Loading…",
+      "untitled": "Untitled",
+      "pagesN": "{n, plural, one {# page} other {# pages}}",
+      "downloadPdf": "Download the PDF",
+      "delete": "Delete",
+      "confirmDelete": "Delete this document? This cannot be undone.",
+      "status": {
+        "queued": "Waiting",
+        "rendering": "In progress",
+        "done": "Ready",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "expired": "Expired"
+      },
+      "usageTotal": "Welcome pages used: {used} of {limit}",
+      "welcomeDone": "{n, plural, one {Your # welcome page is used up.} other {Your # welcome pages are used up.}}",
+      "welcomeChoose": "Choose a plan to keep creating.",
+      "welcomeSoon": "Paid plans open soon.",
+      "seePlans": "See the plans"
+    },
+    "nav": {
+      "label": "Sections",
+      "edit": "Text",
+      "preview": "Preview",
+      "options": "Options"
+    },
+    "welcome": {
+      "title": "How it works",
+      "s1": "Type or paste your text",
+      "s1d": "From ChatGPT, Word or a web page: headings and lists are kept.",
+      "s2": "The handwriting appears here",
+      "s2d": "Pick the writing, paper and pen on the right.",
+      "s3": "Download",
+      "s3d": "A free account exports your PDF.",
+      "close": "Got it"
+    }
+  },
+  "Nav": {
+    "main": "Main navigation",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "menu": "Menu",
+    "switchTo": "Switch language to {language}"
+  },
+  "Footer": {
+    "tagline": "Text turned into handwriting: each letter drawn, never copy-pasted.",
+    "product": "Product",
+    "converter": "Converter",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "legal": "Legal",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "notice": "Legal notice",
+    "language": "Language",
+    "rights": "All rights reserved."
+  },
+  "Landing": {
+    "eyebrow": "Text to handwriting converter",
+    "title": "Your text, written by hand. Really.",
+    "lead": "{brand} turns typed text into handwritten pages: every letter is drawn stroke by stroke, never copy-pasted. Real pens, real paper, formulas, tables, scan or phone-photo look.",
+    "ctaPrimary": "Try it for free",
+    "ctaSecondary": "See pricing",
+    "reassure": "Instant preview, no account and no credit card. Your text stays in your browser until you export.",
+    "heroAlt": "A page of notes on a French ruled sheet, written by hand in blue ballpoint with a yellow highlighted phrase",
+    "stepsTitle": "From text to page in three steps",
+    "steps": [
+      {
+        "title": "Type or paste",
+        "body": "From ChatGPT, Word or a web page: headings, lists, tables and formulas are kept."
+      },
+      {
+        "title": "Choose the look",
+        "body": "{styleCount} handwritings, {paperCount} papers, {penCount} pens, {inkCount} inks. Every card previews your own text."
+      },
+      {
+        "title": "Download",
+        "body": "PDF from the free plan; PNG and ZIP with paid plans. A4, A5 or US Letter."
+      }
+    ],
+    "featuresTitle": "Everything you need to make it look real",
+    "features": [
+      {
+        "title": "Living handwriting",
+        "body": "Each letter is traced with its own variation: two “e” are never alike. {styleCount} styles, from the schoolbook hand to elegant cursive."
+      },
+      {
+        "title": "Papers and pens",
+        "body": "French ruled, grid, lined, blank, university exam sheet, aged paper. Ballpoint, gel, felt-tip, fountain pen and pencil."
+      },
+      {
+        "title": "Natural to the last detail",
+        "body": "Words crossed out and rewritten, ink drops, highlighter in {highlighterCount} colours, underline, circle and box."
+      },
+      {
+        "title": "Layout that fits",
+        "body": "A4, A5 or US Letter, margins, alignment, page numbers, and the header of an exam sheet to fill in."
+      }
+    ],
+    "showcase": [
+      {
+        "title": "Formulas, written by hand",
+        "body": "Type LaTeX between $…$: fractions, roots, sums, integrals, matrices. They are drawn like the rest of the text.",
+        "alt": "Handwritten quadratic formula, a sum and an integral on squared paper"
+      },
+      {
+        "title": "Tables drawn with the pen",
+        "body": "Type | a | b |: the grid is drawn freehand, with the small overshoots at the corners of a real one.",
+        "alt": "A handwritten table of greetings in four languages, drawn with a pen"
+      },
+      {
+        "title": "Scan or phone photo",
+        "body": "A clean scan, or a photo of the sheet on a desk with light, shadows and paper creases.",
+        "alt": "A handwritten page photographed on a wooden desk"
+      }
+    ],
+    "audienceTitle": "Made for people who write a lot",
+    "audience": [
+      {
+        "title": "Students",
+        "body": "Notes, handouts, presentations, cover letters: a tidy handwritten result without spending hours on it.",
+        "note": "Always follow the rules of your school or university: see our terms of use."
+      },
+      {
+        "title": "Businesses and creators",
+        "body": "Thank-you cards, letters, parcel notes: a personal touch for your customers. Commercial use is included from the {commercialFrom} plan."
+      }
+    ],
+    "privacyTitle": "Your text stays yours",
+    "privacyBody": "The preview is computed in your browser: your text is not sent anywhere. When you export, it travels over an encrypted connection, is used only to draw your pages, then is deleted. Generated files are kept for a limited time that depends on your plan, and you can delete them at any time.",
+    "pricingTitle": "Start free, upgrade when you need more",
+    "pricingLink": "Compare all plans",
+    "faqTitle": "Questions we hear a lot",
+    "faqLink": "Read all the answers",
+    "finalTitle": "See your text on paper in ten seconds",
+    "finalBody": "Paste a paragraph and watch the page being written. No account needed."
+  },
+  "Pricing": {
+    "metaTitle": "Pricing",
+    "metaDescription": "Free plan plus Starter, Pro and Premium. See what each plan includes: pages, pens, papers, formats, resolution and commercial use.",
+    "title": "Simple pricing",
+    "lead": "Start for free. Upgrade for more pages, more pens and papers, higher resolution and commercial use.",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "annualHint": "Save up to {n}%",
+    "perMonth": "/ month",
+    "billedAnnually": "{price} billed once a year",
+    "popular": "Most popular",
+    "quotaMonth": "{n, plural, one {# page} other {# pages}} per month",
+    "ctaFree": "Start for free",
+    "ctaPaid": "Choose {plan}",
+    "ctaSoon": "Notify me",
+    "billingSoon": "Paid plans open soon. Create your free account now and we will let you know.",
+    "includesTitle": "What is included",
+    "compareTitle": "Compare the plans",
+    "feature": "Feature",
+    "yes": "Included",
+    "no": "Not included",
+    "rows": {
+      "pages": "Pages",
+      "perDocument": "Pages per document",
+      "styles": "Handwriting styles",
+      "papers": "Papers",
+      "pens": "Pens",
+      "inks": "Inks",
+      "highlighter": "Highlighter colours",
+      "annotations": "Annotations",
+      "formats": "Export formats",
+      "resolution": "Maximum resolution",
+      "sizes": "Page sizes",
+      "photo": "Phone-photo rendering",
+      "natural": "Natural touches (crossed-out words, ink drops)",
+      "watermark": "No watermark",
+      "commercial": "Commercial use",
+      "history": "History kept",
+      "priority": "Priority rendering"
+    },
+    "values": {
+      "all": "All",
+      "days": "{n} days",
+      "dpi": "{n} dpi",
+      "levels": "Level {n}",
+      "none": "—"
+    },
+    "packsTitle": "Need a few extra pages?",
+    "packsBody": "Paid subscribers can add page packs: {pages} pages for {price}, valid {months} months, used after the plan's own pages.",
+    "faqTitle": "About billing",
+    "faq": [
+      {
+        "q": "Can I try it before paying?",
+        "a": "Yes. The preview is free and needs no account. The free plan gives you {freeQuota} to export, with a small watermark."
+      },
+      {
+        "q": "What happens when I reach my page limit?",
+        "a": "Nothing is charged. On a paid plan, exports pause until the next period, or you can switch to a higher plan. The welcome pages of the free plan are given once and do not renew: choose a plan to keep going."
+      },
+      {
+        "q": "Can I cancel?",
+        "a": "Yes, at any time once paid plans open; your plan then runs until the end of the period already paid."
+      },
+      {
+        "q": "Is commercial use allowed?",
+        "a": "From the {commercialFrom} plan, yes. Pages from {noncommercial} are for personal use."
+      }
+    ],
+    "quotaTotal": "{n, plural, one {# welcome page} other {# welcome pages}}, once",
+    "taxNoteFranchise": "Prices in euros, per month. VAT not applicable (art. 293 B of the French tax code). Cancel any time once paid plans open.",
+    "taxNoteStandard": "Prices in euros, per month, VAT included. Cancel any time once paid plans open."
+  },
+  "Faq": {
+    "metaTitle": "FAQ",
+    "metaDescription": "Answers about how the converter works, privacy, file formats, plans, formulas, tables, commercial use and responsible use.",
+    "title": "Frequently asked questions",
+    "lead": "Can't find your answer? Write to us from the contact address in the legal notice.",
+    "items": [
+      {
+        "q": "How does it work?",
+        "a": "You type or paste your text. The engine draws every letter stroke by stroke with small random variations, places the words on the page, then renders it as a scan or a phone photo. The preview updates as you type."
+      },
+      {
+        "q": "Does it really look handwritten?",
+        "a": "Letters are drawn, not typed from a font: no two occurrences are identical, the baseline drifts a little, and pens, paper and lighting are simulated. The preview is the best way to judge: it is free and needs no account."
+      },
+      {
+        "q": "Is my text sent to your servers?",
+        "a": "The preview is computed entirely in your browser. When you press Generate, your text is sent over an encrypted connection to render the pages; it is deleted as soon as rendering ends. Generated pages are kept for the time your plan allows, then deleted, and you can delete them yourself at any time."
+      },
+      {
+        "q": "Which file formats can I download?",
+        "a": "PDF on every plan. PNG (one page at a time) from {pngFrom}, and a ZIP of all pages from {zipFrom}. A4, A5 and US Letter are available from {sizesFrom}."
+      },
+      {
+        "q": "Can I paste from ChatGPT or Word?",
+        "a": "Yes. Headings, lists, tables and formulas are kept when you paste. Bold and italic are dropped, because the page is written with a single pen."
+      },
+      {
+        "q": "How do formulas and tables work?",
+        "a": "Write LaTeX between dollar signs, for example $x^2 + 1$, or on its own line between $$ and $$. Tables use the Markdown form | a | b |. Both are drawn by hand like the rest of the text. The palette in the editor inserts them for you."
+      },
+      {
+        "q": "Can I use my own handwriting?",
+        "a": "Not yet. A personal-handwriting feature is in development; the preview of it will be available on every plan when it ships."
+      },
+      {
+        "q": "Can I use the pages commercially?",
+        "a": "From the {commercialFrom} plan, yes. Pages from {noncommercial} are for personal use."
+      },
+      {
+        "q": "Is it allowed for school or university work?",
+        "a": "That depends on your institution. Many teachers accept typed work; some require handwriting. Following your school's rules, and never presenting generated pages as proof of something that is not true, is your responsibility: see our terms of use."
+      },
+      {
+        "q": "What are the limits of the free plan?",
+        "a": "{freeQuota}, {freeStyles} handwritings, {freePapers} papers, a ballpoint pen in {freeInks}, PDF export and a small watermark. See the pricing page for the full comparison."
+      },
+      {
+        "q": "What resolution do the pages have?",
+        "a": "By plan: {dpiList}."
+      },
+      {
+        "q": "Which characters are supported?",
+        "a": "Latin alphabets with accents, Greek letters, digits and common symbols. Cyrillic and other scripts are not drawn yet: they appear in a plain font and the editor tells you."
+      }
+    ]
+  },
+  "Legal": {
+    "draftBanner": "Provisional version. Some publisher details are still to be completed, and these texts must be reviewed by a legal professional before public launch.",
+    "missing": "To complete: {fields}",
+    "fieldNames": {
+      "publisher": "publisher name (your full name for a sole proprietorship)",
+      "address": "address",
+      "registration": "SIRET number",
+      "director": "publication director",
+      "email": "contact e-mail"
+    },
+    "placeholder": "[to be completed]",
+    "updated": "Last updated: {date}",
+    "terms": {
+      "metaTitle": "Terms of use",
+      "metaDescription": "The rules for using the service: account, acceptable use, plans and quotas, your content, liability and applicable law.",
+      "title": "Terms of use and sale",
+      "sections": [
+        {
+          "title": "1. Purpose",
+          "body": [
+            "These terms govern the use of the {brand} website and service, published by {publisher}, which turns text typed by the user into handwritten-looking pages."
+          ]
+        },
+        {
+          "title": "2. Account",
+          "body": [
+            "Some features require a free account. You give a valid e-mail address, confirm it, and keep your password confidential. You are responsible for what happens under your account.",
+            "You can delete your account at any time from your account page; your data is then deleted as described in the privacy policy."
+          ]
+        },
+        {
+          "title": "3. Acceptable use",
+          "body": [
+            "You may use the service for lawful purposes only. It is forbidden to use it to forge documents, to impersonate another person, to deceive an institution, to commit academic or professional fraud, or to produce unlawful, hateful or infringing content.",
+            "Generated pages are images of typed text in a handwritten style; they are not proof of authorship, presence or identity. How you present them, and whether your school, university or employer accepts them, is your sole responsibility."
+          ]
+        },
+        {
+          "title": "4. Plans, quotas and prices",
+          "body": [
+            "The free plan and the paid plans (Starter, Pro, Premium) are described on the pricing page, with their page quotas, options and prices in euros ({priceTax}). The free plan includes a one-time allowance of welcome pages; it does not renew. Quotas are applied by our servers and cannot be exceeded.",
+            "Paid plans are not open for sale yet. The billing, renewal, cancellation and refund conditions will be added to these terms before the first sale."
+          ]
+        },
+        {
+          "title": "5. Your content and our service",
+          "body": [
+            "You keep all rights over the text you submit. You grant us only the right to process it to render your pages. We do not use your texts to train models and we do not read them.",
+            "Generated pages may be used for commercial purposes from the {commercialFrom} plan; pages from {noncommercial} are for personal use. The software, the handwriting engine and the site design remain our property."
+          ]
+        },
+        {
+          "title": "6. Availability and liability",
+          "body": [
+            "We work to keep the service available but do not guarantee uninterrupted access. We are not liable for indirect damages, loss of data you did not export, or use of the pages contrary to these terms. Nothing in these terms limits liability that cannot be limited by law."
+          ]
+        },
+        {
+          "title": "7. Suspension and termination",
+          "body": [
+            "We may suspend an account that breaks these terms, after notice where possible. You may stop using the service at any time."
+          ]
+        },
+        {
+          "title": "8. Changes",
+          "body": [
+            "We may update these terms. Material changes are announced on the site or by e-mail before they apply."
+          ]
+        },
+        {
+          "title": "9. Applicable law and contact",
+          "body": [
+            "These terms are governed by {law}. For any question or claim, write to {email}. Consumers may also use the mediation procedures provided by law."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "metaDescription": "What data is collected, why, who receives it, how long it is kept and how to exercise your rights.",
+      "title": "Privacy policy",
+      "sections": [
+        {
+          "title": "1. Who is responsible",
+          "body": [
+            "The data controller is {publisher}, {address}. Contact for any data request: {email}."
+          ]
+        },
+        {
+          "title": "2. What we collect",
+          "body": [
+            "Account: e-mail address, name (optional), encrypted password, language, marketing preference.",
+            "Use: the plan, the number of pages generated, dates, and technical logs needed for security and abuse prevention.",
+            "Documents: the text you export is used only to render your pages and is deleted when rendering ends. The generated pages are stored for the retention time of your plan.",
+            "The preview (text, handwriting, options) is computed in your browser and is not sent to us. A draft of your text and your display preferences may be kept in your browser's local storage to restore your session; it never leaves your device."
+          ]
+        },
+        {
+          "title": "3. Why, and on what legal basis",
+          "body": [
+            "To provide the service you request (contract), to secure it and prevent abuse (legitimate interest), to meet legal obligations such as accounting (legal obligation), and to send you news only if you agreed (consent, which you can withdraw at any time)."
+          ]
+        },
+        {
+          "title": "4. Cookies",
+          "body": [
+            "We use a strictly necessary cookie to keep you signed in. We do not use advertising or audience-tracking cookies. If this changes, we will ask for your consent first."
+          ]
+        },
+        {
+          "title": "5. Who receives data",
+          "body": [
+            "Our processors: Vercel (hosting and file storage), Neon (database), Resend (transactional e-mails) and, once paid plans open, Stripe (payments). Some are located outside the European Union; transfers rely on the safeguards provided by law (such as standard contractual clauses)."
+          ]
+        },
+        {
+          "title": "6. How long we keep it",
+          "body": [
+            "Generated pages: {retention}, then deleted. Account data: until you delete your account. Accounting records: as required by law."
+          ]
+        },
+        {
+          "title": "7. Your rights",
+          "body": [
+            "You can access, correct, delete, export your data, object to or restrict its processing, and withdraw your consent, by writing to {email}. You may also lodge a complaint with your data protection authority (in France, the CNIL)."
+          ]
+        },
+        {
+          "title": "8. Security",
+          "body": [
+            "Connections are encrypted, access to data is restricted at the database level to its owner, passwords are never stored in clear, and rendering requests are verified against your plan on our servers."
+          ]
+        }
+      ]
+    },
+    "notice": {
+      "metaTitle": "Legal notice",
+      "metaDescription": "Publisher, hosting and intellectual property information for the website and service.",
+      "title": "Legal notice",
+      "sections": [
+        {
+          "title": "Publisher",
+          "body": [
+            "{publisher}",
+            "Legal form: {legalForm}",
+            "Address: {address}",
+            "SIRET: {registration}",
+            "{vatLine}",
+            "Publication director: {director}",
+            "Contact: {email}"
+          ]
+        },
+        {
+          "title": "Hosting",
+          "body": [
+            "{host}, {hostUrl}"
+          ]
+        },
+        {
+          "title": "Intellectual property",
+          "body": [
+            "The {brand} name, the site, the software and the handwriting engine are protected. Text submitted by users and the pages generated from it remain subject to the terms of use."
+          ]
+        }
+      ]
+    },
+    "vatFranchise": "VAT not applicable, art. 293 B of the French tax code.",
+    "vatNumber": "VAT number: {vat}",
+    "priceTaxFranchise": "VAT not applicable, art. 293 B of the French tax code",
+    "priceTaxStandard": "VAT included"
+  }
+}

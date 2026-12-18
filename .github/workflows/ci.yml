@@ -1,0 +1,74 @@
+name: CI
+
+# Moteur d'écriture + application web. Le projet Python à la racine n'est pas concerné.
+on:
+  push:
+    paths: ['handwriting/**', '.github/workflows/ci.yml']
+  pull_request:
+    paths: ['handwriting/**', '.github/workflows/ci.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Moteur (node --test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: handwriting
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Motif de fichiers explicite : `node --test tests/` (dossier) est pris pour un module sous Node 22, et la découverte
+      # automatique ramasserait les tests Vitest de web/ (Node sait lire le TypeScript). tools/sandbox-test.js demande un
+      # navigateur (Playwright) : exécuté à part en local.
+      - run: node --test "tests/*.test.js"
+
+  web:
+    name: Web (types, lint, tests, SQL, build, fumée)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: handwriting/web
+    # Vrai Postgres pour les tests SQL (RLS, quotas, file de rendu) : le harnais crée une base jetable par fichier de test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PG_TEST_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: handwriting/web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:db
+      - run: npm run build
+      - run: npm run smoke
+      # Aucune référence à un secret serveur dans le code envoyé au navigateur
+      - name: Pas de secret serveur dans le paquet client
+        run: |
+          if grep -rEl "DATABASE_URL|BLOB_READ_WRITE_TOKEN|RESEND_API_KEY|STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|TURNSTILE_SECRET_KEY" .next/static; then
+            echo "Un nom de secret serveur apparaît dans le paquet client"; exit 1
+          fi

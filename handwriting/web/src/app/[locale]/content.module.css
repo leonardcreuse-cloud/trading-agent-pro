@@ -1,0 +1,18 @@
+.page { padding-block: 3rem 1rem; max-width: 62rem; }
+.wide { max-width: 74rem; }
+.h1 { margin: 0 0 0.5rem; font-family: var(--font-serif); font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -0.02em; }
+.lead { margin: 0 0 2rem; font-size: 1.1rem; color: var(--muted); max-width: 42rem; }
+.h2 { margin: 3rem 0 1rem; font-family: var(--font-serif); font-size: 1.6rem; }
+.qa { display: grid; gap: 0.6rem; }
+.qa details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 0.2rem 1rem; }
+.qa summary { cursor: pointer; font-weight: 600; padding: 0.8rem 0; }
+.qa details[open] summary { border-bottom: 1px dashed var(--line); margin-bottom: 0.6rem; }
+.qa p { margin: 0 0 0.9rem; color: var(--muted); max-width: 46rem; }
+.doc { max-width: 46rem; }
+.doc h2 { margin: 2rem 0 0.5rem; font-size: 1.2rem; }
+.doc p { margin: 0 0 0.75rem; }
+.banner { margin: 0 0 2rem; padding: 0.9rem 1.1rem; border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad); border-radius: var(--r); font-size: 0.92rem; }
+.banner p { margin: 0 0 0.3rem; }
+.banner p:last-child { margin: 0; font-weight: 600; }
+.updated { color: var(--muted); font-size: 0.85rem; margin: 0 0 1.5rem; }
+.todo { background: var(--bad-bg); color: var(--bad); padding: 0 0.3em; border-radius: 4px; font-weight: 600; }
